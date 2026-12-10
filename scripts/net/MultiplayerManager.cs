@@ -41,8 +41,14 @@ namespace gpnt.scripts.net {
 
             Multiplayer.MultiplayerPeer = peer;
             
-            Players.Clear();
-            Players[1] = new Player { PeerId = 1, Slot = 1, InLobby = true };
+            Players[1] = new Player {
+                PeerId = 1,
+                Slot = 1,
+                Username = "Player1",
+                InLobby = true,
+                AccessoryColor = GetDefaultColor(1),
+                AccessoryId = GD.RandRange(0, 3)
+            };
             
             debug.Logger.Log($"hosting on {PORT}, pid {Multiplayer.GetUniqueId()}");
             
@@ -69,12 +75,9 @@ namespace gpnt.scripts.net {
         }
 
         public void Disconnect() {
-            Multiplayer.MultiplayerPeer = null;
-            Players.Clear();
+            ClearSession();
             
             debug.Logger.Log("okay bye");
-            
-            PlayersChanged?.Invoke();
             Disconnected?.Invoke();
         }
 
@@ -87,7 +90,14 @@ namespace gpnt.scripts.net {
 
             while (Players.Values.Any(player => player.Slot == slot)) slot++;
 
-            Players[peerId] = new Player { PeerId = peerId, Slot = slot, InLobby = true };
+            Players[peerId] = new Player {
+                PeerId = peerId,
+                Slot = slot,
+                Username = $"Player{slot}",
+                InLobby = true,
+                AccessoryColor = GetDefaultColor(slot),
+                AccessoryId = GD.RandRange(0, 3)
+            };
 
             PlayerConnected?.Invoke(peerId);
             PlayersChanged?.Invoke();
@@ -124,18 +134,16 @@ namespace gpnt.scripts.net {
         }
         
         private void OnConnectionFailed() {
-            Players.Clear();
             debug.Logger.Error("connection failed");
-            
-            PlayersChanged?.Invoke();
+
+            ClearSession();
             ConnectionFailed?.Invoke();
         }
 
         private void OnServerDisconnected() {
-            Players.Clear();
             debug.Logger.Log("host fucked off");
             
-            PlayersChanged?.Invoke();
+            ClearSession();
             Disconnected?.Invoke();
         }
         
@@ -150,6 +158,7 @@ namespace gpnt.scripts.net {
                 list.Add(new Dictionary {
                     { "peer_id", player.PeerId },
                     { "slot", player.Slot },
+                    { "username", player.Username },
                     { "accessory_id", player.AccessoryId },
                     { "accessory_color", player.AccessoryColor },
                     { "in_lobby", player.InLobby },
@@ -162,6 +171,8 @@ namespace gpnt.scripts.net {
 
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceivePlayerList(Array<Dictionary> list) {
+            HashSet<long> previousPlayers = [.. Players.Keys];
+            
             Players.Clear();
 
             foreach (Dictionary data in list) {
@@ -170,15 +181,138 @@ namespace gpnt.scripts.net {
                 Players[peerId] = new Player {
                     PeerId = peerId,
                     Slot = (int) data["slot"],
+                    Username = (string) data["username"],
                     AccessoryId = (int) data["accessory_id"],
                     AccessoryColor = (Color) data["accessory_color"],
                     InLobby = (bool) data["in_lobby"],
                     IsReady = (bool) data["ready"]
                 };
+                
+                if (!previousPlayers.Contains(peerId)) PlayerConnected?.Invoke(peerId);
+            }
+            
+            foreach (long peerId in previousPlayers.Where(peerId => !Players.ContainsKey(peerId))) {
+                PlayerDisconnected?.Invoke(peerId);
             }
 
             debug.Logger.Log($"got count: {Players.Count}");
             PlayersChanged?.Invoke();
+        }
+        
+        private void ClearSession() {
+            Multiplayer.MultiplayerPeer = null;
+            Players.Clear();
+            PlayersChanged?.Invoke();
+        }
+        
+        public void SetUsername(string username) {
+            if (LocalPlayer == null) return;
+            
+            username = username.Trim();
+
+            if (Multiplayer.IsServer()) {
+                ApplyUsername(Multiplayer.GetUniqueId(), username);
+            } else {
+                RpcId(1, MethodName.RequestUsername, username);
+            }
+        }
+
+        [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
+        private void RequestUsername(string username) {
+            if (!Multiplayer.IsServer()) return;
+
+            long senderId = Multiplayer.GetRemoteSenderId();
+            if (!Players.ContainsKey(senderId)) return;
+
+            ApplyUsername(senderId, username);
+        }
+
+        private void ApplyUsername(long peerId, string username) {
+            if (!Players.TryGetValue(peerId, out Player player)) return;
+
+            username = username.Trim();
+            player.Username = string.IsNullOrEmpty(username) ? $"Player{player.Slot}" : username;
+
+            PlayersChanged?.Invoke();
+            SendPlayerList();
+        }
+        
+        private static Color GetDefaultColor(int slot) {
+            return slot switch {
+                1 => Colors.IndianRed,
+                2 => Colors.RoyalBlue,
+                3 => Colors.Goldenrod,
+                4 => Colors.MediumSeaGreen,
+                _ => Colors.White
+            };
+        }
+        
+        public void SetAccessory(int accessoryId) {
+            if (LocalPlayer == null) return;
+
+            SubmitCustomization(accessoryId, LocalPlayer.AccessoryColor);
+        }
+
+        public void SetAccessoryColor(Color color) {
+            if (LocalPlayer == null) return;
+
+            SubmitCustomization(LocalPlayer.AccessoryId, color);
+        }
+
+        private void SubmitCustomization(int accessoryId, Color color) {
+            if (Multiplayer.IsServer()) {
+                ApplyCustomization(Multiplayer.GetUniqueId(), accessoryId, color);
+            } else {
+                RpcId(1, MethodName.RequestCustomization, accessoryId, color);
+            }
+        }
+
+        [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
+        private void RequestCustomization(int accessoryId, Color color) {
+            if (!Multiplayer.IsServer()) return;
+
+            long senderId = Multiplayer.GetRemoteSenderId();
+            if (!Players.ContainsKey(senderId)) return;
+
+            ApplyCustomization(senderId, accessoryId, color);
+        }
+
+        private void ApplyCustomization(long peerId, int accessoryId, Color color) {
+            if (!Players.TryGetValue(peerId, out Player player)) return;
+
+            player.AccessoryId = accessoryId;
+            player.AccessoryColor = color;
+
+            PlayersChanged?.Invoke();
+            SendPlayerList();
+        }
+        
+        public void SetPlayerReady(bool ready) {
+            if (LocalPlayer == null) return;
+
+            if (Multiplayer.IsServer()) {
+                ApplyReadyState(Multiplayer.GetUniqueId(), ready);
+            } else {
+                RpcId(1, MethodName.RequestReadyState, ready);
+            }
+        }
+
+        [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
+        private void RequestReadyState(bool ready) {
+            if (!Multiplayer.IsServer()) return;
+
+            long senderId = Multiplayer.GetRemoteSenderId();
+            if (!Players.ContainsKey(senderId)) return;
+
+            ApplyReadyState(senderId, ready);
+        }
+
+        private void ApplyReadyState(long peerId, bool ready) {
+            if (!Players.TryGetValue(peerId, out Player player)) return;
+
+            player.IsReady = ready;
+            PlayersChanged?.Invoke();
+            SendPlayerList();
         }
     }
 }

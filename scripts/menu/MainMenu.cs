@@ -4,6 +4,8 @@ using gpnt.scripts.net;
 namespace gpnt.scripts.menu {
 	public partial class MainMenu: Control {
 		private MultiplayerManager _mp;
+		
+		[Export] private LineEdit _usernameField;
 		[Export] private Button _hostButton;
 		[Export] private Button _joinButton;
 		[Export] private LineEdit _addressField;
@@ -21,9 +23,18 @@ namespace gpnt.scripts.menu {
 			_statusLabel.SetText("Ready");
 		}
 		
+		public override void _ExitTree() {
+			if (_mp != null) {
+				_mp.Connected -= OnConnectedToServer;
+			}
+		}
+		
 		private void OnHostButtonPressed() {
 			if (_mp.Host() != Error.Ok) return;
 			
+			_mp.SetUsername(_usernameField.Text);
+			
+			_usernameField.SetEditable(false);
 			_hostButton.SetDisabled(true);
 			_addressField.SetEditable(false);
 			_joinButton.SetDisabled(true);
@@ -36,6 +47,7 @@ namespace gpnt.scripts.menu {
 		private void OnJoinButtonPressed() {
 			if (_mp.Join(_addressField.Text) != Error.Ok) return;
 			
+			_usernameField.SetEditable(false);
 			_hostButton.SetDisabled(true);
 			_addressField.SetEditable(false);
 			_joinButton.SetDisabled(true);
@@ -45,16 +57,19 @@ namespace gpnt.scripts.menu {
 		}
 		
 		private void OnConnectedToServer() {
+			_mp.SetUsername(_usernameField.Text);
 			GetTree().ChangeSceneToFile("res://scenes/lobby.tscn");
 		}
 
 		private void OnDisconnectButtonPressed() {
 			_mp.Disconnect();
 			
+			_usernameField.SetEditable(true);
 			_hostButton.SetDisabled(false);
 			_addressField.SetEditable(true);
 			_joinButton.SetDisabled(false);
 			_disconnectButton.SetDisabled(true);
+			
 			_statusLabel.SetText("Ready");
 		}
 	}

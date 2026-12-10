@@ -1,42 +1,40 @@
 [gd_scene format=3 uid="uid://dbfwerc8tgiuj"]
 
+[ext_resource type="Script" uid="uid://vp8wucjjfd4e" path="res://scripts/player/Portrait.cs" id="1_5ugm6"]
 [ext_resource type="Texture2D" uid="uid://1xwsmuhniomy" path="res://sprites/guyhat.png" id="1_of1l8"]
 [ext_resource type="Texture2D" uid="uid://dkgdtve8vuw7s" path="res://sprites/guyshades.png" id="2_5ugm6"]
 [ext_resource type="Texture2D" uid="uid://400qqej57uis" path="res://sprites/guytie.png" id="3_eg4yg"]
 [ext_resource type="Texture2D" uid="uid://bpv084i24wubw" path="res://sprites/goopy guy.png" id="4_n5h62"]
 [ext_resource type="Texture2D" uid="uid://b6vu34824fkoy" path="res://sprites/goopyhead.png" id="5_0rj3i"]
-[ext_resource type="Texture2D" uid="uid://c0486286xnleb" path="res://sprites/Illustration14.pngcoolguy.png" id="6_a5nuk"]
 
-[node name="guy" type="Node2D" unique_id=1473734147]
+[node name="guy" type="Control" unique_id=392868926]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_5ugm6")
 
-[node name="Hat" type="Sprite2D" parent="." unique_id=51726717]
-modulate = Color(0.1471864, 0.4177388, 1, 1)
+[node name="Node2D" type="Node2D" parent="." unique_id=897145684]
+position = Vector2(-54.999996, -86)
+scale = Vector2(0.14, 0.14)
+
+[node name="Hat" type="Sprite2D" parent="Node2D" unique_id=51726717]
 position = Vector2(393.5, 194.5)
 texture = ExtResource("1_of1l8")
 
-[node name="Shades" type="Sprite2D" parent="." unique_id=388356023]
-modulate = Color(0.1471864, 0.4177388, 1, 1)
+[node name="Shades" type="Sprite2D" parent="Node2D" unique_id=388356023]
 z_index = 3
 position = Vector2(411.5, 522.5)
 texture = ExtResource("2_5ugm6")
 
-[node name="Tie" type="Sprite2D" parent="." unique_id=979942637]
-modulate = Color(0.1471864, 0.4177388, 1, 1)
+[node name="Tie" type="Sprite2D" parent="Node2D" unique_id=979942637]
 z_index = 1
 position = Vector2(407.5, 853.5)
 texture = ExtResource("3_eg4yg")
 
-[node name="Body" type="Sprite2D" parent="." unique_id=1304960161]
+[node name="Body" type="Sprite2D" parent="Node2D" unique_id=1304960161]
 position = Vector2(383, 910)
 texture = ExtResource("4_n5h62")
 
-[node name="Head" type="Sprite2D" parent="." unique_id=1570556500]
+[node name="Head" type="Sprite2D" parent="Node2D" unique_id=1570556500]
 z_index = 2
 position = Vector2(429, 482)
 texture = ExtResource("5_0rj3i")
-
-[node name="Illustration14_pngcoolguy" type="Sprite2D" parent="." unique_id=1081999082]
-visible = false
-modulate = Color(1, 1, 1, 0.3254902)
-texture = ExtResource("6_a5nuk")
-centered = false
