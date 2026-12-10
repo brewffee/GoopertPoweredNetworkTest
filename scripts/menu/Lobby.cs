@@ -8,6 +8,7 @@ namespace gpnt.scripts.menu {
         private MultiplayerManager _mp;
 
         [Export] private Label _lobbyLabel;
+        [Export] private Button _disconnectButton;
 
         // todo: don't look at me man i'm lazy
         [Export] private Label _p1Name;
@@ -31,7 +32,6 @@ namespace gpnt.scripts.menu {
             _lobbyLabel = GetNode<Label>("VBoxContainer/Label");
             
             _colorPicker.GetPicker().PresetsVisible = false;
-
             _colorPicker.GetPicker().SlidersVisible = true;
             _colorPicker.GetPicker().HexVisible = false;
             _colorPicker.GetPicker().EditAlpha = false;
@@ -39,14 +39,15 @@ namespace gpnt.scripts.menu {
             _colorPicker.GetPicker().SamplerVisible = false;
             _colorPicker.GetPicker().SlidersVisible = false;
             
-            _colorPicker.ColorChanged += OnColorChanged;
+            _colorPicker.GetPopup().PopupHide += OnColorPickerClosed;
             _accessoryPicker.ItemSelected += OnAccessoryChanged;
             _readyButton.Pressed += OnReadyPressed;
 
             if (Multiplayer.IsServer()) {
                 //_startButton.Pressed += OnStartPressed;
             }
-            
+
+			_disconnectButton.Pressed += OnDisconnectButtonPressed;
             _mp.Disconnected += OnDisconnected;
             _mp.PlayersChanged += RefreshLobby;
 
@@ -68,8 +69,8 @@ namespace gpnt.scripts.menu {
             
             _startButton.Text = $"Start ({readyCount}/{playerCount})";
             _startButton.Disabled = !Multiplayer.IsServer() || readyCount != playerCount;
-
-            _lobbyLabel.Text = $"todo's Lobby\n{playerCount}/2 Players";
+            
+            _lobbyLabel.Text = $"{_mp.HostPlayer?.Username}'s Lobby\n{playerCount}/2 Players";
 
             RefreshPlayerSlot(1, _p1Name, _p1Ready, null, _p1Portrait);
             RefreshPlayerSlot(2, _p2Name, _p2Ready, _p2Waiting, _p2Portrait);
@@ -99,8 +100,13 @@ namespace gpnt.scripts.menu {
             readyLabel.Text = occupied && player.IsReady ? "READY" : "NOT READY";
         }
         
-        private void OnColorChanged(Color color) {
-            _mp.SetAccessoryColor(color);
+        private void OnDisconnectButtonPressed() {
+            debug.Logger.Log("gettin outta here");
+            _mp.Disconnect();
+        }
+        
+        private void OnColorPickerClosed() {
+            _mp.SetAccessoryColor(_colorPicker.Color);
         }
         
         private void OnAccessoryChanged(long index) {

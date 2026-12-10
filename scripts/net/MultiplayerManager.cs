@@ -12,6 +12,7 @@ namespace gpnt.scripts.net {
         
         public System.Collections.Generic.Dictionary<long, Player> Players { get; } = new();
         public Player LocalPlayer => Players.GetValueOrDefault(Multiplayer.GetUniqueId());
+        public Player HostPlayer => Players.GetValueOrDefault(1);
         
         public event Action Connected;
         public event Action Disconnected;
@@ -75,6 +76,8 @@ namespace gpnt.scripts.net {
         }
 
         public void Disconnect() {
+            if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) peer.Close();
+            
             ClearSession();
             
             debug.Logger.Log("okay bye");
@@ -195,7 +198,7 @@ namespace gpnt.scripts.net {
                 PlayerDisconnected?.Invoke(peerId);
             }
 
-            debug.Logger.Log($"got count: {Players.Count}");
+            debug.Logger.Log($"refreshed player list");
             PlayersChanged?.Invoke();
         }
         

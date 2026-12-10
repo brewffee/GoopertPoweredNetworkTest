@@ -21,6 +21,11 @@ config/features=PackedStringArray("4.6", "C#", "GL Compatibility")
 MultiplayerManager="*uid://1ykjo64f0jht"
 Console="*uid://khokj2gx1uk0"
 
+[display]
+
+window/stretch/mode="canvas_items"
+window/vsync/vsync_mode=0
+
 [dotnet]
 
 project/assembly_name="gpnt"

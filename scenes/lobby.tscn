@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cilwlw66lhnnn" path="res://scripts/menu/Lobby.cs" id="1_o1atq"]
 [ext_resource type="PackedScene" uid="uid://dbfwerc8tgiuj" path="res://guy.tscn" id="2_5gu6x"]
 
-[node name="Lobby" type="Control" unique_id=686635594 node_paths=PackedStringArray("_lobbyLabel", "_p1Name", "_p1Ready", "_p1Portrait", "_p2Name", "_p2Ready", "_p2Portrait", "_p2Waiting", "_accessoryPicker", "_colorPicker", "_readyButton", "_startButton")]
+[node name="Lobby" type="Control" unique_id=686635594 node_paths=PackedStringArray("_lobbyLabel", "_disconnectButton", "_p1Name", "_p1Ready", "_p1Portrait", "_p2Name", "_p2Ready", "_p2Portrait", "_p2Waiting", "_accessoryPicker", "_colorPicker", "_readyButton", "_startButton")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,6 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_o1atq")
 _lobbyLabel = NodePath("VBoxContainer/Label")
+_disconnectButton = NodePath("VBoxContainer/DisconnectButton")
 _p1Name = NodePath("VBoxContainer/HBoxContainer/P1Container/MarginContainer/VBoxContainer/PlayerName")
 _p1Ready = NodePath("VBoxContainer/HBoxContainer/P1Container/MarginContainer/VBoxContainer/PlayerReady")
 _p1Portrait = NodePath("VBoxContainer/HBoxContainer/P1Container/MarginContainer/VBoxContainer/CenterContainer/guy")
@@ -33,6 +34,10 @@ offset_bottom = 40.0
 layout_mode = 2
 text = "Who's Lobby
 ?/? Players"
+
+[node name="DisconnectButton" type="Button" parent="VBoxContainer" unique_id=836533114]
+layout_mode = 2
+text = "Disconnect"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1400336355]
 layout_mode = 2
