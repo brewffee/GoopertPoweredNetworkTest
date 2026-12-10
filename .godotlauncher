@@ -1,0 +1,12 @@
+[config]
+version=1
+
+[launcher]
+version=1.14.0
+project_name="gpnt"
+
+[editor]
+channel=official
+flavor=dotnet
+base_version=4.6
+version=4.6.2-stable

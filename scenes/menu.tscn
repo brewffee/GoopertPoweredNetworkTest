@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://nebj2xjfl83u"]
+
+[ext_resource type="Script" uid="uid://cvaswegxc8oye" path="res://scripts/menu/MainMenu.cs" id="1_yqeox"]
+
+[node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_hostButton", "_joinButton", "_addressField", "_disconnectButton", "_statusLabel")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_yqeox")
+_hostButton = NodePath("CenterContainer/VBoxContainer/HostButton")
+_joinButton = NodePath("CenterContainer/VBoxContainer/JoinButton")
+_addressField = NodePath("CenterContainer/VBoxContainer/Address")
+_disconnectButton = NodePath("CenterContainer/VBoxContainer/DisconnectButton")
+_statusLabel = NodePath("CenterContainer/VBoxContainer/Status")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1153863016]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1418320546]
+custom_minimum_size = Vector2(256, 0)
+layout_mode = 2
+
+[node name="HostButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=838600944]
+layout_mode = 2
+text = "Host"
+
+[node name="Address" type="LineEdit" parent="CenterContainer/VBoxContainer" unique_id=718970036]
+layout_mode = 2
+placeholder_text = "enter address"
+
+[node name="JoinButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=172517226]
+layout_mode = 2
+text = "Join"
+
+[node name="DisconnectButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=1134274395]
+layout_mode = 2
+disabled = true
+text = "Disconnect"
+
+[node name="Status" type="Label" parent="CenterContainer/VBoxContainer" unique_id=1746016679]
+layout_mode = 2
+text = "Offline"

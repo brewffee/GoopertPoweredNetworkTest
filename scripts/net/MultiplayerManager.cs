@@ -1,0 +1,184 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Godot.Collections;
+using gpnt.scripts.player;
+
+namespace gpnt.scripts.net {
+    public partial class MultiplayerManager: Node {
+        private const int PORT = 6767;
+        private const int ROOM_ZISE = 1;
+        
+        public System.Collections.Generic.Dictionary<long, Player> Players { get; } = new();
+        public Player LocalPlayer => Players.GetValueOrDefault(Multiplayer.GetUniqueId());
+        
+        public event Action Connected;
+        public event Action Disconnected;
+        public event Action ConnectionFailed;
+        public event Action<long> PlayerConnected;
+        public event Action<long> PlayerDisconnected;
+        public event Action PlayersChanged;
+
+        public override void _Ready() {
+            Multiplayer.PeerConnected += OnPeerConnected;
+            Multiplayer.PeerDisconnected += OnPeerDisconnected;
+            Multiplayer.ConnectedToServer += OnConnectedToServer;
+            Multiplayer.ConnectionFailed += OnConnectionFailed;
+            Multiplayer.ServerDisconnected += OnServerDisconnected;
+            
+            debug.Logger.Log("megaman is ready");
+        }
+        
+        public Error Host() {
+            ENetMultiplayerPeer peer = new();
+            Error error = peer.CreateServer(PORT, ROOM_ZISE);
+
+            if (error != Error.Ok) {
+                debug.Logger.Error($"failed to create server: {error}");
+                return error;
+            }
+
+            Multiplayer.MultiplayerPeer = peer;
+            
+            Players.Clear();
+            Players[1] = new Player { PeerId = 1, Slot = 1, InLobby = true };
+            
+            debug.Logger.Log($"hosting on {PORT}, pid {Multiplayer.GetUniqueId()}");
+            
+            PlayersChanged?.Invoke();
+            Connected?.Invoke();
+            
+            return Error.Ok;
+        }
+        
+        public Error Join(string address) {
+            ENetMultiplayerPeer peer = new();
+            Error error = peer.CreateClient(address, PORT);
+
+            if (error != Error.Ok) {
+                debug.Logger.Error($"failed to join server: {error}");
+                return error;
+            }
+
+            Players.Clear();
+            Multiplayer.MultiplayerPeer = peer;
+            
+            debug.Logger.Log($"connectang to {address}:{PORT}");
+            return Error.Ok;
+        }
+
+        public void Disconnect() {
+            Multiplayer.MultiplayerPeer = null;
+            Players.Clear();
+            
+            debug.Logger.Log("okay bye");
+            
+            PlayersChanged?.Invoke();
+            Disconnected?.Invoke();
+        }
+
+        private int GetPlayerSlot(long peerId) {
+            return Players.TryGetValue(peerId, out Player player) ? player.Slot : -1;
+        }
+        
+        private void AddPlayer(long peerId) {
+            int slot = 1;
+
+            while (Players.Values.Any(player => player.Slot == slot)) slot++;
+
+            Players[peerId] = new Player { PeerId = peerId, Slot = slot, InLobby = true };
+
+            PlayerConnected?.Invoke(peerId);
+            PlayersChanged?.Invoke();
+        }
+        
+        private void RemovePlayer(long peerId) {
+            if (!Players.Remove(peerId)) return;
+
+            PlayerDisconnected?.Invoke(peerId);
+            PlayersChanged?.Invoke();
+        }
+        
+        private void OnPeerConnected(long id) {
+            if (!Multiplayer.IsServer()) return;
+            
+            debug.Logger.Log($"joined: {id}");
+            
+            AddPlayer(id);
+            SendPlayerList();
+        }
+        
+        private void OnPeerDisconnected(long id) {
+            if (!Multiplayer.IsServer()) return;
+            
+            debug.Logger.Log($"gonerd: {id}");
+            
+            RemovePlayer(id);
+            SendPlayerList();
+        }
+        
+        private void OnConnectedToServer() {
+            debug.Logger.Log($"connected to server, id: {Multiplayer.GetUniqueId()}");
+            Connected?.Invoke();
+        }
+        
+        private void OnConnectionFailed() {
+            Players.Clear();
+            debug.Logger.Error("connection failed");
+            
+            PlayersChanged?.Invoke();
+            ConnectionFailed?.Invoke();
+        }
+
+        private void OnServerDisconnected() {
+            Players.Clear();
+            debug.Logger.Log("host fucked off");
+            
+            PlayersChanged?.Invoke();
+            Disconnected?.Invoke();
+        }
+        
+        private void SendPlayerList() {
+            Rpc(MethodName.ReceivePlayerList, SerializePlayers());
+        }
+
+        private Array<Dictionary> SerializePlayers() {
+            Array<Dictionary> list = [];
+
+            foreach (Player player in Players.Values) {
+                list.Add(new Dictionary {
+                    { "peer_id", player.PeerId },
+                    { "slot", player.Slot },
+                    { "accessory_id", player.AccessoryId },
+                    { "accessory_color", player.AccessoryColor },
+                    { "in_lobby", player.InLobby },
+                    { "ready", player.IsReady }
+                });
+            }
+
+            return list;
+        }
+
+        [Rpc(MultiplayerApi.RpcMode.Authority)]
+        private void ReceivePlayerList(Array<Dictionary> list) {
+            Players.Clear();
+
+            foreach (Dictionary data in list) {
+                long peerId = (long) data["peer_id"];
+
+                Players[peerId] = new Player {
+                    PeerId = peerId,
+                    Slot = (int) data["slot"],
+                    AccessoryId = (int) data["accessory_id"],
+                    AccessoryColor = (Color) data["accessory_color"],
+                    InLobby = (bool) data["in_lobby"],
+                    IsReady = (bool) data["ready"]
+                };
+            }
+
+            debug.Logger.Log($"got count: {Players.Count}");
+            PlayersChanged?.Invoke();
+        }
+    }
+}
