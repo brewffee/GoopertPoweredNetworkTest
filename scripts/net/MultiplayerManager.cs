@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Godot.Collections;
+using gpnt.scripts.game;
 using gpnt.scripts.player;
 
 namespace gpnt.scripts.net {
@@ -13,6 +14,10 @@ namespace gpnt.scripts.net {
         private double _pingTimer;
 
         public int RoomSize { get; private set; } = 2;
+
+        public Game SelectedGame { get; private set; } = GameModes.GameA;
+        public bool InputDelayEnabled { get; private set; }
+        public int InputDelayMs { get; private set; }
         
         public System.Collections.Generic.Dictionary<long, PlayerData> Players { get; } = new();
         public PlayerData LocalPlayer => Multiplayer.MultiplayerPeer == null ? null : Players.GetValueOrDefault(Multiplayer.GetUniqueId());
@@ -38,7 +43,6 @@ namespace gpnt.scripts.net {
 
         public override void _Process(double delta) {
             if (Multiplayer.MultiplayerPeer == null) return;
-            if (!Multiplayer.IsServer()) return;
 
             _pingTimer += delta;
 
@@ -67,14 +71,7 @@ namespace gpnt.scripts.net {
             RoomSize = playerCount;
             Multiplayer.MultiplayerPeer = peer;
             
-            Players[1] = new PlayerData {
-                PeerId = 1,
-                Slot = 1,
-                Username = "Player1",
-                InLobby = true,
-                AccessoryColor = GetDefaultColor(1),
-                AccessoryId = GD.RandRange(0, 3)
-            };
+            Players[1] = CreatePlayer(1, 1);
             
             debug.Logger.Log($"hosting on {PORT}, pid {Multiplayer.GetUniqueId()}");
             
@@ -107,12 +104,8 @@ namespace gpnt.scripts.net {
             Disconnected?.Invoke();
         }
         
-        private void AddPlayer(long peerId) {
-            int slot = 1;
-
-            while (Players.Values.Any(player => player.Slot == slot)) slot++;
-
-            Players[peerId] = new PlayerData {
+        private static PlayerData CreatePlayer(long peerId, int slot) {
+            return new PlayerData {
                 PeerId = peerId,
                 Slot = slot,
                 Username = $"Player{slot}",
@@ -120,31 +113,81 @@ namespace gpnt.scripts.net {
                 AccessoryColor = GetDefaultColor(slot),
                 AccessoryId = GD.RandRange(0, 3)
             };
+        }
+        
+        private void AddPlayer(long peerId) {
+            int slot = 1;
+
+            while (Players.Values.Any(player => player.Slot == slot)) slot++;
+
+            Players[peerId] = CreatePlayer(peerId, slot);
 
             PlayerConnected?.Invoke(peerId);
             PlayersChanged?.Invoke();
         }
         
-        public PlayerData GetPlayerBySlot(int slot) {
-            return Players.Values.FirstOrDefault(player => player.Slot == slot);
+        public PlayerData[] GetPlayersBySlot() {
+            PlayerData[] players = new PlayerData[RoomSize];
+            foreach (PlayerData player in Players.Values) players[player.Slot - 1] = player;
+            return players;
         }
         
-        private void RemovePlayer(long peerId) {
+        private void RemovePlayer(long peerId, bool notifyChange = true) {
             if (!Players.Remove(peerId)) return;
 
             PlayerDisconnected?.Invoke(peerId);
-            PlayersChanged?.Invoke();
+            if (notifyChange) PlayersChanged?.Invoke();
         }
 
         public int GetPlayerPing(long peerId) {
             if (Multiplayer.MultiplayerPeer is not ENetMultiplayerPeer enet) return -1;
-            if (!Players.ContainsKey(peerId)) return -1;
-
-            ENetPacketPeer peer = enet.GetPeer((int)peerId);
-
+            
+            if (Multiplayer.IsServer()) {
+                if (!Players.ContainsKey(peerId)) return -1;
+            }else {
+                if (peerId != Multiplayer.GetUniqueId()) return -1;
+                peerId = 1;
+            }
+            
+            ENetPacketPeer peer = enet.GetPeer((int) peerId);
+            
             if (peer == null || !peer.IsActive()) return -1;
-
             return (int) peer.GetStatistic(ENetPacketPeer.PeerStatistic.LastRoundTripTime);
+        }
+        
+        public void SetGameSettings(Game game, bool delayEnabled, int delayMs) {
+            if (Multiplayer.MultiplayerPeer == null || !Multiplayer.IsServer()) return;
+            if (game == null) return;
+
+            SelectedGame = game;
+            InputDelayEnabled = delayEnabled;
+            InputDelayMs = Math.Max(0, delayMs);
+
+            foreach (PlayerData player in Players.Values) {
+                player.IsReady = false;
+            }
+
+            PlayersChanged?.Invoke();
+            SendGameSettings();
+        }
+        
+        private void SendGameSettings() {
+            Rpc(MethodName.ReceiveGameSettings,
+                SelectedGame.Id,
+                InputDelayEnabled,
+                InputDelayMs);
+        }
+
+        [Rpc(MultiplayerApi.RpcMode.Authority)]
+        private void ReceiveGameSettings(int game, bool delayEnabled, int delayMs) {
+            Game selectedGame = GameModes.GetGameById(game);
+            if (selectedGame == null) return;
+
+            SelectedGame = selectedGame;
+            InputDelayEnabled = delayEnabled;
+            InputDelayMs = Math.Max(0, delayMs);
+
+            PlayersChanged?.Invoke();
         }
 
         // todo: room info insteadf of one thingy
@@ -155,6 +198,7 @@ namespace gpnt.scripts.net {
             debug.Logger.Log($"joined: {id}, room size: {RoomSize}");
             AddPlayer(id);
             RpcId(id, MethodName.ReceiveRoomSize, RoomSize);
+            RpcId(id, MethodName.ReceiveGameSettings, SelectedGame.Id, InputDelayEnabled, InputDelayMs);
             SendPlayerList();
         }
         
@@ -200,54 +244,36 @@ namespace gpnt.scripts.net {
 
         private Array<Dictionary> SerializePlayers() {
             Array<Dictionary> list = [];
-
-            foreach (PlayerData player in Players.Values) {
-                list.Add(new Dictionary {
-                    { "peer_id", player.PeerId },
-                    { "slot", player.Slot },
-                    { "username", player.Username },
-                    { "accessory_id", player.AccessoryId },
-                    { "accessory_color", player.AccessoryColor },
-                    { "in_lobby", player.InLobby },
-                    { "ready", player.IsReady }
-                });
-            }
-
+            foreach (PlayerData player in Players.Values) list.Add(player.Serialize());
             return list;
         }
 
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceivePlayerList(Array<Dictionary> list) {
-            HashSet<long> previousPlayers = [.. Players.Keys];
-            
-            Players.Clear();
+            HashSet<long> receivedPlayers = [];
 
             foreach (Dictionary data in list) {
                 long peerId = (long) data["peer_id"];
+                receivedPlayers.Add(peerId);
 
-                Players[peerId] = new PlayerData {
-                    PeerId = peerId,
-                    Slot = (int) data["slot"],
-                    Username = (string) data["username"],
-                    AccessoryId = (int) data["accessory_id"],
-                    AccessoryColor = (Color) data["accessory_color"],
-                    InLobby = (bool) data["in_lobby"],
-                    IsReady = (bool) data["ready"]
-                };
-                
-                if (!previousPlayers.Contains(peerId)) PlayerConnected?.Invoke(peerId);
-            }
-            
-            foreach (long peerId in previousPlayers.Where(peerId => !Players.ContainsKey(peerId))) {
-                PlayerDisconnected?.Invoke(peerId);
+                if (Players.TryGetValue(peerId, out PlayerData existing)) {
+                    existing.Update(data);
+                } else {
+                    Players[peerId] = PlayerData.Deserialize(data);
+                    PlayerConnected?.Invoke(peerId);
+                }
             }
 
-            debug.Logger.Log($"refreshed player list");
+            foreach (long peerId in Players.Keys.Where(id => !receivedPlayers.Contains(id)).ToArray()) {
+                RemovePlayer(peerId, false);
+            }
+
             PlayersChanged?.Invoke();
         }
         
         private void ClearSession() {
             Multiplayer.MultiplayerPeer = null;
+            _pingTimer = 0;
             Players.Clear();
             PlayersChanged?.Invoke();
         }
@@ -267,7 +293,6 @@ namespace gpnt.scripts.net {
         [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
         private void RequestUsername(string username) {
             if (!Multiplayer.IsServer()) return;
-
             long senderId = Multiplayer.GetRemoteSenderId();
             if (!Players.ContainsKey(senderId)) return;
 
@@ -317,7 +342,6 @@ namespace gpnt.scripts.net {
         [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
         private void RequestCustomization(int accessoryId, Color color) {
             if (!Multiplayer.IsServer()) return;
-
             long senderId = Multiplayer.GetRemoteSenderId();
             if (!Players.ContainsKey(senderId)) return;
 

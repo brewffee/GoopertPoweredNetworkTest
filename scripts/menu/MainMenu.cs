@@ -38,11 +38,7 @@ namespace gpnt.scripts.menu {
 			
 			_mp.SetUsername(_usernameField.Text);
 			
-			_usernameField.SetEditable(false);
-			_hostButton.SetDisabled(true);
-			_addressField.SetEditable(false);
-			_joinButton.SetDisabled(true);
-			_disconnectButton.SetDisabled(false);
+			SetUiConnectionStatus(true);
 			_statusLabel.SetText("Creating server...");
 			
 			GetTree().ChangeSceneToFile("res://scenes/lobby.tscn");
@@ -51,12 +47,7 @@ namespace gpnt.scripts.menu {
 		private void OnJoinButtonPressed() {
 			if (_mp.Join(_addressField.Text) != Error.Ok) return;
 			
-			_usernameField.SetEditable(false);
-			_hostButton.SetDisabled(true);
-			_addressField.SetEditable(false);
-			_joinButton.SetDisabled(true);
-			_disconnectButton.SetDisabled(false);
-			
+			SetUiConnectionStatus(true);
 			_statusLabel.SetText("Connecting...");
 		}
 		
@@ -66,25 +57,22 @@ namespace gpnt.scripts.menu {
 		}
 		
 		private void OnConnectionFailed() {
-			_usernameField.Editable = true;
-			_hostButton.Disabled = false;
-			_addressField.Editable = true;
-			_joinButton.Disabled = false;
-			_disconnectButton.Disabled = true;
-
+			SetUiConnectionStatus(false);
 			_statusLabel.Text = "Connection failed!";
 		}
 
 		private void OnDisconnectButtonPressed() {
 			_mp.Disconnect();
-			
-			_usernameField.SetEditable(true);
-			_hostButton.SetDisabled(false);
-			_addressField.SetEditable(true);
-			_joinButton.SetDisabled(false);
-			_disconnectButton.SetDisabled(true);
-			
+			SetUiConnectionStatus(false);
 			_statusLabel.SetText("Ready");
+		}
+		
+		private void SetUiConnectionStatus(bool connecting) {
+			_usernameField.Editable = !connecting;
+			_hostButton.Disabled = connecting;
+			_addressField.Editable = !connecting;
+			_joinButton.Disabled = connecting;
+			_disconnectButton.Disabled = !connecting;
 		}
 	}
 }
