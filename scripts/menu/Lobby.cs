@@ -10,7 +10,7 @@ namespace gpnt.scripts.menu {
         [Export] private Label _lobbyLabel;
         [Export] private Button _disconnectButton;
         
-        [Export] private HBoxContainer _playerCards;
+        [Export] private HBoxContainer _playerCards; // for some reason doesnt work with export
 
         [Export] private OptionButton _accessoryPicker;
         [Export] private ColorPickerButton _colorPicker;
@@ -23,7 +23,6 @@ namespace gpnt.scripts.menu {
             _playerCards = GetNode<HBoxContainer>("VBoxContainer/PlayerContainer");
 
             _colorPicker.GetPicker().PresetsVisible = false;
-            _colorPicker.GetPicker().SlidersVisible = true;
             _colorPicker.GetPicker().HexVisible = false;
             _colorPicker.GetPicker().EditAlpha = false;
             _colorPicker.GetPicker().ColorModesVisible = false;
@@ -41,6 +40,7 @@ namespace gpnt.scripts.menu {
 			_disconnectButton.Pressed += OnDisconnectButtonPressed;
             _mp.Disconnected += OnDisconnected;
             _mp.PlayersChanged += RefreshLobby;
+            _mp.PingUpdated += UpdatePingCounters;
 
             RefreshLobby();
         }
@@ -62,7 +62,7 @@ namespace gpnt.scripts.menu {
                 PlayerCard card = _playerCards.GetChild<PlayerCard>(i);
                 card.Visible = i < _mp.RoomSize;
 
-                if (card.Visible) card.UpdateCard(_mp.Players.Values.FirstOrDefault(p => p.Slot == i + 1));
+                if (card.Visible) card.UpdateCard(_mp.GetPlayerBySlot(i + 1));
             }
             
             _readyButton.Text = _mp.LocalPlayer?.IsReady == true ? "Unready" : "Ready";
@@ -71,11 +71,6 @@ namespace gpnt.scripts.menu {
             _startButton.Disabled = !Multiplayer.IsServer() || readyCount != playerCount;
             
             _lobbyLabel.Text = $"{_mp.HostPlayer?.Username}'s Lobby\n{playerCount}/{_mp.RoomSize} Players";
-            
-            for (int i = 0; i < _playerCards.GetChildCount(); i++) {
-                PlayerCard card = _playerCards.GetChild<PlayerCard>(i);
-                card.UpdateCard(_mp.Players.Values.FirstOrDefault(p => p.Slot == i + 1));
-            }
             
             if (_mp.LocalPlayer == null) return;
             
@@ -87,6 +82,20 @@ namespace gpnt.scripts.menu {
         private void RefreshPlayerSlot(int slot, PlayerCard cardNode) {
             PlayerData player = _mp.Players.Values.FirstOrDefault(candidate => candidate.Slot == slot);
             cardNode.UpdateCard(player);
+        }
+        
+        private void UpdatePingCounters() {
+            for (int i = 0; i < _playerCards.GetChildCount(); i++) {
+                PlayerCard card = _playerCards.GetChild<PlayerCard>(i);
+                PlayerData player = _mp.GetPlayerBySlot(i + 1);
+
+                if (player == null) {
+                    card.UpdatePing(-1);
+                    continue;
+                }
+
+                card.UpdatePing(player.PeerId == 1 ? 0 : _mp.GetPlayerPing(player.PeerId));
+            }
         }
         
         private void OnDisconnectButtonPressed() {
@@ -104,7 +113,7 @@ namespace gpnt.scripts.menu {
         }
         
         private void OnReadyPressed() {
-            _mp.SetPlayerReady(!_mp.LocalPlayer.IsReady);
+            if (_mp.LocalPlayer != null) _mp.SetPlayerReady(!_mp.LocalPlayer.IsReady);
         }
         
         private void OnDisconnected() {

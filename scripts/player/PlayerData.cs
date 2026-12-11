@@ -2,8 +2,8 @@
 
 namespace gpnt.scripts.player {
     public class PlayerData {
-        public long PeerId { get; set; }
-        public int Slot { get; set; }
+        public long PeerId { get; init; }
+        public int Slot { get; init; }
         public string Username { get; set; }
         public int AccessoryId { get; set; } = 0;
         public Color AccessoryColor { get; set; } = Colors.White;

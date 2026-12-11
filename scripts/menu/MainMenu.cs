@@ -16,7 +16,8 @@ namespace gpnt.scripts.menu {
 		public override void _Ready() {
 			_mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
 			_mp.Connected += OnConnectedToServer;
-			
+			_mp.ConnectionFailed += OnConnectionFailed;
+
 			_hostButton.Pressed += OnHostButtonPressed;
 			_joinButton.Pressed += OnJoinButtonPressed;
 			_disconnectButton.Pressed += OnDisconnectButtonPressed;
@@ -25,7 +26,10 @@ namespace gpnt.scripts.menu {
 		}
 		
 		public override void _ExitTree() {
-			if (_mp != null) _mp.Connected -= OnConnectedToServer;
+			if (_mp == null) return;
+
+			_mp.Connected -= OnConnectedToServer;
+			_mp.ConnectionFailed -= OnConnectionFailed;
 		}
 		
 		private void OnHostButtonPressed() {
@@ -41,7 +45,7 @@ namespace gpnt.scripts.menu {
 			_disconnectButton.SetDisabled(false);
 			_statusLabel.SetText("Creating server...");
 			
-			GetTree().ChangeSceneToFile("res://Scenes/Lobby.tscn");
+			GetTree().ChangeSceneToFile("res://scenes/lobby.tscn");
 		}
 
 		private void OnJoinButtonPressed() {
@@ -59,6 +63,16 @@ namespace gpnt.scripts.menu {
 		private void OnConnectedToServer() {
 			_mp.SetUsername(_usernameField.Text);
 			GetTree().ChangeSceneToFile("res://scenes/lobby.tscn");
+		}
+		
+		private void OnConnectionFailed() {
+			_usernameField.Editable = true;
+			_hostButton.Disabled = false;
+			_addressField.Editable = true;
+			_joinButton.Disabled = false;
+			_disconnectButton.Disabled = true;
+
+			_statusLabel.Text = "Connection failed!";
 		}
 
 		private void OnDisconnectButtonPressed() {

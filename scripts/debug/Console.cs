@@ -14,7 +14,7 @@ namespace gpnt.scripts.debug {
         }
         
         public override void _Input(InputEvent @event) {
-            if (!@event.IsActionPressed("show_console")) return;
+            if (!Input.IsActionJustPressed("show_console")) return;
 
             Visible = !Visible;
             GetViewport().SetInputAsHandled();

@@ -7,7 +7,10 @@ using gpnt.scripts.player;
 
 namespace gpnt.scripts.net {
     public partial class MultiplayerManager: Node {
-        private const int PORT = 6767;
+        private const int PORT = 7778;
+        private const double PING_INTERVAL = 0.5;
+        
+        private double _pingTimer;
 
         public int RoomSize { get; private set; } = 2;
         
@@ -21,6 +24,7 @@ namespace gpnt.scripts.net {
         public event Action<long> PlayerConnected;
         public event Action<long> PlayerDisconnected;
         public event Action PlayersChanged;
+        public event Action PingUpdated;
 
         public override void _Ready() {
             Multiplayer.PeerConnected += OnPeerConnected;
@@ -30,6 +34,18 @@ namespace gpnt.scripts.net {
             Multiplayer.ServerDisconnected += OnServerDisconnected;
             
             debug.Logger.Log("megaman is ready");
+        }
+
+        public override void _Process(double delta) {
+            if (Multiplayer.MultiplayerPeer == null) return;
+            if (!Multiplayer.IsServer()) return;
+
+            _pingTimer += delta;
+
+            if (_pingTimer < PING_INTERVAL) return;
+
+            _pingTimer = 0;
+            PingUpdated?.Invoke();
         }
         
         public override void _ExitTree() {
@@ -90,10 +106,6 @@ namespace gpnt.scripts.net {
             debug.Logger.Log("okay bye");
             Disconnected?.Invoke();
         }
-
-        private int GetPlayerSlot(long peerId) {
-            return Players.TryGetValue(peerId, out PlayerData player) ? player.Slot : -1;
-        }
         
         private void AddPlayer(long peerId) {
             int slot = 1;
@@ -113,13 +125,28 @@ namespace gpnt.scripts.net {
             PlayersChanged?.Invoke();
         }
         
+        public PlayerData GetPlayerBySlot(int slot) {
+            return Players.Values.FirstOrDefault(player => player.Slot == slot);
+        }
+        
         private void RemovePlayer(long peerId) {
             if (!Players.Remove(peerId)) return;
 
             PlayerDisconnected?.Invoke(peerId);
             PlayersChanged?.Invoke();
         }
-        
+
+        public int GetPlayerPing(long peerId) {
+            if (Multiplayer.MultiplayerPeer is not ENetMultiplayerPeer enet) return -1;
+            if (!Players.ContainsKey(peerId)) return -1;
+
+            ENetPacketPeer peer = enet.GetPeer((int)peerId);
+
+            if (peer == null || !peer.IsActive()) return -1;
+
+            return (int) peer.GetStatistic(ENetPacketPeer.PeerStatistic.LastRoundTripTime);
+        }
+
         // todo: room info insteadf of one thingy
         private void OnPeerConnected(long id) {
             if (!Multiplayer.IsServer()) return;
@@ -226,7 +253,7 @@ namespace gpnt.scripts.net {
         }
         
         public void SetUsername(string username) {
-            if (LocalPlayer == null) return;
+            if (Multiplayer.MultiplayerPeer == null) return;
             
             username = username.Trim();
 
@@ -299,6 +326,7 @@ namespace gpnt.scripts.net {
 
         private void ApplyCustomization(long peerId, int accessoryId, Color color) {
             if (!Players.TryGetValue(peerId, out PlayerData player)) return;
+            if (accessoryId is < 0 or > 3) return;
 
             player.AccessoryId = accessoryId;
             player.AccessoryColor = color;
