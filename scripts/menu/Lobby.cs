@@ -9,17 +9,8 @@ namespace gpnt.scripts.menu {
 
         [Export] private Label _lobbyLabel;
         [Export] private Button _disconnectButton;
-
-        // todo: don't look at me man i'm lazy
-        [Export] private Label _p1Name;
-        [Export] private Label _p1Ready;
-        [Export] private Portrait _p1Portrait;
-        //[Export] private Label _p1Waiting;
         
-        [Export] private Label _p2Name;
-        [Export] private Label _p2Ready;
-        [Export] private Portrait _p2Portrait;
-        [Export] private Label _p2Waiting;
+        [Export] private HBoxContainer _playerCards;
 
         [Export] private OptionButton _accessoryPicker;
         [Export] private ColorPickerButton _colorPicker;
@@ -29,8 +20,8 @@ namespace gpnt.scripts.menu {
         public override void _Ready() {
             _mp = GetNode<MultiplayerManager>("/root/MultiplayerManager");
             
-            _lobbyLabel = GetNode<Label>("VBoxContainer/Label");
-            
+            _playerCards = GetNode<HBoxContainer>("VBoxContainer/PlayerContainer");
+
             _colorPicker.GetPicker().PresetsVisible = false;
             _colorPicker.GetPicker().SlidersVisible = true;
             _colorPicker.GetPicker().HexVisible = false;
@@ -62,18 +53,29 @@ namespace gpnt.scripts.menu {
         }
         
         private void RefreshLobby() {
+            if (Multiplayer.MultiplayerPeer == null) return;
+
             int readyCount = _mp.Players.Values.Count(player => player.IsReady);
             int playerCount = _mp.Players.Count;
+            
+            for (int i = 0; i < _playerCards.GetChildCount(); ++i) {
+                PlayerCard card = _playerCards.GetChild<PlayerCard>(i);
+                card.Visible = i < _mp.RoomSize;
+
+                if (card.Visible) card.UpdateCard(_mp.Players.Values.FirstOrDefault(p => p.Slot == i + 1));
+            }
             
             _readyButton.Text = _mp.LocalPlayer?.IsReady == true ? "Unready" : "Ready";
             
             _startButton.Text = $"Start ({readyCount}/{playerCount})";
             _startButton.Disabled = !Multiplayer.IsServer() || readyCount != playerCount;
             
-            _lobbyLabel.Text = $"{_mp.HostPlayer?.Username}'s Lobby\n{playerCount}/2 Players";
-
-            RefreshPlayerSlot(1, _p1Name, _p1Ready, null, _p1Portrait);
-            RefreshPlayerSlot(2, _p2Name, _p2Ready, _p2Waiting, _p2Portrait);
+            _lobbyLabel.Text = $"{_mp.HostPlayer?.Username}'s Lobby\n{playerCount}/{_mp.RoomSize} Players";
+            
+            for (int i = 0; i < _playerCards.GetChildCount(); i++) {
+                PlayerCard card = _playerCards.GetChild<PlayerCard>(i);
+                card.UpdateCard(_mp.Players.Values.FirstOrDefault(p => p.Slot == i + 1));
+            }
             
             if (_mp.LocalPlayer == null) return;
             
@@ -81,23 +83,10 @@ namespace gpnt.scripts.menu {
             int selected = _accessoryPicker.GetItemIndex(_mp.LocalPlayer.AccessoryId);
             _accessoryPicker.Select(selected);
         }
-        
-        private void RefreshPlayerSlot(int slot, Label nameLabel, Label readyLabel, Label waitingLabel, Portrait portrait) {
-            Player player = _mp.Players.Values.FirstOrDefault(candidate => candidate.Slot == slot);
 
-            bool occupied = player != null;
-
-            if (waitingLabel != null) waitingLabel.Visible = !occupied;
-            if (portrait != null) {
-                portrait.Visible = occupied;
-                
-                if (occupied) portrait.SetAccessory(player.AccessoryId, player.AccessoryColor);
-            }
-
-            nameLabel.Text = (slot == 1 ? "@" : "") + player?.Username;
-
-            readyLabel.Visible = occupied;
-            readyLabel.Text = occupied && player.IsReady ? "READY" : "NOT READY";
+        private void RefreshPlayerSlot(int slot, PlayerCard cardNode) {
+            PlayerData player = _mp.Players.Values.FirstOrDefault(candidate => candidate.Slot == slot);
+            cardNode.UpdateCard(player);
         }
         
         private void OnDisconnectButtonPressed() {

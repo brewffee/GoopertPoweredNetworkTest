@@ -8,11 +8,12 @@ using gpnt.scripts.player;
 namespace gpnt.scripts.net {
     public partial class MultiplayerManager: Node {
         private const int PORT = 6767;
-        private const int ROOM_ZISE = 1;
+
+        public int RoomSize { get; private set; } = 2;
         
-        public System.Collections.Generic.Dictionary<long, Player> Players { get; } = new();
-        public Player LocalPlayer => Players.GetValueOrDefault(Multiplayer.GetUniqueId());
-        public Player HostPlayer => Players.GetValueOrDefault(1);
+        public System.Collections.Generic.Dictionary<long, PlayerData> Players { get; } = new();
+        public PlayerData LocalPlayer => Multiplayer.MultiplayerPeer == null ? null : Players.GetValueOrDefault(Multiplayer.GetUniqueId());
+        public PlayerData HostPlayer => Players.GetValueOrDefault(1);
         
         public event Action Connected;
         public event Action Disconnected;
@@ -31,18 +32,26 @@ namespace gpnt.scripts.net {
             debug.Logger.Log("megaman is ready");
         }
         
-        public Error Host() {
+        public override void _ExitTree() {
+            if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) peer.Close();
+            Multiplayer.MultiplayerPeer = null;
+        }
+        
+        public Error Host(int playerCount) {
+            if (playerCount is < 2 or > 4) return Error.InvalidParameter;
+            
             ENetMultiplayerPeer peer = new();
-            Error error = peer.CreateServer(PORT, ROOM_ZISE);
+            Error error = peer.CreateServer(PORT, playerCount - 1);
 
             if (error != Error.Ok) {
                 debug.Logger.Error($"failed to create server: {error}");
                 return error;
             }
 
+            RoomSize = playerCount;
             Multiplayer.MultiplayerPeer = peer;
             
-            Players[1] = new Player {
+            Players[1] = new PlayerData {
                 PeerId = 1,
                 Slot = 1,
                 Username = "Player1",
@@ -54,8 +63,6 @@ namespace gpnt.scripts.net {
             debug.Logger.Log($"hosting on {PORT}, pid {Multiplayer.GetUniqueId()}");
             
             PlayersChanged?.Invoke();
-            Connected?.Invoke();
-            
             return Error.Ok;
         }
         
@@ -85,7 +92,7 @@ namespace gpnt.scripts.net {
         }
 
         private int GetPlayerSlot(long peerId) {
-            return Players.TryGetValue(peerId, out Player player) ? player.Slot : -1;
+            return Players.TryGetValue(peerId, out PlayerData player) ? player.Slot : -1;
         }
         
         private void AddPlayer(long peerId) {
@@ -93,7 +100,7 @@ namespace gpnt.scripts.net {
 
             while (Players.Values.Any(player => player.Slot == slot)) slot++;
 
-            Players[peerId] = new Player {
+            Players[peerId] = new PlayerData {
                 PeerId = peerId,
                 Slot = slot,
                 Username = $"Player{slot}",
@@ -113,12 +120,14 @@ namespace gpnt.scripts.net {
             PlayersChanged?.Invoke();
         }
         
+        // todo: room info insteadf of one thingy
         private void OnPeerConnected(long id) {
             if (!Multiplayer.IsServer()) return;
             
-            debug.Logger.Log($"joined: {id}");
-            
+            //debug.Logger.Log($"joined: {id}");
+            debug.Logger.Log($"joined: {id}, room size: {RoomSize}");
             AddPlayer(id);
+            RpcId(id, MethodName.ReceiveRoomSize, RoomSize);
             SendPlayerList();
         }
         
@@ -150,6 +159,14 @@ namespace gpnt.scripts.net {
             Disconnected?.Invoke();
         }
         
+        [Rpc(MultiplayerApi.RpcMode.Authority)]
+        private void ReceiveRoomSize(int roomSize) {
+            debug.Logger.Log($"received room size: {roomSize}");
+
+            RoomSize = roomSize;
+            PlayersChanged?.Invoke();
+        }
+        
         private void SendPlayerList() {
             Rpc(MethodName.ReceivePlayerList, SerializePlayers());
         }
@@ -157,7 +174,7 @@ namespace gpnt.scripts.net {
         private Array<Dictionary> SerializePlayers() {
             Array<Dictionary> list = [];
 
-            foreach (Player player in Players.Values) {
+            foreach (PlayerData player in Players.Values) {
                 list.Add(new Dictionary {
                     { "peer_id", player.PeerId },
                     { "slot", player.Slot },
@@ -181,7 +198,7 @@ namespace gpnt.scripts.net {
             foreach (Dictionary data in list) {
                 long peerId = (long) data["peer_id"];
 
-                Players[peerId] = new Player {
+                Players[peerId] = new PlayerData {
                     PeerId = peerId,
                     Slot = (int) data["slot"],
                     Username = (string) data["username"],
@@ -231,7 +248,7 @@ namespace gpnt.scripts.net {
         }
 
         private void ApplyUsername(long peerId, string username) {
-            if (!Players.TryGetValue(peerId, out Player player)) return;
+            if (!Players.TryGetValue(peerId, out PlayerData player)) return;
 
             username = username.Trim();
             player.Username = string.IsNullOrEmpty(username) ? $"Player{player.Slot}" : username;
@@ -281,7 +298,7 @@ namespace gpnt.scripts.net {
         }
 
         private void ApplyCustomization(long peerId, int accessoryId, Color color) {
-            if (!Players.TryGetValue(peerId, out Player player)) return;
+            if (!Players.TryGetValue(peerId, out PlayerData player)) return;
 
             player.AccessoryId = accessoryId;
             player.AccessoryColor = color;
@@ -311,7 +328,7 @@ namespace gpnt.scripts.net {
         }
 
         private void ApplyReadyState(long peerId, bool ready) {
-            if (!Players.TryGetValue(peerId, out Player player)) return;
+            if (!Players.TryGetValue(peerId, out PlayerData player)) return;
 
             player.IsReady = ready;
             PlayersChanged?.Invoke();

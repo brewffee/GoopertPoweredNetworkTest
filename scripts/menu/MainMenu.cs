@@ -6,6 +6,7 @@ namespace gpnt.scripts.menu {
 		private MultiplayerManager _mp;
 		
 		[Export] private LineEdit _usernameField;
+		[Export] private SpinBox _playerCountField;
 		[Export] private Button _hostButton;
 		[Export] private Button _joinButton;
 		[Export] private LineEdit _addressField;
@@ -24,13 +25,12 @@ namespace gpnt.scripts.menu {
 		}
 		
 		public override void _ExitTree() {
-			if (_mp != null) {
-				_mp.Connected -= OnConnectedToServer;
-			}
+			if (_mp != null) _mp.Connected -= OnConnectedToServer;
 		}
 		
 		private void OnHostButtonPressed() {
-			if (_mp.Host() != Error.Ok) return;
+			int playerCount = (int) _playerCountField.Value;
+			if (_mp.Host(playerCount) != Error.Ok) return;
 			
 			_mp.SetUsername(_usernameField.Text);
 			

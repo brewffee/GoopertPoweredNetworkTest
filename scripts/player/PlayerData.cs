@@ -1,7 +1,7 @@
 ﻿using Godot;
 
 namespace gpnt.scripts.player {
-    public partial class Player: Node {
+    public class PlayerData {
         public long PeerId { get; set; }
         public int Slot { get; set; }
         public string Username { get; set; }

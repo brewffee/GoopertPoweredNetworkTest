@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" uid="uid://4fk3n4pywxob" path="res://scripts/debug/Console.cs" id="1_ieuql"]
 
-[node name="Console" type="CanvasLayer" unique_id=909162945 node_paths=PackedStringArray("_output")]
+[node name="Console" type="CanvasLayer" unique_id=909162945 node_paths=PackedStringArray("_scrollContainer", "_output")]
 layer = 256
 script = ExtResource("1_ieuql")
+_scrollContainer = NodePath("PanelContainer/VBoxContainer/ScrollContainer")
 _output = NodePath("PanelContainer/VBoxContainer/ScrollContainer/RichTextLabel")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=429985684]

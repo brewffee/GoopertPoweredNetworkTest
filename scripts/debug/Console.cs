@@ -3,6 +3,7 @@ using Godot;
 
 namespace gpnt.scripts.debug {
     public partial class Console: CanvasLayer {
+        [Export] private ScrollContainer _scrollContainer;
         [Export] private RichTextLabel _output;
         
         public static Console Instance { get; private set; }
@@ -25,7 +26,13 @@ namespace gpnt.scripts.debug {
 
         public void Write(string message) {
             _output.AppendText($"[{DateTime.Now:HH:mm:ss}] {message}\n");
-            _output.ScrollToLine(_output.GetLineCount() - 1);
+            CallDeferred(MethodName.ScrollToBottom);
+        }
+
+        private async void ScrollToBottom() {
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
+            _scrollContainer.ScrollVertical = (int) _scrollContainer.GetVScrollBar().MaxValue;
         }
     }
 }

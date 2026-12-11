@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cvaswegxc8oye" path="res://scripts/menu/MainMenu.cs" id="1_yqeox"]
 
-[node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_usernameField", "_hostButton", "_joinButton", "_addressField", "_disconnectButton", "_statusLabel")]
+[node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_usernameField", "_playerCountField", "_hostButton", "_joinButton", "_addressField", "_disconnectButton", "_statusLabel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,6 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_yqeox")
 _usernameField = NodePath("CenterContainer/VBoxContainer/Username")
+_playerCountField = NodePath("CenterContainer/VBoxContainer/PlayerCount")
 _hostButton = NodePath("CenterContainer/VBoxContainer/HostButton")
 _joinButton = NodePath("CenterContainer/VBoxContainer/JoinButton")
 _addressField = NodePath("CenterContainer/VBoxContainer/Address")
@@ -32,6 +33,13 @@ layout_mode = 2
 [node name="Username" type="LineEdit" parent="CenterContainer/VBoxContainer" unique_id=952959439]
 layout_mode = 2
 placeholder_text = "Player"
+
+[node name="PlayerCount" type="SpinBox" parent="CenterContainer/VBoxContainer" unique_id=1023016247]
+layout_mode = 2
+min_value = 2.0
+max_value = 4.0
+value = 2.0
+rounded = true
 
 [node name="HostButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=838600944]
 layout_mode = 2
