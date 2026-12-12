@@ -7,7 +7,7 @@ namespace gpnt.scripts.player {
         public int Slot { get; init; }
         public string Username { get; set; }
         public int AccessoryId { get; set; } = 0;
-        public Color AccessoryColor { get; set; } = Colors.White;
+        public Color Color { get; set; } = Colors.White;
         public bool InLobby { get; set; }
         public bool IsReady { get; set; }
         
@@ -17,7 +17,7 @@ namespace gpnt.scripts.player {
                 { "slot", Slot },
                 { "username", Username },
                 { "accessory_id", AccessoryId },
-                { "accessory_color", AccessoryColor },
+                { "color", Color },
                 { "in_lobby", InLobby },
                 { "ready", IsReady }
             };
@@ -29,7 +29,7 @@ namespace gpnt.scripts.player {
                 Slot = (int) data["slot"],
                 Username = (string) data["username"],
                 AccessoryId = (int) data["accessory_id"],
-                AccessoryColor = (Color) data["accessory_color"],
+                Color = (Color) data["color"],
                 InLobby = (bool) data["in_lobby"],
                 IsReady = (bool) data["ready"]
             };
@@ -38,7 +38,7 @@ namespace gpnt.scripts.player {
         public void Update(Dictionary data) {
             Username = (string) data["username"];
             AccessoryId = (int) data["accessory_id"];
-            AccessoryColor = (Color) data["accessory_color"];
+            Color = (Color) data["color"];
             InLobby = (bool) data["in_lobby"];
             IsReady = (bool) data["ready"];
         }

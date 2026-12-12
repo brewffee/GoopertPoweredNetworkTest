@@ -3,6 +3,13 @@
 [ext_resource type="Script" uid="uid://cilwlw66lhnnn" path="res://scripts/menu/Lobby.cs" id="1_o1atq"]
 [ext_resource type="PackedScene" uid="uid://madfylvxaydx" path="res://ui/PlayerContainer.tscn" id="2_5gu6x"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5gu6x"]
+bg_color = Color(0.1, 0.1, 0.1, 0.23529412)
+expand_margin_left = 6.0
+expand_margin_top = 6.0
+expand_margin_right = 6.0
+expand_margin_bottom = 6.0
+
 [node name="Lobby" type="Control" unique_id=686635594 node_paths=PackedStringArray("_lobbyLabel", "_disconnectButton", "_playerCards", "_randomizeButton", "_accessoryPicker", "_colorPicker", "_readyButton", "_gamePicker", "_enableDelay", "_delayBox", "_startButton")]
 layout_mode = 3
 anchors_preset = 15
@@ -13,14 +20,14 @@ grow_vertical = 2
 script = ExtResource("1_o1atq")
 _lobbyLabel = NodePath("MarginContainer2/VBoxContainer/HBoxContainer2/Label")
 _disconnectButton = NodePath("MarginContainer2/VBoxContainer/HBoxContainer2/DisconnectButton")
-_playerCards = NodePath("MarginContainer2/VBoxContainer/PlayerContainer")
-_randomizeButton = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer2/HBoxContainer/RandomizeButton")
-_accessoryPicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer2/VBoxContainer/AccessoryPicker")
-_colorPicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer2/VBoxContainer/ColorPicker")
-_readyButton = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer2/VBoxContainer/ReadyButton")
-_gamePicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer2/VBoxContainer/GamePicker")
-_enableDelay = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer2/VBoxContainer/EnableDelay")
-_delayBox = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer2/VBoxContainer/DelayBox")
+_playerCards = NodePath("MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/PlayerContainer")
+_randomizeButton = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/HBoxContainer/RandomizeButton")
+_accessoryPicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/AccessoryPicker")
+_colorPicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/ColorPicker")
+_readyButton = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/ReadyButton")
+_gamePicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/GamePicker")
+_enableDelay = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/HBoxContainer/EnableDelay")
+_delayBox = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/HBoxContainer/DelayBox")
 _startButton = NodePath("MarginContainer2/VBoxContainer/MarginContainer/StartButton")
 
 [node name="MarginContainer2" type="MarginContainer" parent="." unique_id=665417615]
@@ -53,21 +60,32 @@ text = "?'s Lobby
 ?/? Players"
 horizontal_alignment = 2
 
-[node name="PlayerContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer" unique_id=1400336355]
+[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer2/VBoxContainer" unique_id=1347088364]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/margin_left = -64
+theme_override_constants/margin_right = -64
+
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer2/VBoxContainer/MarginContainer2" unique_id=548461530]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_5gu6x")
+
+[node name="PlayerContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer" unique_id=1400336355]
+layout_mode = 2
+theme_override_constants/separation = 6
 alignment = 1
 
-[node name="P1Container" parent="MarginContainer2/VBoxContainer/PlayerContainer" unique_id=676435851 instance=ExtResource("2_5gu6x")]
+[node name="P1Container" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/PlayerContainer" unique_id=676435851 instance=ExtResource("2_5gu6x")]
 layout_mode = 2
 
-[node name="P2Container" parent="MarginContainer2/VBoxContainer/PlayerContainer" unique_id=1689322835 instance=ExtResource("2_5gu6x")]
+[node name="P2Container" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/PlayerContainer" unique_id=1689322835 instance=ExtResource("2_5gu6x")]
 layout_mode = 2
 
-[node name="P3Container" parent="MarginContainer2/VBoxContainer/PlayerContainer" unique_id=431269282 instance=ExtResource("2_5gu6x")]
+[node name="P3Container" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/PlayerContainer" unique_id=431269282 instance=ExtResource("2_5gu6x")]
 layout_mode = 2
 
-[node name="P4Container" parent="MarginContainer2/VBoxContainer/PlayerContainer" unique_id=837038601 instance=ExtResource("2_5gu6x")]
+[node name="P4Container" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/PlayerContainer" unique_id=837038601 instance=ExtResource("2_5gu6x")]
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer" unique_id=346874343]
@@ -76,32 +94,43 @@ layout_mode = 2
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer" unique_id=1248673657]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer" unique_id=1633525734]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer" unique_id=1532359047]
+layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 12
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer" unique_id=901077443]
+[node name="VBoxContainer2" type="VBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer" unique_id=901077443]
 custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer2" unique_id=56337544]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2" unique_id=56337544]
 layout_mode = 2
 
-[node name="CustomizeLabel" type="Label" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer2/HBoxContainer" unique_id=270204868]
+[node name="CustomizeLabel" type="Label" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/HBoxContainer" unique_id=270204868]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Customizatiom"
+text = "Customization"
 
-[node name="RandomizeButton" type="Button" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer2/HBoxContainer" unique_id=1322003782]
+[node name="RandomizeButton" type="Button" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/HBoxContainer" unique_id=1322003782]
 layout_mode = 2
 text = " Randomize "
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer2" unique_id=1878514321]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2" unique_id=1878514321]
 layout_mode = 2
 
-[node name="AccessoryPicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer2/VBoxContainer" unique_id=734925370]
+[node name="AccessoryPicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer" unique_id=734925370]
 layout_mode = 2
 selected = 0
 item_count = 4
@@ -114,48 +143,65 @@ popup/item_2/id = 2
 popup/item_3/text = "Tie"
 popup/item_3/id = 3
 
-[node name="ColorPicker" type="ColorPickerButton" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer2/VBoxContainer" unique_id=1059267392]
+[node name="ColorPicker" type="ColorPickerButton" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer" unique_id=1059267392]
 layout_mode = 2
 text = "Color"
 color = Color(0.14901961, 0.41960785, 1, 1)
 
-[node name="ReadyButton" type="Button" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer2/VBoxContainer" unique_id=792152037]
+[node name="ReadyButton" type="Button" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer" unique_id=792152037]
 layout_mode = 2
 text = "Ready"
 
 [node name="MarginContainer2" type="MarginContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer" unique_id=1733786676]
 layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2" unique_id=1640695850]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/PanelContainer" unique_id=874567461]
+layout_mode = 2
 theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
+theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 12
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2" unique_id=1995319800]
+[node name="VBoxContainer2" type="VBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/PanelContainer/MarginContainer" unique_id=1995319800]
 custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 
-[node name="GameLabel" type="Label" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer2" unique_id=1875454087]
+[node name="CustomizeLabel" type="Label" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/PanelContainer/MarginContainer/VBoxContainer2" unique_id=1447552645]
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Game Selection"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer2" unique_id=2139812224]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/PanelContainer/MarginContainer/VBoxContainer2" unique_id=2139812224]
 layout_mode = 2
 
-[node name="GamePicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer2/VBoxContainer" unique_id=24903789]
+[node name="GamePicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer" unique_id=24903789]
 layout_mode = 2
 selected = 0
 item_count = 2
-popup/item_0/text = "Game A (netmode 1)"
+popup/item_0/text = "Game A"
 popup/item_0/id = 0
-popup/item_1/text = "Game B (netmode 2)"
+popup/item_1/text = "Game B"
 popup/item_1/id = 1
 
-[node name="EnableDelay" type="CheckBox" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer2/VBoxContainer" unique_id=633912804]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer" unique_id=802185643]
 layout_mode = 2
+
+[node name="EnableDelay" type="CheckBox" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/HBoxContainer" unique_id=633912804]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Input Delay"
 
-[node name="DelayBox" type="SpinBox" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer2/VBoxContainer" unique_id=526025744]
+[node name="DelayBox" type="SpinBox" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/HBoxContainer" unique_id=526025744]
 layout_mode = 2
 rounded = true
 suffix = "ms"

@@ -7,12 +7,12 @@ using gpnt.scripts.player;
 namespace gpnt.scripts.menu {
     public partial class Lobby: Control {
         private MultiplayerManager _mp;
-
+        
         [Export] private Label _lobbyLabel;
         [Export] private Button _disconnectButton;
         
         [Export] private HBoxContainer _playerCards; // for some reason doesnt work with export
-
+        
         [Export] private Button _randomizeButton;
         [Export] private OptionButton _accessoryPicker;
         [Export] private ColorPickerButton _colorPicker;
@@ -24,10 +24,12 @@ namespace gpnt.scripts.menu {
         
         [Export] private Button _startButton;
 
+        private bool _isCustomizing;
+
         public override void _Ready() {
             _mp = GetNode<MultiplayerManager>("/root/MultiplayerManager");
             
-            _playerCards = GetNode<HBoxContainer>("MarginContainer2/VBoxContainer/PlayerContainer");
+            _playerCards = GetNode<HBoxContainer>("MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/PlayerContainer");
             
             _colorPicker.GetPicker().PresetsVisible = false;
             _colorPicker.GetPicker().HexVisible = false;
@@ -37,12 +39,13 @@ namespace gpnt.scripts.menu {
             _colorPicker.GetPicker().SlidersVisible = false;
             
             _randomizeButton.Pressed += OnRandomizePressed;
+            _colorPicker.GetPopup().AboutToPopup += OnColorPickerOpened;
             _colorPicker.GetPopup().PopupHide += OnColorPickerClosed;
             _accessoryPicker.ItemSelected += OnAccessoryChanged;
             _readyButton.Pressed += OnReadyPressed;
 
             if (Multiplayer.IsServer()) {
-                //_startButton.Pressed += OnStartPressed;
+                _startButton.Pressed += OnStartPressed;
             }
 
 			_disconnectButton.Pressed += OnDisconnectButtonPressed;
@@ -92,13 +95,19 @@ namespace gpnt.scripts.menu {
             _readyButton.Text = _mp.LocalPlayer?.IsReady == true ? "Unready" : "Ready";
             
             _startButton.Text = $"Start ({readyCount}/{playerCount})";
-            _startButton.Disabled = !Multiplayer.IsServer() || readyCount != playerCount;
+            _startButton.Disabled = !Multiplayer.IsServer() || playerCount <= 1 || readyCount != playerCount;
             
             _lobbyLabel.Text = $"{_mp.HostPlayer?.Username}'s Lobby\n{playerCount}/{_mp.RoomSize} Players";
             
             if (_mp.LocalPlayer == null) return;
             
-            _colorPicker.Color = _mp.LocalPlayer.AccessoryColor;
+            bool isReady = _mp.LocalPlayer.IsReady;
+            _randomizeButton.Disabled = isReady;
+            _accessoryPicker.Disabled = isReady;
+            _colorPicker.Disabled = isReady;
+
+            if (_isCustomizing) return;
+            _colorPicker.Color = _mp.LocalPlayer.Color;
             int selected = _accessoryPicker.GetItemIndex(_mp.LocalPlayer.AccessoryId);
             _accessoryPicker.Select(selected);
         }
@@ -143,15 +152,22 @@ namespace gpnt.scripts.menu {
         }
         
         private void OnRandomizePressed() {
-            _mp.SetAccessory(GD.Randf() < 0.05f ? 0 : GD.RandRange(1, 3));
-            _mp.SetAccessoryColor(new Color(
-                (float) GD.RandRange(0.3, 1),
-                (float) GD.RandRange(0.3, 1),
-                (float) GD.RandRange(0.3, 1)
-            ));
+            _mp.SetCustomization(
+                GD.Randf() < 0.05f ? 0 : GD.RandRange(1, 3),
+                new Color(
+                    (float) GD.RandRange(0.3, 1),
+                    (float) GD.RandRange(0.3, 1),
+                    (float) GD.RandRange(0.3, 1)
+                )
+            );
+        }
+        
+        private void OnColorPickerOpened() {
+            _isCustomizing = true;
         }
         
         private void OnColorPickerClosed() {
+            _isCustomizing = false;
             _mp.SetAccessoryColor(_colorPicker.Color);
         }
         
@@ -162,6 +178,10 @@ namespace gpnt.scripts.menu {
         
         private void OnReadyPressed() {
             if (_mp.LocalPlayer != null) _mp.SetPlayerReady(!_mp.LocalPlayer.IsReady);
+        }
+        
+        private void OnStartPressed() {
+            _mp.StartGame();
         }
         
         private void OnDisconnected() {

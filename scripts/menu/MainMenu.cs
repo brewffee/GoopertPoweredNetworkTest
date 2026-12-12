@@ -10,6 +10,7 @@ namespace gpnt.scripts.menu {
 		[Export] private Button _hostButton;
 		[Export] private Button _joinButton;
 		[Export] private LineEdit _addressField;
+		[Export] private LineEdit _portField;
 		[Export] private Button _disconnectButton;
 		[Export] private Label _statusLabel;
 
@@ -22,6 +23,8 @@ namespace gpnt.scripts.menu {
 			_joinButton.Pressed += OnJoinButtonPressed;
 			_disconnectButton.Pressed += OnDisconnectButtonPressed;
 			
+			_addressField.SetPlaceholder("localhost");
+			_portField.SetPlaceholder(MultiplayerManager.PORT.ToString());
 			_statusLabel.SetText("Ready");
 		}
 		
@@ -45,7 +48,13 @@ namespace gpnt.scripts.menu {
 		}
 
 		private void OnJoinButtonPressed() {
-			if (_mp.Join(_addressField.Text) != Error.Ok) return;
+			int port = MultiplayerManager.PORT;
+			if ((!string.IsNullOrWhiteSpace(_portField.Text) && !int.TryParse(_portField.Text, out port)) || port is < 1 or > 65535) {
+				debug.Logger.Error("invalid port number");
+				return;
+			}
+
+			if (_mp.Join(_addressField.Text.Trim(), port) != Error.Ok) return;
 			
 			SetUiConnectionStatus(true);
 			_statusLabel.SetText("Connecting...");
@@ -69,9 +78,12 @@ namespace gpnt.scripts.menu {
 		
 		private void SetUiConnectionStatus(bool connecting) {
 			_usernameField.Editable = !connecting;
+			_playerCountField.Editable = !connecting;
 			_hostButton.Disabled = connecting;
 			_addressField.Editable = !connecting;
 			_joinButton.Disabled = connecting;
+			
+			_disconnectButton.Visible = connecting;
 			_disconnectButton.Disabled = !connecting;
 		}
 	}

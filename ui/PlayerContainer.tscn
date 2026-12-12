@@ -3,15 +3,27 @@
 [ext_resource type="Script" uid="uid://5cvx2wp1wnsl" path="res://scripts/player/PlayerCard.cs" id="1_bub5l"]
 [ext_resource type="PackedScene" uid="uid://dbfwerc8tgiuj" path="res://guy.tscn" id="1_u51re"]
 
-[node name="P1Container" type="PanelContainer" unique_id=676435851 node_paths=PackedStringArray("_playerName", "_playerPing", "_playerPortrait", "_playerReady", "_playerWaiting")]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bub5l"]
+corner_radius_top_left = 3
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_emly4"]
+bg_color = Color(0.13333334, 0.13333334, 0.13333334, 1)
+corner_radius_top_right = 3
+corner_radius_bottom_right = 4
+
+[node name="P1Container" type="PanelContainer" unique_id=676435851 node_paths=PackedStringArray("_playerNameplate", "_playerName", "_pingPlate", "_playerPing", "_playerPortrait", "_playerReady", "_playerWaitingContainer", "_playerWaiting")]
 custom_minimum_size = Vector2(200, 256)
 size_flags_horizontal = 4
 size_flags_vertical = 4
 script = ExtResource("1_bub5l")
-_playerName = NodePath("MarginContainer/VBoxContainer/HBoxContainer/PlayerName")
-_playerPing = NodePath("MarginContainer/VBoxContainer/HBoxContainer/Ping")
+_playerNameplate = NodePath("MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer2")
+_playerName = NodePath("MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer2/MarginContainer/PlayerName")
+_pingPlate = NodePath("MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer")
+_playerPing = NodePath("MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer/MarginContainer/Ping")
 _playerPortrait = NodePath("MarginContainer/VBoxContainer/CenterContainer/guy")
-_playerReady = NodePath("MarginContainer/VBoxContainer/PlayerReady")
+_playerReady = NodePath("MarginContainer/VBoxContainer/PanelContainer/MarginContainer/PlayerReady")
+_playerWaitingContainer = NodePath("MarginContainer/VBoxContainer/PanelContainer")
 _playerWaiting = NodePath("MarginContainer/VBoxContainer/CenterContainer/WaitingLabel")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1083989281]
@@ -24,18 +36,53 @@ theme_override_constants/margin_bottom = 6
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=330395128]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=827090363]
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer" unique_id=164588710]
 layout_mode = 2
+theme_override_constants/margin_top = -6
 
-[node name="PlayerName" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=16498907]
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/MarginContainer" unique_id=129776734]
+layout_mode = 2
+theme_override_constants/margin_left = -6
+theme_override_constants/margin_right = -6
+theme_override_constants/margin_bottom = 4
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/MarginContainer/MarginContainer" unique_id=827090363]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="PanelContainer2" type="PanelContainer" parent="MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer" unique_id=914232340]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_bub5l")
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer2" unique_id=1341081543]
+layout_mode = 2
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 6
+
+[node name="PlayerName" type="Label" parent="MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer2/MarginContainer" unique_id=16498907]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "PlayerName"
-horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
 
-[node name="Ping" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer" unique_id=1269787539]
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer" unique_id=250558762]
+custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
-size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_emly4")
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer" unique_id=1792950716]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="Ping" type="Label" parent="MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer/MarginContainer" unique_id=1269787539]
+layout_mode = 2
 text = "..."
 horizontal_alignment = 2
 
@@ -53,7 +100,17 @@ layout_mode = 2
 text = "Waiting...
 "
 
-[node name="PlayerReady" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1409405110]
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer" unique_id=1164025026]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/PanelContainer" unique_id=873155013]
+layout_mode = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 2
+
+[node name="PlayerReady" type="Label" parent="MarginContainer/VBoxContainer/PanelContainer/MarginContainer" unique_id=1409405110]
 layout_mode = 2
 text = "NOT READY"
 horizontal_alignment = 1

@@ -7,13 +7,8 @@ namespace gpnt.scripts.debug {
             Console.Instance?.Write($"[INFO]: {message}");
         }
 
-        public static void Warning(string message) {
-            GD.PushWarning(message);
-            Console.Instance?.Write($"[WARN]: {message}");
-        }
-
         public static void Error(string message) {
-            GD.PushError(message);
+            GD.PrintErr(message);
             Console.Instance?.Write($"[ERR]: {message}");
         }
     }

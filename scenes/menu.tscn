@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cvaswegxc8oye" path="res://scripts/menu/MainMenu.cs" id="1_yqeox"]
 
-[node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_usernameField", "_playerCountField", "_hostButton", "_joinButton", "_addressField", "_disconnectButton", "_statusLabel")]
+[node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_usernameField", "_playerCountField", "_hostButton", "_joinButton", "_addressField", "_portField", "_disconnectButton", "_statusLabel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,9 +14,10 @@ _usernameField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxCo
 _playerCountField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/PlayerCount")
 _hostButton = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostButton")
 _joinButton = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinButton")
-_addressField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Address")
-_disconnectButton = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/DisconnectButton")
-_statusLabel = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Status")
+_addressField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer2/Address")
+_portField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer2/PortEntry")
+_disconnectButton = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/MarginContainer/DisconnectButton")
+_statusLabel = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/Status")
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1153863016]
 layout_mode = 1
@@ -76,24 +77,43 @@ theme_override_constants/separation = 24
 layout_mode = 2
 text = "Server Address"
 
-[node name="Address" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=718970036]
+[node name="HBoxContainer2" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1064865166]
 layout_mode = 2
-placeholder_text = "enter address"
+
+[node name="Address" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer2" unique_id=718970036]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PortEntry" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer2" unique_id=72227094]
+layout_mode = 2
+size_flags_horizontal = 8
+max_length = 5
+virtual_keyboard_type = 2
 
 [node name="JoinButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=172517226]
 layout_mode = 2
 text = "Join"
 
-[node name="DisconnectButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1134274395]
-visible = false
-layout_mode = 2
-disabled = true
-text = "Cancel"
-
 [node name="HSeparator3" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1354448887]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Status" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1746016679]
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1874052061]
 layout_mode = 2
+
+[node name="Status" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1746016679]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Offline"
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=876341022]
+layout_mode = 2
+theme_override_constants/margin_top = -6
+theme_override_constants/margin_bottom = -4
+
+[node name="DisconnectButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/MarginContainer" unique_id=1134274395]
+visible = false
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+disabled = true
+text = "Cancel"

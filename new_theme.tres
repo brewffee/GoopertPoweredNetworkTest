@@ -1,0 +1,7 @@
+[gd_resource type="Theme" format=3 uid="uid://d2w68qdmvkfcl"]
+
+[sub_resource type="SystemFont" id="SystemFont_j2q5q"]
+font_names = PackedStringArray("Arial")
+
+[resource]
+default_font = SubResource("SystemFont_j2q5q")

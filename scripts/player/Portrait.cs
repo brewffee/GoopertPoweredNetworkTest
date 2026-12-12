@@ -6,10 +6,16 @@ namespace gpnt.scripts.player {
         private Sprite2D _shades;
         private Sprite2D _tie;
         
+        private Sprite2D _body;
+        private Sprite2D _head;
+        
         public override void _Ready() {
             _hat = GetNode<Sprite2D>("Node2D/Hat");
             _shades = GetNode<Sprite2D>("Node2D/Shades");
             _tie = GetNode<Sprite2D>("Node2D/Tie");
+            
+            _body = GetNode<Sprite2D>("Node2D/Body");
+            _head = GetNode<Sprite2D>("Node2D/Head");
 
             SetAccessory(0, Colors.White);
         }
@@ -22,6 +28,10 @@ namespace gpnt.scripts.player {
             _hat.Modulate = color;
             _shades.Modulate = color;
             _tie.Modulate = color;
+
+            //Color tint = Colors.White.Lerp(color.Lightened(0.2f), 0.16f);
+            //_body.Modulate = tint;
+            //_head.Modulate = tint;
         }
     }
 }

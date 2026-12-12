@@ -8,7 +8,7 @@ using gpnt.scripts.player;
 
 namespace gpnt.scripts.net {
     public partial class MultiplayerManager: Node {
-        private const int PORT = 7778;
+        public const int PORT = 7778;
         private const double PING_INTERVAL = 0.5;
         
         private double _pingTimer;
@@ -79,10 +79,10 @@ namespace gpnt.scripts.net {
             return Error.Ok;
         }
         
-        public Error Join(string address) {
+        public Error Join(string address, int port) {
             ENetMultiplayerPeer peer = new();
-            Error error = peer.CreateClient(address, PORT);
-
+            
+            Error error = peer.CreateClient(address, port);
             if (error != Error.Ok) {
                 debug.Logger.Error($"failed to join server: {error}");
                 return error;
@@ -110,7 +110,7 @@ namespace gpnt.scripts.net {
                 Slot = slot,
                 Username = $"Player{slot}",
                 InLobby = true,
-                AccessoryColor = GetDefaultColor(slot),
+                Color = GetDefaultColor(slot),
                 AccessoryId = GD.RandRange(0, 3)
             };
         }
@@ -320,15 +320,21 @@ namespace gpnt.scripts.net {
         }
         
         public void SetAccessory(int accessoryId) {
-            if (LocalPlayer == null) return;
+            if (LocalPlayer == null || LocalPlayer.IsReady) return;
 
-            SubmitCustomization(accessoryId, LocalPlayer.AccessoryColor);
+            SubmitCustomization(accessoryId, LocalPlayer.Color);
         }
 
         public void SetAccessoryColor(Color color) {
-            if (LocalPlayer == null) return;
+            if (LocalPlayer == null || LocalPlayer.IsReady) return;
 
             SubmitCustomization(LocalPlayer.AccessoryId, color);
+        }
+        
+        public void SetCustomization(int accessoryId, Color color) {
+            if (LocalPlayer == null || LocalPlayer.IsReady) return;
+
+            SubmitCustomization(accessoryId, color);
         }
 
         private void SubmitCustomization(int accessoryId, Color color) {
@@ -342,9 +348,10 @@ namespace gpnt.scripts.net {
         [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
         private void RequestCustomization(int accessoryId, Color color) {
             if (!Multiplayer.IsServer()) return;
+            
             long senderId = Multiplayer.GetRemoteSenderId();
-            if (!Players.ContainsKey(senderId)) return;
-
+            if (!Players.TryGetValue(senderId, out PlayerData player) || player.IsReady) return;
+            
             ApplyCustomization(senderId, accessoryId, color);
         }
 
@@ -353,7 +360,7 @@ namespace gpnt.scripts.net {
             if (accessoryId is < 0 or > 3) return;
 
             player.AccessoryId = accessoryId;
-            player.AccessoryColor = color;
+            player.Color = color;
 
             PlayersChanged?.Invoke();
             SendPlayerList();
@@ -385,6 +392,19 @@ namespace gpnt.scripts.net {
             player.IsReady = ready;
             PlayersChanged?.Invoke();
             SendPlayerList();
+        }
+
+        public void StartGame() {
+            if (!Multiplayer.IsServer() || Players.Count != RoomSize) return;
+            if (Players.Values.Any(player => !player.IsReady)) return;
+            
+            Rpc(MethodName.LoadGameScene);
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void LoadGameScene() {
+            // todo : a or b
+            GetTree().ChangeSceneToFile("res://scenes/game/game.tscn");
         }
     }
 }
