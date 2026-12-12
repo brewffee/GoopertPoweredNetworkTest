@@ -50,23 +50,12 @@ namespace gpnt.scripts.player {
             Vector2 curPos = _accessories.GetPosition();
             
             Vector2 difference = pos - happyPos;
-            debug.Logger.Log($"diff between pos {pos} and happy pos {happyPos} is {difference}");
-            
-            switch (_atHappyPos) {
-                case false when happy: {
-                    // rel pos from original pos
-                    debug.Logger.Log("at original pos, is happy");
-                    _accessories.SetPosition(curPos - difference);
-                    _atHappyPos = true;
-                    break;
-                }
-                case true when !happy: {
-                    debug.Logger.Log("at happy pos, is not happy");
-                    _accessories.SetPosition(curPos + difference);
-                    _atHappyPos = false;
-                    break;
-                }
-            }
+           // debug.Logger.Log($"diff between pos {pos} and happy pos {happyPos} is {difference}");
+           
+           // rel pos from original pos
+           if (_atHappyPos == happy) return;
+           _accessories.SetPosition(curPos + (happy ? -difference : difference));
+           _atHappyPos = happy;
         }
     }
 }

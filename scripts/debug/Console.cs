@@ -30,9 +30,12 @@ namespace gpnt.scripts.debug {
         }
 
         private async void ScrollToBottom() {
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-
-            _scrollContainer.ScrollVertical = (int) _scrollContainer.GetVScrollBar().MaxValue;
+            try {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                _scrollContainer.ScrollVertical = (int) _scrollContainer.GetVScrollBar().MaxValue;
+            } catch (Exception e) {
+                GD.PrintErr("something went wrong somehow", e);
+            }
         }
     }
 }
