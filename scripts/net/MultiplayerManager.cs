@@ -8,7 +8,7 @@ using gpnt.scripts.player;
 
 namespace gpnt.scripts.net {
     public partial class MultiplayerManager: Node {
-        public const int PORT = 7778;
+        public const int DEFAULT_PORT = 7778;
         private const int MIN_PLAYERS = 2;
         private const int MAX_PLAYERS = 4;
         private const int TIMEOUT_WAIT  = 30;
@@ -71,10 +71,10 @@ namespace gpnt.scripts.net {
 
         public Error Host(int playerCount) {
             if (playerCount is < MIN_PLAYERS or > MAX_PLAYERS) return Error.InvalidParameter;
-            debug.Logger.Log($"creating server on port {PORT}...");
+            debug.Logger.Log($"creating server on port {DEFAULT_PORT}...");
 
             ENetMultiplayerPeer peer = new();
-            Error error = peer.CreateServer(PORT, playerCount - 1);
+            Error error = peer.CreateServer(DEFAULT_PORT, playerCount - 1);
 
             if (error != Error.Ok) {
                 debug.Logger.Error($"failed to create server: {error}");
@@ -87,12 +87,12 @@ namespace gpnt.scripts.net {
             Players[1] = CreatePlayer(1, 1);
             SetSessionState(Session.Lobby);
             
-            debug.Logger.Log($"hosting on {PORT}, pid {Multiplayer.GetUniqueId()}");
+            debug.Logger.Log($"hosting {RoomSize} size lobby on {DEFAULT_PORT}, uid {Multiplayer.GetUniqueId()}");
             return Error.Ok;
         }
 
         public Error Join(string address, int port) {
-            debug.Logger.Log($"connectang to {address}:{PORT}");
+            debug.Logger.Log($"connectang to {address}:{DEFAULT_PORT}");
             
             ENetMultiplayerPeer peer = new();
 
@@ -106,7 +106,7 @@ namespace gpnt.scripts.net {
             Multiplayer.MultiplayerPeer = peer;
             SetSessionState(Session.Lobby);
             
-            debug.Logger.Log($"connected to {address}:{PORT}, pid {Multiplayer.GetUniqueId()}");
+            debug.Logger.Log($"connected to {address}:{DEFAULT_PORT}, pid {Multiplayer.GetUniqueId()}");
             return Error.Ok;
         }
 
@@ -178,10 +178,6 @@ namespace gpnt.scripts.net {
             InputDelayMs = Math.Max(0, delayMs);
 
             PlayersChanged?.Invoke();
-            SendGameSettings();
-        }
-
-        private void SendGameSettings() {
             Rpc(MethodName.ReceiveGameSettings, SelectedGame.Id, InputDelayEnabled, InputDelayMs);
         }
 
@@ -199,29 +195,28 @@ namespace gpnt.scripts.net {
 
         // todo: room info insteadf of one thingy
         private void OnPeerConnected(long id) {
+            debug.Logger.Log($"peer joined: {id}, room size: {Players.Count}/{RoomSize}");
             if (!Multiplayer.IsServer()) return;
-
-            debug.Logger.Log($"joined: {id}, room size: {RoomSize}");
+            
             AddPlayer(id);
             RpcId(id, MethodName.ReceiveRoomSize, RoomSize);
             RpcId(id, MethodName.ReceiveGameSettings, SelectedGame.Id, InputDelayEnabled, InputDelayMs);
-            SendPlayerList();
+            Rpc(MethodName.ReceivePlayerList, SerializePlayers());
         }
 
         private void OnPeerDisconnected(long id) {
+            debug.Logger.Log($"peer gonerd: {id}, room size: {Players.Count}/{RoomSize}");
             if (!Multiplayer.IsServer()) return;
-
-            debug.Logger.Log($"gonerd: {id}");
             
             _loadedPlayers.Remove(id);
             RemovePlayer(id);
-            SendPlayerList();
+            Rpc(MethodName.ReceivePlayerList, SerializePlayers());
             
             CheckLoading();
         }
 
         private void OnConnectedToServer() {
-            debug.Logger.Log($"connected to server, id: {Multiplayer.GetUniqueId()}");
+            debug.Logger.Log($"connected to server");
             Connected?.Invoke();
         }
 
@@ -245,10 +240,6 @@ namespace gpnt.scripts.net {
 
             RoomSize = roomSize;
             PlayersChanged?.Invoke();
-        }
-
-        private void SendPlayerList() {
-            Rpc(MethodName.ReceivePlayerList, SerializePlayers());
         }
 
         private Array<Dictionary> SerializePlayers() {
@@ -282,8 +273,8 @@ namespace gpnt.scripts.net {
         
         private void SetSessionState(Session state) {
             if (SessionState == state) return;
+            debug.Logger.Log($"updated session state {SessionState} -> {state}");
             SessionState = state;
-            debug.Logger.Log($"updated session state: {state.ToString()}");
             SessionChanged?.Invoke(state);
         }
         
@@ -330,7 +321,7 @@ namespace gpnt.scripts.net {
             player.Username = string.IsNullOrEmpty(username) ? $"Player{player.Slot}" : username;
 
             PlayersChanged?.Invoke();
-            SendPlayerList();
+            Rpc(MethodName.ReceivePlayerList, SerializePlayers());
         }
 
         private static Color GetDefaultColor(int slot) {
@@ -387,7 +378,7 @@ namespace gpnt.scripts.net {
             player.Color = color;
 
             PlayersChanged?.Invoke();
-            SendPlayerList();
+            Rpc(MethodName.ReceivePlayerList, SerializePlayers());
         }
 
         public void SetPlayerReady(bool ready) {
@@ -405,6 +396,7 @@ namespace gpnt.scripts.net {
             if (!Multiplayer.IsServer()) return;
 
             long senderId = Multiplayer.GetRemoteSenderId();
+            debug.Logger.Log($"received ready from {senderId}: {ready}");
             if (!Players.ContainsKey(senderId)) return;
 
             ApplyReadyState(senderId, ready);
@@ -415,12 +407,13 @@ namespace gpnt.scripts.net {
 
             player.IsReady = ready;
             PlayersChanged?.Invoke();
-            SendPlayerList();
+            Rpc(MethodName.ReceivePlayerList, SerializePlayers());
         }
 
         public void StartGame() {
             if (!Multiplayer.IsServer() || SessionState != Session.Lobby || Players.Values.Any(player => !player.IsReady)) return;
-            
+            debug.Logger.Log($"starting game {SelectedGame.Name} ({SelectedGame.Id})");
+
             _loadedPlayers.Clear();
             _loadTimer = Time.GetTicksUsec() + TIMEOUT_WAIT * 1000000L;
             
@@ -431,6 +424,7 @@ namespace gpnt.scripts.net {
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void BeginGameLoad() {
             SetSessionState(Session.Loading);
+            debug.Logger.Error($"loading game scene");
             
             Error error = GetTree().ChangeSceneToFile(SelectedGame.ScenePath);
             if (error == Error.Ok) return;
@@ -506,7 +500,6 @@ namespace gpnt.scripts.net {
         private void HandleLoadTimeout() {
             if (!Multiplayer.IsServer() || SessionState != Session.Loading) return;
             
-            debug.Logger.Log("loading timeout");
             if (!_loadedPlayers.Contains(1)) {
                 debug.Logger.Log("host dropped the ball, great going");
                 AbortGameStart();
@@ -514,6 +507,9 @@ namespace gpnt.scripts.net {
             }
             
             long[] missing = [.. Players.Keys.Where(peerId => !_loadedPlayers.Contains(peerId))];
+            debug.Logger.Log($"loading timed out after {TIMEOUT_WAIT}, kicking the chuds");
+            debug.Logger.Log($"safe: [{string.Join(", ", _loadedPlayers)}], chuds: [{string.Join(", ", missing)}]");
+            
             foreach (long peerId in missing) {
                 DisconnectUnloadedPlayer(peerId);
             }
@@ -532,7 +528,7 @@ namespace gpnt.scripts.net {
             
             _loadedPlayers.Remove(peerId);
             RemovePlayer(peerId);
-            SendPlayerList();
+            Rpc(MethodName.ReceivePlayerList, SerializePlayers());
         }
         
         private void AbortGameStart() {
