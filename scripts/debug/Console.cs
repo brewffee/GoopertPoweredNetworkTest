@@ -18,15 +18,21 @@ namespace gpnt.scripts.debug {
 
             Visible = !Visible;
             GetViewport().SetInputAsHandled();
+            CallDeferred(MethodName.ScrollToBottom);
         }
 
         public override void _ExitTree() {
             if (Instance == this) Instance = null;
         }
 
-        public void Write(string message) {
-            _output.AppendText($"[{DateTime.Now:HH:mm:ss}] {message}\n");
+        public string Write(string type, string message, Color color) {
+            string now = $"[{DateTime.Now:HH:mm:ss}] ";
+            string formatted = $"[color=gray]{now}[/color][b][color={color.ToHtml()}][{type}][/color][/b]: {message}\n";
+            string raw = now + $"[{type}]: {message}";
+            
+            _output.AppendText(formatted);
             CallDeferred(MethodName.ScrollToBottom);
+            return raw;
         }
 
         private async void ScrollToBottom() {

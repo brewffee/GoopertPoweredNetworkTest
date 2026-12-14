@@ -5,8 +5,8 @@
 [node name="Console" type="CanvasLayer" unique_id=909162945 node_paths=PackedStringArray("_scrollContainer", "_output")]
 layer = 256
 script = ExtResource("1_ieuql")
-_scrollContainer = NodePath("PanelContainer/VBoxContainer/ScrollContainer")
-_output = NodePath("PanelContainer/VBoxContainer/ScrollContainer/MarginContainer/RichTextLabel")
+_scrollContainer = NodePath("PanelContainer/VBoxContainer/MarginContainer/ScrollContainer")
+_output = NodePath("PanelContainer/VBoxContainer/MarginContainer/ScrollContainer/RichTextLabel")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=429985684]
 custom_minimum_size = Vector2(0, 250)
@@ -20,35 +20,24 @@ grow_vertical = 0
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=2051436500]
 layout_mode = 2
 
-[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/VBoxContainer" unique_id=1193261399]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="MarginContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer/ScrollContainer" unique_id=539171221]
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer" unique_id=539171221]
 clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 6
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_bottom = 4
 
-[node name="RichTextLabel" type="RichTextLabel" parent="PanelContainer/VBoxContainer/ScrollContainer/MarginContainer" unique_id=331899189]
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/VBoxContainer/MarginContainer" unique_id=1193261399]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="RichTextLabel" type="RichTextLabel" parent="PanelContainer/VBoxContainer/MarginContainer/ScrollContainer" unique_id=331899189]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 focus_mode = 2
-text = "eewrw
-rew
-rew
-re
-wr
-ew
-rwe
-rwe
-rw
-er
-ew
-rwe"
 fit_content = true
 autowrap_mode = 2
+vertical_alignment = 2
 selection_enabled = true

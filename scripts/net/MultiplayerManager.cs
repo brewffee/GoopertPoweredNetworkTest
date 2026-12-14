@@ -17,6 +17,7 @@ namespace gpnt.scripts.net {
         private double _pingTimer;
         private ulong _loadTimer;
         private readonly HashSet<long> _loadedPlayers = [];
+        private bool _receivedInitialPlayerList;
 
         public int RoomSize { get; private set; } = 2;
 
@@ -38,6 +39,8 @@ namespace gpnt.scripts.net {
         public event Action PlayersChanged;
         public event Action PingUpdated;
         public event Action<Session> SessionChanged;
+        public event Action JoinedLobby;
+        public event Action<string> JoinRejected;
         
         public override void _Ready() {
             Multiplayer.PeerConnected += OnPeerConnected;
@@ -74,7 +77,7 @@ namespace gpnt.scripts.net {
             debug.Logger.Log($"creating server on port {DEFAULT_PORT}...");
 
             ENetMultiplayerPeer peer = new();
-            Error error = peer.CreateServer(DEFAULT_PORT, playerCount - 1);
+            Error error = peer.CreateServer(DEFAULT_PORT, MAX_PLAYERS);
 
             if (error != Error.Ok) {
                 debug.Logger.Error($"failed to create server: {error}");
@@ -92,10 +95,9 @@ namespace gpnt.scripts.net {
         }
 
         public Error Join(string address, int port) {
-            debug.Logger.Log($"connectang to {address}:{DEFAULT_PORT}");
+            debug.Logger.Log($"connectang to {address}:{port}");
             
             ENetMultiplayerPeer peer = new();
-
             Error error = peer.CreateClient(address, port);
             if (error != Error.Ok) {
                 debug.Logger.Error($"failed to join server: {error}");
@@ -104,9 +106,9 @@ namespace gpnt.scripts.net {
 
             Players.Clear();
             Multiplayer.MultiplayerPeer = peer;
-            SetSessionState(Session.Lobby);
+            _receivedInitialPlayerList = false;
             
-            debug.Logger.Log($"connected to {address}:{DEFAULT_PORT}, pid {Multiplayer.GetUniqueId()}");
+            debug.Logger.Log($"created peer {Multiplayer.GetUniqueId()}");
             return Error.Ok;
         }
 
@@ -125,7 +127,7 @@ namespace gpnt.scripts.net {
                 Username = $"Player{slot}",
                 InLobby = true,
                 Color = GetDefaultColor(slot),
-                AccessoryId = GD.RandRange(0, 3)
+                AccessoryIds = [GD.RandRange(0, 1), GD.RandRange(0, 1), GD.RandRange(0, 1)] // todo: PlayerData.RandomizeAccessories()
             };
             
             if (notifyChange) PlayersChanged?.Invoke();
@@ -137,6 +139,7 @@ namespace gpnt.scripts.net {
             while (Players.Values.Any(player => player.Slot == slot)) slot++;
 
             Players[peerId] = CreatePlayer(peerId, slot);
+            debug.Logger.Log($"player joined lobby: {peerId} slot {slot}");
             PlayerConnected?.Invoke(peerId);
         }
 
@@ -147,8 +150,9 @@ namespace gpnt.scripts.net {
         }
 
         private void RemovePlayer(long peerId, bool notifyChange = true) {
-            if (!Players.Remove(peerId)) return;
-
+            if (!Players.Remove(peerId, out PlayerData player)) return;
+            debug.Logger.Log($"player gonerd: {peerId} ({player.Username}, slot {player.Slot})");
+            
             PlayerDisconnected?.Invoke(peerId);
             if (notifyChange) PlayersChanged?.Invoke();
         }
@@ -195,17 +199,53 @@ namespace gpnt.scripts.net {
 
         // todo: room info insteadf of one thingy
         private void OnPeerConnected(long id) {
-            debug.Logger.Log($"peer joined: {id}, room size: {Players.Count}/{RoomSize}");
+            //debug.Logger.Log($"peer connected: {id}");
             if (!Multiplayer.IsServer()) return;
-            
+
+            if (Players.Count >= RoomSize) {
+                debug.Logger.Log($"sorry {id}, but the room's full. cya");
+                RpcId(id, MethodName.RejectJoin, $"that lobby's too big and round for the {RoomSize + 1} of yous");
+                return;
+            }
+
             AddPlayer(id);
             RpcId(id, MethodName.ReceiveRoomSize, RoomSize);
             RpcId(id, MethodName.ReceiveGameSettings, SelectedGame.Id, InputDelayEnabled, InputDelayMs);
             Rpc(MethodName.ReceivePlayerList, SerializePlayers());
+            
+            RpcId(id, MethodName.AcceptJoin);
+            debug.Logger.Log($"letting {id} into the looby ({Players.Count}/{RoomSize})");
         }
+        
+        [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void RejectJoin(string reason) {
+            debug.Logger.Error($"cant join, {reason}");
+            
+            JoinRejected?.Invoke(reason);
+            RpcId(1, MethodName.AcknowledgeRejection);
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void AcknowledgeRejection() {
+            if (!Multiplayer.IsServer()) return;
 
+            int senderId = Multiplayer.GetRemoteSenderId();
+            debug.Logger.Log($"disconnecting rejected {senderId}");
+
+            if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) {
+                peer.DisconnectPeer(senderId);
+            }
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void AcceptJoin() {
+            debug.Logger.Log("host is happy to let you in");
+            SetSessionState(Session.Lobby);
+            JoinedLobby?.Invoke();
+        }
+        
         private void OnPeerDisconnected(long id) {
-            debug.Logger.Log($"peer gonerd: {id}, room size: {Players.Count}/{RoomSize}");
+            //debug.Logger.Log($"peer gonerd: {id}, room size: {Players.Count}/{RoomSize}");
             if (!Multiplayer.IsServer()) return;
             
             _loadedPlayers.Remove(id);
@@ -260,7 +300,11 @@ namespace gpnt.scripts.net {
                     existing.Update(data);
                 } else {
                     Players[peerId] = PlayerData.Deserialize(data);
-                    PlayerConnected?.Invoke(peerId);
+                    
+                    if (_receivedInitialPlayerList) {
+                        debug.Logger.Log($"player joined lobby: {peerId}");
+                        PlayerConnected?.Invoke(peerId);
+                    }
                 }
             }
 
@@ -268,6 +312,7 @@ namespace gpnt.scripts.net {
                 RemovePlayer(peerId, false);
             }
 
+            _receivedInitialPlayerList = true;
             PlayersChanged?.Invoke();
         }
         
@@ -288,6 +333,7 @@ namespace gpnt.scripts.net {
             _pingTimer = 0;
             _loadTimer = 0;
             _loadedPlayers.Clear();
+            _receivedInitialPlayerList = false;
             Players.Clear();
             SetSessionState(Session.None);
             PlayersChanged?.Invoke();
@@ -334,49 +380,56 @@ namespace gpnt.scripts.net {
             };
         }
 
-        public void SetAccessory(int accessoryId) {
+        public void SetAccessory(PlayerData.AccessorySlot slot, int accessoryId) {
             if (LocalPlayer == null || LocalPlayer.IsReady) return;
-
-            SubmitCustomization(accessoryId, LocalPlayer.Color);
+            
+            int[] ids = [LocalPlayer.AccessoryIds[0], LocalPlayer.AccessoryIds[1], LocalPlayer.AccessoryIds[2]];
+            
+            ids[(int) slot] = accessoryId;
+            
+            SetCustomization(ids[0], ids[1], ids[2], LocalPlayer.Color);
         }
 
         public void SetAccessoryColor(Color color) {
             if (LocalPlayer == null || LocalPlayer.IsReady) return;
-
-            SubmitCustomization(LocalPlayer.AccessoryId, color);
+            
+            SetCustomization(LocalPlayer.AccessoryIds[0], LocalPlayer.AccessoryIds[1], LocalPlayer.AccessoryIds[2], color);
         }
 
-        public void SetCustomization(int accessoryId, Color color) {
+        public void SetCustomization(int head, int face, int body, Color color) {
             if (LocalPlayer == null || LocalPlayer.IsReady) return;
-
-            SubmitCustomization(accessoryId, color);
+            
+            SubmitCustomization(head, face, body, color);
         }
 
-        private void SubmitCustomization(int accessoryId, Color color) {
+        private void SubmitCustomization(int head, int face, int body, Color color) {
             if (Multiplayer.IsServer()) {
-                ApplyCustomization(Multiplayer.GetUniqueId(), accessoryId, color);
+                ApplyCustomization(Multiplayer.GetUniqueId(), head, face, body, color);
             } else {
-                RpcId(1, MethodName.RequestCustomization, accessoryId, color);
+                RpcId(1, MethodName.RequestCustomization, head, face, body, color);
             }
         }
 
         [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
-        private void RequestCustomization(int accessoryId, Color color) {
+        private void RequestCustomization(int head, int face, int body, Color color) {
             if (!Multiplayer.IsServer()) return;
-
+            
             long senderId = Multiplayer.GetRemoteSenderId();
             if (!Players.TryGetValue(senderId, out PlayerData player) || player.IsReady) return;
-
-            ApplyCustomization(senderId, accessoryId, color);
+            
+            ApplyCustomization(senderId, head, face, body, color);
         }
 
-        private void ApplyCustomization(long peerId, int accessoryId, Color color) {
+        private void ApplyCustomization(long peerId, int head, int face, int body, Color color) {
             if (!Players.TryGetValue(peerId, out PlayerData player)) return;
-            if (accessoryId is < 0 or > 3) return;
-
-            player.AccessoryId = accessoryId;
+            
+            if (head is < 0 or > 1) return;
+            if (face is < 0 or > 1) return;
+            if (body is < 0 or > 1) return;
+            
+            player.AccessoryIds = [head, face, body];
             player.Color = color;
-
+            
             PlayersChanged?.Invoke();
             Rpc(MethodName.ReceivePlayerList, SerializePlayers());
         }

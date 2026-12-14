@@ -60,7 +60,7 @@ namespace gpnt.scripts.player {
             _playerName.AddThemeColorOverride("font_color", textColor);
 
             _playerReady.Text = player.IsReady ? "READY" : "NOT READY";
-            _playerPortrait.SetAccessory(player.AccessoryId, player.Color);
+            _playerPortrait.SetAccessories(player.AccessoryIds, player.Color);
             _playerPortrait.SetHappy(player.IsReady);
         }
 

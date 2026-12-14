@@ -10,7 +10,7 @@ expand_margin_top = 6.0
 expand_margin_right = 6.0
 expand_margin_bottom = 6.0
 
-[node name="Lobby" type="Control" unique_id=686635594 node_paths=PackedStringArray("_lobbyLabel", "_disconnectButton", "_playerCards", "_randomizeButton", "_accessoryPicker", "_colorPicker", "_readyButton", "_gamePicker", "_enableDelay", "_delayBox", "_startButton")]
+[node name="Lobby" type="Control" unique_id=686635594 node_paths=PackedStringArray("_lobbyLabel", "_disconnectButton", "_playerCards", "_randomizeButton", "_headPicker", "_facePicker", "_bodyPicker", "_colorPicker", "_readyButton", "_gamePicker", "_enableDelay", "_delayBox", "_startButton")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,7 +22,9 @@ _lobbyLabel = NodePath("MarginContainer2/VBoxContainer/HBoxContainer2/Label")
 _disconnectButton = NodePath("MarginContainer2/VBoxContainer/HBoxContainer2/DisconnectButton")
 _playerCards = NodePath("MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/PlayerContainer")
 _randomizeButton = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/HBoxContainer/RandomizeButton")
-_accessoryPicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/AccessoryPicker")
+_headPicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/HBoxContainer/HatPicker")
+_facePicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/HBoxContainer/FacePicker")
+_bodyPicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/HBoxContainer/BodyPicker")
 _colorPicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/ColorPicker")
 _readyButton = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/ReadyButton")
 _gamePicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer2/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/GamePicker")
@@ -130,18 +132,38 @@ text = " Randomize "
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2" unique_id=1878514321]
 layout_mode = 2
 
-[node name="AccessoryPicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer" unique_id=734925370]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer" unique_id=812941020]
 layout_mode = 2
+
+[node name="HatPicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/HBoxContainer" unique_id=734925370]
+layout_mode = 2
+size_flags_horizontal = 3
 selected = 0
-item_count = 4
+item_count = 2
 popup/item_0/text = "None"
 popup/item_0/id = 0
-popup/item_1/text = "Hat"
+popup/item_1/text = "Top Hat"
 popup/item_1/id = 1
-popup/item_2/text = "Shades"
-popup/item_2/id = 2
-popup/item_3/text = "Tie"
-popup/item_3/id = 3
+
+[node name="FacePicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/HBoxContainer" unique_id=1348359209]
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 0
+item_count = 2
+popup/item_0/text = "None"
+popup/item_0/id = 0
+popup/item_1/text = "Shades"
+popup/item_1/id = 1
+
+[node name="BodyPicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/HBoxContainer" unique_id=1331562000]
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 0
+item_count = 2
+popup/item_0/text = "None"
+popup/item_0/id = 0
+popup/item_1/text = "Tie"
+popup/item_1/id = 1
 
 [node name="ColorPicker" type="ColorPickerButton" parent="MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer" unique_id=1059267392]
 layout_mode = 2
