@@ -118,14 +118,14 @@ namespace gpnt.scripts.player {
             
             if (_player == null) return;
             
-            if (_player.PeerId != _mp.LocalPlayer.PeerId) menu.AddItem("action 1", 0); // is self
+            if (_player.PeerId != _mp.LocalPlayer.PeerId) menu.AddItem("Kick Player", 0); // is self
             menu.AddItem("action 2", 1);
         }
         
         private void OnPlayerActionSelected(long id) {
             switch (id) {
                 case 0:
-                    debug.Logger.Log("action 1");
+                    _mp.KickPlayer(_player.PeerId);
                     break;
                 case 1:
                     debug.Logger.Log("action 2");

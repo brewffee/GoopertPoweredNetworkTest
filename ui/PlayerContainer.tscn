@@ -74,7 +74,7 @@ text_overrun_behavior = 3
 custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_emly4")
-text = "..."
+text = "⋅⋅⋅"
 flat = false
 
 [node name="CenterContainer" type="CenterContainer" parent="MarginContainer/VBoxContainer" unique_id=1901836137]

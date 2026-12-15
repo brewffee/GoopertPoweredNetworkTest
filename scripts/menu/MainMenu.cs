@@ -6,11 +6,21 @@ namespace gpnt.scripts.menu {
         private MultiplayerManager _mp;
 
         [Export] private LineEdit _usernameField;
-        [Export] private SpinBox _playerCountField;
-        [Export] private Button _hostButton;
-        [Export] private Button _joinButton;
+        
+        [Export] private Button _showJoinButton;
+        [Export] private Button _showHostButton;
+        [Export] private Container _joinContainer;   
+        [Export] private Container _hostContainer;
+        
         [Export] private LineEdit _addressField;
-        [Export] private LineEdit _portField;
+        [Export] private LineEdit _connectPortField;
+        [Export] private Button _connectButton;
+        [Export] private Button _quickJoinButton;
+            
+        [Export] private SpinBox _playerCountField;
+        [Export] private LineEdit _hostPortField;
+        [Export] private Button _hostButton;
+        
         [Export] private Button _disconnectButton;
         [Export] private Label _statusLabel;
 
@@ -20,13 +30,31 @@ namespace gpnt.scripts.menu {
             _mp.JoinedLobby += OnJoinedLobby;
             _mp.JoinRejected += OnJoinRejected;
             _mp.ConnectionFailed += OnConnectionFailed;
+            
+            _showJoinButton.Pressed += () => {
+                _showJoinButton.Disabled = true;
+                _joinContainer.Visible = true;
+                _showHostButton.Disabled = false;
+                _hostContainer.Visible = false;
+            };
+                
+            _showHostButton.Pressed += () => {
+                _showJoinButton.Disabled = false;
+                _joinContainer.Visible = false;
+                _showHostButton.Disabled = true;
+                _hostContainer.Visible = true;
+            };
 
+            _addressField.TextChanged += OnAddressFieldTextChanged;
+            
             _hostButton.Pressed += OnHostButtonPressed;
-            _joinButton.Pressed += OnJoinButtonPressed;
+            _connectButton.Pressed += OnJoinButtonPressed;
+            _quickJoinButton.Pressed += OnQuickJoinButtonPressed;
             _disconnectButton.Pressed += OnDisconnectButtonPressed;
 
             _addressField.SetPlaceholder("localhost");
-            _portField.SetPlaceholder(MultiplayerManager.DEFAULT_PORT.ToString());
+            _connectPortField.SetPlaceholder(MultiplayerManager.DEFAULT_PORT.ToString());
+            _hostPortField.SetPlaceholder(MultiplayerManager.DEFAULT_PORT.ToString());
             _statusLabel.SetText("Ready");
         }
 
@@ -39,9 +67,21 @@ namespace gpnt.scripts.menu {
             _mp.ConnectionFailed -= OnConnectionFailed;
         }
 
+        private void OnAddressFieldTextChanged(string text) {
+            if (!text.Contains(':')) return;
+            _addressField.Text = text.Split(':')[0];
+            _connectPortField.Text = text.Split(':')[1];
+        }
+
         private void OnHostButtonPressed() {
             int playerCount = (int) _playerCountField.Value;
-            if (_mp.Host(playerCount) != Error.Ok) return;
+            ushort port = MultiplayerManager.DEFAULT_PORT;
+            if (ValidatePort(ref port, _hostPortField.Text)) {
+                debug.Logger.Error("invalid port number");
+                return;
+            }
+            
+            if (_mp.Host(playerCount, port) != Error.Ok) return;
 
             _mp.SetUsername(_usernameField.Text);
 
@@ -51,9 +91,23 @@ namespace gpnt.scripts.menu {
             GetTree().ChangeSceneToFile("res://scenes/lobby.tscn");
         }
 
+        private void OnQuickJoinButtonPressed() {
+            string clipAddress = DisplayServer.ClipboardGet().Trim();
+            ushort port = MultiplayerManager.DEFAULT_PORT;
+            if (ValidatePort(ref port, clipAddress.Split(":")[1])) {
+                debug.Logger.Error("invalid port number");
+                return;
+            }
+
+            if (_mp.Join(clipAddress.Split(":")[0], port) != Error.Ok) return;
+
+            SetUiConnectionStatus(true);
+            _statusLabel.SetText("Connecting...");
+        }
+
         private void OnJoinButtonPressed() {
-            int port = MultiplayerManager.DEFAULT_PORT;
-            if (!string.IsNullOrWhiteSpace(_portField.Text) && !int.TryParse(_portField.Text, out port) || port is < 1 or > 65535) {
+            ushort port = MultiplayerManager.DEFAULT_PORT;
+            if (ValidatePort(ref port, _connectPortField.Text)) {
                 debug.Logger.Error("invalid port number");
                 return;
             }
@@ -63,13 +117,18 @@ namespace gpnt.scripts.menu {
             SetUiConnectionStatus(true);
             _statusLabel.SetText("Connecting...");
         }
-        
+
+        private bool ValidatePort(ref ushort port, string portString) {
+            return !string.IsNullOrWhiteSpace(portString) && !ushort.TryParse(portString, out port) || port == 0;
+        }
+
         private void OnConnectedToServer() {
             _statusLabel.SetText("Connection established");
         }
 
         private void OnJoinedLobby() {
             _mp.SetUsername(_usernameField.Text);
+            _statusLabel.SetText("Entering lobby...");
             GetTree().ChangeSceneToFile("res://scenes/lobby.tscn");
         }
         
@@ -94,7 +153,7 @@ namespace gpnt.scripts.menu {
             _playerCountField.Editable = !connecting;
             _hostButton.Disabled = connecting;
             _addressField.Editable = !connecting;
-            _joinButton.Disabled = connecting;
+            _connectButton.Disabled = connecting;
 
             _disconnectButton.Visible = connecting;
             _disconnectButton.Disabled = !connecting;

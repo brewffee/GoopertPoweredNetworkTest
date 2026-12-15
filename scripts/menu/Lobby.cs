@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using gpnt.scripts.game;
 using gpnt.scripts.net;
@@ -10,6 +11,9 @@ namespace gpnt.scripts.menu {
 
         [Export] private Label _lobbyLabel;
         [Export] private Button _disconnectButton;
+        [Export] private Label _ipLabel;
+        [Export] private Button _showIpButton;
+        [Export] private Button _copyIpButton;
 
         [Export] private HBoxContainer _playerCards;
 
@@ -27,10 +31,11 @@ namespace gpnt.scripts.menu {
         [Export] private Button _startButton;
 
         private bool _isCustomizing;
+        private bool _showIp;
 
         public override void _Ready() {
-            _mp = GetNode<MultiplayerManager>("/root/MultiplayerManager");
-
+            _mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
+            
             _colorPicker.GetPicker().PresetsVisible = false;
             _colorPicker.GetPicker().HexVisible = false;
             _colorPicker.GetPicker().EditAlpha = false;
@@ -49,6 +54,29 @@ namespace gpnt.scripts.menu {
             if (Multiplayer.IsServer()) _startButton.Pressed += OnStartPressed;
 
             _disconnectButton.Pressed += OnDisconnectButtonPressed;
+
+            _showIpButton.Pressed += () => {
+                _showIp = !_showIp;
+                
+                if (_showIp) {
+                    _ipLabel.Text = $"IP: {_mp.PublicIp}:{_mp.Port}";
+                    _showIpButton.Text = "Hide";
+                } else {
+                    _ipLabel.Text = $"IP: ***************";
+                    _showIpButton.Text = "Show";  
+                }
+            };
+            
+            _copyIpButton.Pressed += async () => {
+                DisplayServer.ClipboardSet($"{_mp.PublicIp}:{_mp.Port}");
+                _copyIpButton.Text = "Copied";  
+                _copyIpButton.Disabled = true;
+                await Task.Delay(3000);
+                
+                if (!IsInstanceValid(_copyIpButton)) return; 
+                _copyIpButton.Text = "Copy";
+                _copyIpButton.Disabled = false;
+            };
 
             _gamePicker.ItemSelected += OnGameSelected;
             _enableDelay.Toggled += OnDelayToggled;
@@ -99,7 +127,7 @@ namespace gpnt.scripts.menu {
             _startButton.Text = $"Start ({readyCount}/{playerCount})";
             _startButton.Disabled = !Multiplayer.IsServer() || playerCount <= 1 || readyCount != playerCount;
 
-            _lobbyLabel.Text = $"{_mp.HostPlayer?.Username}'s Lobby\n{playerCount}/{_mp.RoomSize} Players";
+            _lobbyLabel.Text = $"{_mp.HostPlayer?.Username}'s Lobby  ⋅  {playerCount}/{_mp.RoomSize} Players";
 
             if (_mp.LocalPlayer == null) return;
 

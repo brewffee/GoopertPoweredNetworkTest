@@ -8,12 +8,13 @@ using gpnt.scripts.player;
 
 namespace gpnt.scripts.net {
     public partial class MultiplayerManager: Node {
-        public const int DEFAULT_PORT = 7778;
+        public const ushort DEFAULT_PORT = 7778;
         private const int MIN_PLAYERS = 2;
         private const int MAX_PLAYERS = 4;
         private const int TIMEOUT_WAIT  = 30;
         private const double PING_INTERVAL = 0.5;
 
+        private HttpRequest _httpRequest;
         private double _pingTimer;
         private ulong _loadTimer;
         private readonly HashSet<long> _loadedPlayers = [];
@@ -21,6 +22,8 @@ namespace gpnt.scripts.net {
 
         public int RoomSize { get; private set; } = 2;
 
+        public string PublicIp { get; private set; } = "localhost";
+        public int Port { get; private set; } = DEFAULT_PORT;
         public Game SelectedGame { get; private set; } = GameModes.GameA;
         public bool InputDelayEnabled { get; private set; }
         public int InputDelayMs { get; private set; }
@@ -43,11 +46,16 @@ namespace gpnt.scripts.net {
         public event Action<string> JoinRejected;
         
         public override void _Ready() {
+            _httpRequest = new HttpRequest();
+            AddChild(_httpRequest);
+            
             Multiplayer.PeerConnected += OnPeerConnected;
             Multiplayer.PeerDisconnected += OnPeerDisconnected;
             Multiplayer.ConnectedToServer += OnConnectedToServer;
             Multiplayer.ConnectionFailed += OnConnectionFailed;
             Multiplayer.ServerDisconnected += OnServerDisconnected;
+            
+            _httpRequest.RequestCompleted += OnPublicIpReceived;
 
             debug.Logger.Log("megaman is ready");
         }
@@ -72,29 +80,44 @@ namespace gpnt.scripts.net {
             Multiplayer.MultiplayerPeer = null;
         }
 
-        public Error Host(int playerCount) {
+        public Error Host(int playerCount, ushort port) {
             if (playerCount is < MIN_PLAYERS or > MAX_PLAYERS) return Error.InvalidParameter;
-            debug.Logger.Log($"creating server on port {DEFAULT_PORT}...");
+            debug.Logger.Log($"creating server on port {port}...");
 
             ENetMultiplayerPeer peer = new();
-            Error error = peer.CreateServer(DEFAULT_PORT, MAX_PLAYERS);
-
+            Error error = peer.CreateServer(port, MAX_PLAYERS);
             if (error != Error.Ok) {
                 debug.Logger.Error($"failed to create server: {error}");
                 return error;
             }
+            
+            Error reqError = _httpRequest.Request("https://icanhazip.com/");
+            if (reqError != Error.Ok) {
+                debug.Logger.Error($"couldnt request public ip: {error}");
+            }
 
+            Port = port;
             RoomSize = playerCount;
             Multiplayer.MultiplayerPeer = peer;
 
             Players[1] = CreatePlayer(1, 1);
             SetSessionState(Session.Lobby);
             
-            debug.Logger.Log($"hosting {RoomSize} size lobby on {DEFAULT_PORT}, uid {Multiplayer.GetUniqueId()}");
+            debug.Logger.Log($"hosting {RoomSize} size lobby on {port}, uid {Multiplayer.GetUniqueId()}");
             return Error.Ok;
         }
+        
+        private void OnPublicIpReceived(long result, long code, string[] headers, byte[] body) {
+            if (code != 200) {
+                debug.Logger.Error($"couldnt get ip addr, http error: {code}\n{body}");
+                return;
+            }
 
-        public Error Join(string address, int port) {
+            PublicIp = System.Text.Encoding.UTF8.GetString(body).Trim();
+            debug.Logger.Log($"got publix ip: {PublicIp}");
+        }
+
+        public Error Join(string address, ushort port) {
             debug.Logger.Log($"connectang to {address}:{port}");
             
             ENetMultiplayerPeer peer = new();
@@ -104,6 +127,8 @@ namespace gpnt.scripts.net {
                 return error;
             }
 
+            PublicIp = address; // client only really needs to know connecting address
+            Port = port;
             Players.Clear();
             Multiplayer.MultiplayerPeer = peer;
             _receivedInitialPlayerList = false;
@@ -155,6 +180,12 @@ namespace gpnt.scripts.net {
             
             PlayerDisconnected?.Invoke(peerId);
             if (notifyChange) PlayersChanged?.Invoke();
+        }
+
+        public void KickPlayer(long peerId) {
+            if (!Multiplayer.IsServer() || peerId == 1 || !Players.ContainsKey(peerId)) return;
+            debug.Logger.Log($"making {peerId} walk thee plank");
+            Multiplayer.MultiplayerPeer.DisconnectPeer((int) peerId);
         }
 
         public int GetPlayerPing(long peerId) {

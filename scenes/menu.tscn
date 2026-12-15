@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cvaswegxc8oye" path="res://scripts/menu/MainMenu.cs" id="1_yqeox"]
 
-[node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_usernameField", "_playerCountField", "_hostButton", "_joinButton", "_addressField", "_portField", "_disconnectButton", "_statusLabel")]
+[node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_usernameField", "_showJoinButton", "_showHostButton", "_joinContainer", "_hostContainer", "_addressField", "_connectPortField", "_connectButton", "_quickJoinButton", "_playerCountField", "_hostPortField", "_hostButton", "_disconnectButton", "_statusLabel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,11 +11,17 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_yqeox")
 _usernameField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Username")
-_playerCountField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/PlayerCount")
-_hostButton = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostButton")
-_joinButton = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinButton")
-_addressField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer2/Address")
-_portField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer2/PortEntry")
+_showJoinButton = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/PanelContainer/MarginContainer/HBoxContainer/JoinButton")
+_showHostButton = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/PanelContainer/MarginContainer/HBoxContainer/HostButton")
+_joinContainer = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer")
+_hostContainer = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostContainer")
+_addressField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer/HBoxContainer/AddressEntry")
+_connectPortField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer/HBoxContainer/PortEntry")
+_connectButton = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer/HBoxContainer2/ConnectButton")
+_quickJoinButton = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer/HBoxContainer2/QuickJoinButton")
+_playerCountField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostContainer/HBoxContainer/PlayerCount")
+_hostPortField = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostContainer/HBoxContainer2/PortEntry")
+_hostButton = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostContainer/HostButton")
 _disconnectButton = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/MarginContainer/DisconnectButton")
 _statusLabel = NodePath("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/Status")
 
@@ -49,52 +55,131 @@ text = "Username"
 [node name="Username" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=952959439]
 layout_mode = 2
 placeholder_text = "Player"
+emoji_menu_enabled = false
 
 [node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=503302968]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="UserLabel2" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1817435274]
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1481403699]
 layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/PanelContainer" unique_id=1504553009]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/PanelContainer/MarginContainer" unique_id=1657583546]
+layout_mode = 2
+
+[node name="JoinButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/PanelContainer/MarginContainer/HBoxContainer" unique_id=1116605917]
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "Join"
+
+[node name="HostButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/PanelContainer/MarginContainer/HBoxContainer" unique_id=646512977]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hoast
+"
+
+[node name="HSeparator3" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=842233702]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="JoinContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1070012410]
+layout_mode = 2
+
+[node name="AddressLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer" unique_id=2002611213]
+layout_mode = 2
+text = "Server Address"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer" unique_id=1064865166]
+layout_mode = 2
+
+[node name="AddressEntry" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer/HBoxContainer" unique_id=718970036]
+layout_mode = 2
+size_flags_horizontal = 3
+emoji_menu_enabled = false
+
+[node name="PortEntry" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer/HBoxContainer" unique_id=72227094]
+layout_mode = 2
+size_flags_horizontal = 8
+max_length = 5
+context_menu_enabled = false
+emoji_menu_enabled = false
+virtual_keyboard_type = 2
+
+[node name="HSeparator3" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer" unique_id=980445222]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer" unique_id=392676247]
+layout_mode = 2
+
+[node name="ConnectButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer/HBoxContainer2" unique_id=172517226]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Connect to Server"
+
+[node name="QuickJoinButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/JoinContainer/HBoxContainer2" unique_id=1926408466]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+text = "Quick Join"
+
+[node name="HostContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1565083000]
+visible = false
+custom_minimum_size = Vector2(256, 0)
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostContainer" unique_id=1686357775]
+layout_mode = 2
+
+[node name="PlayerCountLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostContainer/HBoxContainer" unique_id=1817435274]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Player Count"
 
-[node name="PlayerCount" type="SpinBox" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1023016247]
+[node name="PlayerCount" type="SpinBox" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostContainer/HBoxContainer" unique_id=1023016247]
 layout_mode = 2
 min_value = 2.0
 max_value = 4.0
 value = 2.0
 rounded = true
+alignment = 1
 
-[node name="HostButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=838600944]
-layout_mode = 2
-text = "Host"
-
-[node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1538049339]
-layout_mode = 2
-theme_override_constants/separation = 24
-
-[node name="UserLabel3" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=2002611213]
-layout_mode = 2
-text = "Server Address"
-
-[node name="HBoxContainer2" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1064865166]
+[node name="HBoxContainer2" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostContainer" unique_id=338614046]
 layout_mode = 2
 
-[node name="Address" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer2" unique_id=718970036]
+[node name="PortLavel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostContainer/HBoxContainer2" unique_id=1148030887]
 layout_mode = 2
 size_flags_horizontal = 3
+text = "Port"
 
-[node name="PortEntry" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer2" unique_id=72227094]
+[node name="PortEntry" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostContainer/HBoxContainer2" unique_id=883501626]
+custom_minimum_size = Vector2(86, 0)
 layout_mode = 2
 size_flags_horizontal = 8
 max_length = 5
+context_menu_enabled = false
+emoji_menu_enabled = false
 virtual_keyboard_type = 2
 
-[node name="JoinButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=172517226]
+[node name="HSeparator3" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostContainer" unique_id=1554704140]
+modulate = Color(1, 1, 1, 0)
 layout_mode = 2
-text = "Join"
+theme_override_constants/separation = 6
 
-[node name="HSeparator3" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1354448887]
+[node name="HostButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/HostContainer" unique_id=838600944]
+layout_mode = 2
+text = "Create Server"
+
+[node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1538049339]
 layout_mode = 2
 theme_override_constants/separation = 24
 
