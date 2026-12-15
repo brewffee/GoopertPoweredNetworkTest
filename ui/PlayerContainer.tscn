@@ -8,19 +8,20 @@ corner_radius_top_left = 3
 corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_emly4"]
+content_margin_left = 8.0
+content_margin_right = 8.0
 bg_color = Color(0.13333334, 0.13333334, 0.13333334, 1)
 corner_radius_top_right = 3
 corner_radius_bottom_right = 4
 
-[node name="P1Container" type="PanelContainer" unique_id=676435851 node_paths=PackedStringArray("_playerNameplate", "_playerName", "_pingPlate", "_playerPing", "_playerPortrait", "_playerReady", "_playerWaitingContainer", "_playerWaiting")]
+[node name="P1Container" type="PanelContainer" unique_id=676435851 node_paths=PackedStringArray("_playerNameplate", "_playerName", "_playerMenu", "_playerPortrait", "_playerReady", "_playerWaitingContainer", "_playerWaiting")]
 custom_minimum_size = Vector2(200, 256)
 size_flags_horizontal = 4
 size_flags_vertical = 4
 script = ExtResource("1_bub5l")
 _playerNameplate = NodePath("MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer2")
 _playerName = NodePath("MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer2/MarginContainer/PlayerName")
-_pingPlate = NodePath("MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer")
-_playerPing = NodePath("MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer/MarginContainer/Ping")
+_playerMenu = NodePath("MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PlayerMenu")
 _playerPortrait = NodePath("MarginContainer/VBoxContainer/CenterContainer/guy")
 _playerReady = NodePath("MarginContainer/VBoxContainer/PanelContainer/MarginContainer/PlayerReady")
 _playerWaitingContainer = NodePath("MarginContainer/VBoxContainer/PanelContainer")
@@ -69,22 +70,12 @@ text = "PlayerName"
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer" unique_id=250558762]
-custom_minimum_size = Vector2(32, 0)
+[node name="PlayerMenu" type="MenuButton" parent="MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer" unique_id=250558762]
+custom_minimum_size = Vector2(42, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_emly4")
-
-[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer" unique_id=1792950716]
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
-
-[node name="Ping" type="Label" parent="MarginContainer/VBoxContainer/MarginContainer/MarginContainer/HBoxContainer/PanelContainer/MarginContainer" unique_id=1269787539]
-layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_emly4")
 text = "..."
-horizontal_alignment = 2
+flat = false
 
 [node name="CenterContainer" type="CenterContainer" parent="MarginContainer/VBoxContainer" unique_id=1901836137]
 layout_mode = 2

@@ -1,11 +1,12 @@
-﻿using Godot;
+﻿using System;
+using Godot;
+using gpnt.scripts.net;
 
 namespace gpnt.scripts.player {
     public partial class PlayerCard: PanelContainer {
         [Export] private PanelContainer _playerNameplate;
         [Export] private Label _playerName;
-        [Export] private PanelContainer _pingPlate;
-        [Export] private Label _playerPing;
+        [Export] private MenuButton _playerMenu;
         [Export] private Portrait _playerPortrait;
         [Export] private Label _playerReady;
 
@@ -13,18 +14,49 @@ namespace gpnt.scripts.player {
         [Export] private Label _playerWaiting;
 
         private bool _host;
+        private int _ping = -1;
+        private bool _pingHovered;
+        private bool _menuOpen;
+        private MultiplayerManager _mp;
+        private PlayerData _player;
 
         public override void _Ready() {
             Visible = false;
+            _mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
+
+            if (_mp.LocalPlayer.PeerId != 1) {
+                _playerMenu.MouseFilter = MouseFilterEnum.Ignore;
+                return;
+            }
+
+            PopupMenu menu = _playerMenu.GetPopup();
+            menu.AboutToPopup += PopulateMenu;
+            menu.IdPressed += OnPlayerActionSelected;
+
+            menu.VisibilityChanged += () => {
+                _menuOpen = menu.Visible;
+                RefreshPingDisplay();
+            };
+
+            _playerMenu.MouseEntered += () => {
+                _pingHovered = true;
+                RefreshPingDisplay();
+            };
+
+            _playerMenu.MouseExited += () => {
+                _pingHovered = false;
+                RefreshPingDisplay();
+            };
         }
 
         public void Update(PlayerData player) {
+            _player = player;
+            
             bool occupied = player != null;
             SetHost(player is { PeerId: 1 });
 
             _playerNameplate.Visible = occupied;
-            _pingPlate.Visible = occupied;
-            _playerPing.Visible = occupied;
+            _playerMenu.Visible = occupied;
             _playerWaitingContainer.Visible = occupied;
             _playerWaiting.Visible = !occupied;
             _playerPortrait.Visible = occupied;
@@ -65,14 +97,40 @@ namespace gpnt.scripts.player {
         }
 
         private void SetHost(bool isHost) {
-            if (isHost) _playerPing.Text = "Host";
-            _playerPing.AddThemeColorOverride("font_color", isHost ? Colors.Gold : Colors.White);
-
             _host = isHost;
+            _playerMenu.AddThemeColorOverride("font_color", isHost ? Colors.Gold : Colors.White);
+            
+            RefreshPingDisplay();
+        }
+        
+        public void UpdatePing(int ping) {
+            _ping = ping;
+            RefreshPingDisplay();
         }
 
-        public void UpdatePing(int ping) {
-            if (!_host) _playerPing.Text = (ping < 0 ? 0 : ping) + "ms";
+        private void RefreshPingDisplay() {
+            _playerMenu.Text = _pingHovered || _menuOpen ? "⋅⋅⋅" : _host ? "Host" : $"{Math.Max(0, _ping)}ms";
+        }
+        
+        private void PopulateMenu() {
+            PopupMenu menu = _playerMenu.GetPopup();
+            menu.Clear();
+            
+            if (_player == null) return;
+            
+            if (_player.PeerId != _mp.LocalPlayer.PeerId) menu.AddItem("action 1", 0); // is self
+            menu.AddItem("action 2", 1);
+        }
+        
+        private void OnPlayerActionSelected(long id) {
+            switch (id) {
+                case 0:
+                    debug.Logger.Log("action 1");
+                    break;
+                case 1:
+                    debug.Logger.Log("action 2");
+                    break;
+            }
         }
     }
 }
