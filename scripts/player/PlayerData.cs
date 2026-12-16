@@ -10,7 +10,7 @@ namespace gpnt.scripts.player {
         }
         
         public long PeerId { get; init; }
-        public int Slot { get; init; }
+        public int Slot { get; set; }
         public string Username { get; set; }
         public Array<int> AccessoryIds { get; set; } = [0, 0, 0];
         public Color Color { get; set; } = Colors.White;
@@ -42,6 +42,7 @@ namespace gpnt.scripts.player {
         }
 
         public void Update(Dictionary data) {
+            Slot = (int) data["slot"];
             Username = (string) data["username"];
             AccessoryIds = (Array<int>) data["accessory_ids"];
             Color = (Color) data["color"];

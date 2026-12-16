@@ -10,7 +10,7 @@ expand_margin_top = 6.0
 expand_margin_right = 6.0
 expand_margin_bottom = 6.0
 
-[node name="Lobby" type="Control" unique_id=686635594 node_paths=PackedStringArray("_lobbyLabel", "_disconnectButton", "_ipLabel", "_showIpButton", "_copyIpButton", "_playerCards", "_randomizeButton", "_headPicker", "_facePicker", "_bodyPicker", "_colorPicker", "_readyButton", "_gamePicker", "_enableDelay", "_delayBox", "_startButton")]
+[node name="Lobby" type="Control" unique_id=686635594 node_paths=PackedStringArray("_lobbyLabel", "_disconnectButton", "_ipLabel", "_showIpButton", "_copyIpButton", "_playerCards", "_slotButtons", "_addSlotButton", "_removeSlotButton", "_randomizeButton", "_headPicker", "_facePicker", "_bodyPicker", "_colorPicker", "_readyButton", "_gamePicker", "_enableDelay", "_delayBox", "_startButton")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,7 +23,10 @@ _disconnectButton = NodePath("MarginContainer2/VBoxContainer/HBoxContainer2/Disc
 _ipLabel = NodePath("MarginContainer2/VBoxContainer/HBoxContainer2/VBoxContainer/HBoxContainer/IPLabel")
 _showIpButton = NodePath("MarginContainer2/VBoxContainer/HBoxContainer2/VBoxContainer/HBoxContainer/ShowIPButton")
 _copyIpButton = NodePath("MarginContainer2/VBoxContainer/HBoxContainer2/VBoxContainer/HBoxContainer/CopyIPButton")
-_playerCards = NodePath("MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/PlayerContainer")
+_playerCards = NodePath("MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/HBoxContainer/PlayerContainer")
+_slotButtons = NodePath("MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/HBoxContainer/SlotButtonContainer")
+_addSlotButton = NodePath("MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/HBoxContainer/SlotButtonContainer/AddSlotButton")
+_removeSlotButton = NodePath("MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/HBoxContainer/SlotButtonContainer/RemoveSlotButton")
 _randomizeButton = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/HBoxContainer/RandomizeButton")
 _headPicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/HBoxContainer/HatPicker")
 _facePicker = NodePath("MarginContainer2/VBoxContainer/HBoxContainer/MarginContainer/PanelContainer/MarginContainer/VBoxContainer2/VBoxContainer/HBoxContainer/FacePicker")
@@ -75,7 +78,7 @@ alignment = 2
 
 [node name="IPLabel" type="Label" parent="MarginContainer2/VBoxContainer/HBoxContainer2/VBoxContainer/HBoxContainer" unique_id=1558514179]
 layout_mode = 2
-text = "IP: ***************"
+text = "IP: ****************"
 
 [node name="ShowIPButton" type="Button" parent="MarginContainer2/VBoxContainer/HBoxContainer2/VBoxContainer/HBoxContainer" unique_id=1603714700]
 custom_minimum_size = Vector2(64, 0)
@@ -98,22 +101,41 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_5gu6x")
 
-[node name="PlayerContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer" unique_id=1400336355]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer" unique_id=1396645331]
+layout_mode = 2
+alignment = 1
+
+[node name="PlayerContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/HBoxContainer" unique_id=1400336355]
 layout_mode = 2
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="P1Container" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/PlayerContainer" unique_id=676435851 instance=ExtResource("2_5gu6x")]
+[node name="P1Container" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/HBoxContainer/PlayerContainer" unique_id=676435851 instance=ExtResource("2_5gu6x")]
 layout_mode = 2
 
-[node name="P2Container" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/PlayerContainer" unique_id=1689322835 instance=ExtResource("2_5gu6x")]
+[node name="P2Container" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/HBoxContainer/PlayerContainer" unique_id=1689322835 instance=ExtResource("2_5gu6x")]
 layout_mode = 2
 
-[node name="P3Container" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/PlayerContainer" unique_id=431269282 instance=ExtResource("2_5gu6x")]
+[node name="P3Container" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/HBoxContainer/PlayerContainer" unique_id=431269282 instance=ExtResource("2_5gu6x")]
 layout_mode = 2
 
-[node name="P4Container" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/PlayerContainer" unique_id=837038601 instance=ExtResource("2_5gu6x")]
+[node name="P4Container" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/HBoxContainer/PlayerContainer" unique_id=837038601 instance=ExtResource("2_5gu6x")]
 layout_mode = 2
+
+[node name="SlotButtonContainer" type="VBoxContainer" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/HBoxContainer" unique_id=1632117949]
+layout_mode = 2
+
+[node name="AddSlotButton" type="Button" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/HBoxContainer/SlotButtonContainer" unique_id=975015247]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+size_flags_vertical = 3
+text = "+"
+
+[node name="RemoveSlotButton" type="Button" parent="MarginContainer2/VBoxContainer/MarginContainer2/PanelContainer/HBoxContainer/SlotButtonContainer" unique_id=71374709]
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+size_flags_vertical = 3
+text = "-"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer" unique_id=346874343]
 layout_mode = 2

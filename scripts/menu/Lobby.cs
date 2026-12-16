@@ -15,7 +15,10 @@ namespace gpnt.scripts.menu {
         [Export] private Button _showIpButton;
         [Export] private Button _copyIpButton;
 
-        [Export] private HBoxContainer _playerCards;
+        [Export] private Container _playerCards;
+        [Export] private Container _slotButtons;
+        [Export] private Button _addSlotButton;
+        [Export] private Button _removeSlotButton;
 
         [Export] private Button _randomizeButton;
         [Export] private OptionButton _headPicker;
@@ -51,7 +54,17 @@ namespace gpnt.scripts.menu {
             _colorPicker.GetPopup().PopupHide += OnColorPickerClosed;
             _readyButton.Pressed += OnReadyPressed;
 
-            if (Multiplayer.IsServer()) _startButton.Pressed += OnStartPressed;
+            if (Multiplayer.IsServer()) {
+                _startButton.Pressed += OnStartPressed;
+                _addSlotButton.Pressed += OnAddSlotPressed;
+                _removeSlotButton.Pressed += OnRemoveSlotPressed;
+                
+                _gamePicker.ItemSelected += OnGameSelected;
+                _enableDelay.Toggled += OnDelayToggled;
+                _delayBox.ValueChanged += OnDelayChanged;
+            } else {
+                _slotButtons.Visible = false;
+            }
 
             _disconnectButton.Pressed += OnDisconnectButtonPressed;
 
@@ -62,7 +75,7 @@ namespace gpnt.scripts.menu {
                     _ipLabel.Text = $"IP: {_mp.PublicIp}:{_mp.Port}";
                     _showIpButton.Text = "Hide";
                 } else {
-                    _ipLabel.Text = $"IP: ***************";
+                    _ipLabel.Text = $"IP: ****************";
                     _showIpButton.Text = "Show";  
                 }
             };
@@ -78,14 +91,11 @@ namespace gpnt.scripts.menu {
                 _copyIpButton.Disabled = false;
             };
 
-            _gamePicker.ItemSelected += OnGameSelected;
-            _enableDelay.Toggled += OnDelayToggled;
-            _delayBox.ValueChanged += OnDelayChanged;
-
             _mp.Disconnected += OnDisconnected;
             _mp.PlayersChanged += RefreshLobby;
             _mp.PingUpdated += UpdatePingCounters;
 
+            UpdateSlotButtons();
             RefreshLobby();
         }
 
@@ -209,6 +219,23 @@ namespace gpnt.scripts.menu {
         private void OnAccessoryChanged(long index, PlayerData.AccessorySlot slot, OptionButton picker) {
             int accessoryId = picker.GetItemId((int) index);
             _mp.SetAccessory(slot, accessoryId);
+        }
+
+        private void OnAddSlotPressed() {
+            _mp.SetRoomSize(_mp.RoomSize + 1);
+            UpdateSlotButtons();
+            RefreshLobby();
+        }
+        
+        private void OnRemoveSlotPressed() {
+            _mp.SetRoomSize(_mp.RoomSize - 1);
+            UpdateSlotButtons();
+            RefreshLobby();
+        }
+        
+        private void UpdateSlotButtons() {
+            _addSlotButton.Disabled = _mp.RoomSize >= MultiplayerManager.MAX_PLAYERS;
+            _removeSlotButton.Disabled = _mp.RoomSize <= MultiplayerManager.MIN_PLAYERS;
         }
 
         private void OnReadyPressed() {

@@ -9,8 +9,8 @@ using gpnt.scripts.player;
 namespace gpnt.scripts.net {
     public partial class MultiplayerManager: Node {
         public const ushort DEFAULT_PORT = 7778;
-        private const int MIN_PLAYERS = 2;
-        private const int MAX_PLAYERS = 4;
+        public const int MIN_PLAYERS = 2;
+        public const int MAX_PLAYERS = 4;
         private const int TIMEOUT_WAIT  = 30;
         private const double PING_INTERVAL = 0.5;
 
@@ -178,6 +178,13 @@ namespace gpnt.scripts.net {
             if (!Players.Remove(peerId, out PlayerData player)) return;
             debug.Logger.Log($"player gonerd: {peerId} ({player.Username}, slot {player.Slot})");
             
+            if (Multiplayer.IsServer()) {
+                foreach (PlayerData other in Players.Values.Where(other => other.Slot > player.Slot)) {
+                    other.Slot--;
+                    debug.Logger.Log($"scooting {other.Username} to slot {other.Slot}");
+                }
+            }
+            
             PlayerDisconnected?.Invoke(peerId);
             if (notifyChange) PlayersChanged?.Invoke();
         }
@@ -186,6 +193,14 @@ namespace gpnt.scripts.net {
             if (!Multiplayer.IsServer() || peerId == 1 || !Players.ContainsKey(peerId)) return;
             debug.Logger.Log($"making {peerId} walk thee plank");
             Multiplayer.MultiplayerPeer.DisconnectPeer((int) peerId);
+        }
+        
+        public void SetRoomSize(int size) {
+            if (!Multiplayer.IsServer()) return;
+            if (size is < MIN_PLAYERS or > MAX_PLAYERS) return;
+            if (size < RoomSize && Players.Values.Any(player => player.Slot == size + 1)) return;
+            RoomSize = size;
+            Rpc(MethodName.ReceiveRoomSize, size);
         }
 
         public int GetPlayerPing(long peerId) {
@@ -282,7 +297,6 @@ namespace gpnt.scripts.net {
             _loadedPlayers.Remove(id);
             RemovePlayer(id);
             Rpc(MethodName.ReceivePlayerList, SerializePlayers());
-            
             CheckLoading();
         }
 
