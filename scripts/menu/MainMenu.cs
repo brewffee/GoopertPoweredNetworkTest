@@ -92,14 +92,21 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnQuickJoinButtonPressed() {
-            string clipAddress = DisplayServer.ClipboardGet().Trim();
             ushort port = MultiplayerManager.DEFAULT_PORT;
-            if (ValidatePort(ref port, clipAddress.Split(":")[1])) {
+            
+            string clipboard = DisplayServer.ClipboardGet().Trim();
+            string[] clipAddress = (string.IsNullOrEmpty(clipboard) ? $"localhost:{port}" : clipboard).Split(':');
+            
+            debug.Logger.Log($"attempting to quickjoin via clipboard contents: {clipboard}");
+
+            if (string.IsNullOrWhiteSpace(clipAddress[^1])) clipAddress[^1] = port.ToString();
+
+            if (ValidatePort(ref port, clipAddress[^1])) {
                 debug.Logger.Error("invalid port number");
                 return;
             }
 
-            if (_mp.Join(clipAddress.Split(":")[0], port) != Error.Ok) return;
+            if (_mp.Join(clipAddress[0], port) != Error.Ok) return;
 
             SetUiConnectionStatus(true);
             _statusLabel.SetText("Connecting...");
@@ -119,7 +126,7 @@ namespace gpnt.scripts.menu {
         }
 
         private bool ValidatePort(ref ushort port, string portString) {
-            return !string.IsNullOrWhiteSpace(portString) && !ushort.TryParse(portString, out port) || port == 0;
+            return !string.IsNullOrWhiteSpace(portString) && !ushort.TryParse(portString.Trim(), out port) || port == 0;
         }
 
         private void OnConnectedToServer() {
@@ -154,6 +161,7 @@ namespace gpnt.scripts.menu {
             _hostButton.Disabled = connecting;
             _addressField.Editable = !connecting;
             _connectButton.Disabled = connecting;
+            _quickJoinButton.Disabled = connecting;
 
             _disconnectButton.Visible = connecting;
             _disconnectButton.Disabled = !connecting;
