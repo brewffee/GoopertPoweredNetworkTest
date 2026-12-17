@@ -17,14 +17,17 @@ namespace gpnt.scripts.player {
         private int _ping = -1;
         private bool _pingHovered;
         private bool _menuOpen;
-        private MultiplayerManager _mp;
+
         private PlayerData _player;
+        
+        private PlayerManager _pm;
 
         public override void _Ready() {
+            _pm = GetTree().Root.GetNode<PlayerManager>("PlayerManager");
+            
             Visible = false;
-            _mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
 
-            if (_mp.LocalPlayer.PeerId != 1) {
+            if (_pm.LocalPlayer.PeerId != 1) {
                 _playerMenu.MouseFilter = MouseFilterEnum.Ignore;
                 return;
             }
@@ -118,14 +121,14 @@ namespace gpnt.scripts.player {
             
             if (_player == null) return;
             
-            if (_player.PeerId != _mp.LocalPlayer.PeerId) menu.AddItem("Kick Player", 0); // is self
+            if (_player.PeerId != _pm.LocalPlayer.PeerId) menu.AddItem("Kick Player", 0); // is self
             menu.AddItem("action 2", 1);
         }
         
         private void OnPlayerActionSelected(long id) {
             switch (id) {
                 case 0:
-                    _mp.KickPlayer(_player.PeerId);
+                    _pm.KickPlayer(_player.PeerId);
                     break;
                 case 1:
                     debug.Logger.Log("action 2");

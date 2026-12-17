@@ -7,8 +7,6 @@ using gpnt.scripts.player;
 
 namespace gpnt.scripts.menu {
     public partial class Lobby: Control {
-        private MultiplayerManager _mp;
-
         [Export] private Label _lobbyLabel;
         [Export] private Button _disconnectButton;
         [Export] private Label _ipLabel;
@@ -35,21 +33,26 @@ namespace gpnt.scripts.menu {
 
         private bool _isCustomizing;
         private bool _showIp;
+        
+        private MultiplayerManager _mp;
+        private PlayerManager _pm;
+        private LobbyManager _lm;
 
         public override void _Ready() {
             _mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
+            _pm = GetTree().Root.GetNode<PlayerManager>("PlayerManager");
+            _lm = GetTree().Root.GetNode<LobbyManager>("LobbyManager");
             
             _colorPicker.GetPicker().PresetsVisible = false;
-            _colorPicker.GetPicker().HexVisible = false;
             _colorPicker.GetPicker().EditAlpha = false;
             _colorPicker.GetPicker().ColorModesVisible = false;
             _colorPicker.GetPicker().SamplerVisible = false;
             _colorPicker.GetPicker().SlidersVisible = false;
 
             _randomizeButton.Pressed += OnRandomizePressed;
-            _headPicker.ItemSelected += index => OnAccessoryChanged(index, PlayerData.AccessorySlot.Hat, _headPicker);
-            _facePicker.ItemSelected += index => OnAccessoryChanged(index, PlayerData.AccessorySlot.Face, _facePicker);
-            _bodyPicker.ItemSelected += index => OnAccessoryChanged(index, PlayerData.AccessorySlot.Body, _bodyPicker);
+            _headPicker.ItemSelected += index => OnAccessoryChanged(index, PlayerData.Accessory.Slot.Hat, _headPicker);
+            _facePicker.ItemSelected += index => OnAccessoryChanged(index, PlayerData.Accessory.Slot.Face, _facePicker);
+            _bodyPicker.ItemSelected += index => OnAccessoryChanged(index, PlayerData.Accessory.Slot.Body, _bodyPicker);
             _colorPicker.GetPopup().AboutToPopup += OnColorPickerOpened;
             _colorPicker.GetPopup().PopupHide += OnColorPickerClosed;
             _readyButton.Pressed += OnReadyPressed;
@@ -92,8 +95,8 @@ namespace gpnt.scripts.menu {
             };
 
             _mp.Disconnected += OnDisconnected;
-            _mp.PlayersChanged += RefreshLobby;
-            _mp.PingUpdated += UpdatePingCounters;
+            _pm.PlayersChanged += RefreshLobby;
+            _pm.PingUpdated += UpdatePingCounters;
 
             UpdateSlotButtons();
             RefreshLobby();
@@ -103,8 +106,8 @@ namespace gpnt.scripts.menu {
             if (_mp == null) return;
 
             _mp.Disconnected -= OnDisconnected;
-            _mp.PlayersChanged -= RefreshLobby;
-            _mp.PingUpdated -= UpdatePingCounters;
+            _pm.PlayersChanged -= RefreshLobby;
+            _pm.PingUpdated -= UpdatePingCounters;
         }
 
         // todo: way too big
@@ -114,34 +117,34 @@ namespace gpnt.scripts.menu {
 
             _gamePicker.Disabled = !isHost;
             _enableDelay.Disabled = !isHost;
-            _delayBox.Editable = isHost && _mp.InputDelayEnabled;
+            _delayBox.Editable = isHost && _lm.InputDelayEnabled;
 
-            _gamePicker.Select(_gamePicker.GetItemIndex(_mp.SelectedGame.Id));
-            _enableDelay.ButtonPressed = _mp.InputDelayEnabled;
-            _delayBox.Value = _mp.InputDelayMs;
+            _gamePicker.Select(_gamePicker.GetItemIndex(_lm.SelectedGame.Id));
+            _enableDelay.ButtonPressed = _lm.InputDelayEnabled;
+            _delayBox.Value = _lm.InputDelayMs;
 
-            int readyCount = _mp.Players.Values.Count(player => player.IsReady);
-            int playerCount = _mp.Players.Count;
+            int readyCount = _pm.Players.Values.Count(player => player.IsReady);
+            int playerCount = _pm.Players.Count;
 
-            PlayerData[] players = _mp.GetPlayersBySlot();
+            PlayerData[] players = _pm.GetPlayersBySlot();
 
             for (int i = 0; i < _playerCards.GetChildCount(); i++) {
                 PlayerCard card = _playerCards.GetChild<PlayerCard>(i);
-                card.Visible = i < _mp.RoomSize;
+                card.Visible = i < _lm.RoomSize;
 
                 if (card.Visible) card.Update(players[i]);
             }
 
-            _readyButton.Text = _mp.LocalPlayer?.IsReady == true ? "Unready" : "Ready";
+            _readyButton.Text = _pm.LocalPlayer?.IsReady == true ? "Unready" : "Ready";
 
             _startButton.Text = $"Start ({readyCount}/{playerCount})";
             _startButton.Disabled = !Multiplayer.IsServer() || playerCount <= 1 || readyCount != playerCount;
 
-            _lobbyLabel.Text = $"{_mp.HostPlayer?.Username}'s Lobby  ⋅  {playerCount}/{_mp.RoomSize} Players";
+            _lobbyLabel.Text = $"{_pm.HostPlayer?.Username}'s Lobby  ⋅  {playerCount}/{_lm.RoomSize} Players";
 
-            if (_mp.LocalPlayer == null) return;
+            if (_pm.LocalPlayer == null) return;
 
-            bool isReady = _mp.LocalPlayer.IsReady;
+            bool isReady = _pm.LocalPlayer.IsReady;
             _randomizeButton.Disabled = isReady;
             _headPicker.Disabled = isReady;
             _facePicker.Disabled = isReady;
@@ -149,14 +152,14 @@ namespace gpnt.scripts.menu {
             _colorPicker.Disabled = isReady;
 
             if (_isCustomizing) return;
-            _colorPicker.Color = _mp.LocalPlayer.Color;
-            _headPicker.Select(_headPicker.GetItemIndex(_mp.LocalPlayer.AccessoryIds[0]));
-            _facePicker.Select(_facePicker.GetItemIndex(_mp.LocalPlayer.AccessoryIds[1]));
-            _bodyPicker.Select(_bodyPicker.GetItemIndex(_mp.LocalPlayer.AccessoryIds[2]));
+            _colorPicker.Color = _pm.LocalPlayer.Color;
+            _headPicker.Select(_headPicker.GetItemIndex(_pm.LocalPlayer.AccessoryIds[0]));
+            _facePicker.Select(_facePicker.GetItemIndex(_pm.LocalPlayer.AccessoryIds[1]));
+            _bodyPicker.Select(_bodyPicker.GetItemIndex(_pm.LocalPlayer.AccessoryIds[2]));
         }
 
         private void UpdatePingCounters() {
-            PlayerData[] players = _mp.GetPlayersBySlot();
+            PlayerData[] players = _pm.GetPlayersBySlot();
 
             for (int i = 0; i < _playerCards.GetChildCount(); i++) {
                 PlayerCard card = _playerCards.GetChild<PlayerCard>(i);
@@ -167,7 +170,7 @@ namespace gpnt.scripts.menu {
                 }
 
                 PlayerData player = players[i];
-                card.UpdatePing(player.PeerId == 1 ? 0 : _mp.GetPlayerPing(player.PeerId));
+                card.UpdatePing(player.PeerId == 1 ? 0 : _pm.GetPlayerPing(player.PeerId));
             }
         }
 
@@ -175,18 +178,18 @@ namespace gpnt.scripts.menu {
             Game game = GameModes.GetGameById(_gamePicker.GetItemId((int) index));
             if (game == null) return;
 
-            _mp.SetGameSettings(game, _enableDelay.ButtonPressed, (int) _delayBox.Value);
+            _lm.SetGameSettings(game, _enableDelay.ButtonPressed, (int) _delayBox.Value);
         }
 
         private void OnDelayToggled(bool enabled) {
             if (!Multiplayer.IsServer()) return;
             _delayBox.Editable = enabled;
-            _mp.SetGameSettings(_mp.SelectedGame, enabled, (int) _delayBox.Value);
+            _lm.SetGameSettings(_lm.SelectedGame, enabled, (int) _delayBox.Value);
         }
 
         private void OnDelayChanged(double value) {
             if (!Multiplayer.IsServer()) return;
-            _mp.SetGameSettings(_mp.SelectedGame, _enableDelay.ButtonPressed, (int) value);
+            _lm.SetGameSettings(_lm.SelectedGame, _enableDelay.ButtonPressed, (int) value);
         }
 
         private void OnDisconnectButtonPressed() {
@@ -195,10 +198,8 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnRandomizePressed() {
-            _mp.SetCustomization(
-                GD.RandRange(0, 1), // todo: prob list accessories in code otherwise will be annoying as balls
-                GD.RandRange(0, 1),
-                GD.RandRange(0, 1),
+            _pm.SetCustomization(
+                PlayerData.Accessory.Randomize(),
                 new Color(
                     (float) GD.RandRange(0.3, 1),
                     (float) GD.RandRange(0.3, 1),
@@ -213,37 +214,37 @@ namespace gpnt.scripts.menu {
 
         private void OnColorPickerClosed() {
             _isCustomizing = false;
-            _mp.SetAccessoryColor(_colorPicker.Color);
+            _pm.SetAccessoryColor(_colorPicker.Color);
         }
 
-        private void OnAccessoryChanged(long index, PlayerData.AccessorySlot slot, OptionButton picker) {
+        private void OnAccessoryChanged(long index, PlayerData.Accessory.Slot slot, OptionButton picker) {
             int accessoryId = picker.GetItemId((int) index);
-            _mp.SetAccessory(slot, accessoryId);
+            _pm.SetAccessory(slot, accessoryId);
         }
 
         private void OnAddSlotPressed() {
-            _mp.SetRoomSize(_mp.RoomSize + 1);
+            _lm.SetRoomSize(_lm.RoomSize + 1);
             UpdateSlotButtons();
             RefreshLobby();
         }
         
         private void OnRemoveSlotPressed() {
-            _mp.SetRoomSize(_mp.RoomSize - 1);
+            _lm.SetRoomSize(_lm.RoomSize - 1);
             UpdateSlotButtons();
             RefreshLobby();
         }
         
         private void UpdateSlotButtons() {
-            _addSlotButton.Disabled = _mp.RoomSize >= MultiplayerManager.MAX_PLAYERS;
-            _removeSlotButton.Disabled = _mp.RoomSize <= MultiplayerManager.MIN_PLAYERS;
+            _addSlotButton.Disabled = _lm.RoomSize >= LobbyManager.MAX_PLAYERS;
+            _removeSlotButton.Disabled = _lm.RoomSize <= LobbyManager.MIN_PLAYERS;
         }
 
         private void OnReadyPressed() {
-            if (_mp.LocalPlayer != null) _mp.SetPlayerReady(!_mp.LocalPlayer.IsReady);
+            if (_pm.LocalPlayer != null) _lm.SetPlayerReady(!_pm.LocalPlayer.IsReady);
         }
 
         private void OnStartPressed() {
-            _mp.StartGame();
+            _lm.StartGame();
         }
 
         private void OnDisconnected() {

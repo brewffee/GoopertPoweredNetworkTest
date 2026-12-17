@@ -3,8 +3,6 @@ using gpnt.scripts.net;
 
 namespace gpnt.scripts.menu {
     public partial class MainMenu: Control {
-        private MultiplayerManager _mp;
-
         [Export] private LineEdit _usernameField;
         
         [Export] private Button _showJoinButton;
@@ -23,12 +21,19 @@ namespace gpnt.scripts.menu {
         
         [Export] private Button _disconnectButton;
         [Export] private Label _statusLabel;
+        
+        private MultiplayerManager _mp;
+        private PlayerManager _pm;
+        private LobbyManager _lm;
 
         public override void _Ready() {
             _mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
+            _pm = GetTree().Root.GetNode<PlayerManager>("PlayerManager");
+            _lm = GetTree().Root.GetNode<LobbyManager>("LobbyManager");
+            
             _mp.Connected += OnConnectedToServer;
-            _mp.JoinedLobby += OnJoinedLobby;
-            _mp.JoinRejected += OnJoinRejected;
+            _lm.JoinedLobby += OnJoinedLobby;
+            _lm.JoinRejected += OnJoinRejected;
             _mp.ConnectionFailed += OnConnectionFailed;
             
             _showJoinButton.Pressed += () => {
@@ -62,8 +67,8 @@ namespace gpnt.scripts.menu {
             if (_mp == null) return;
 
             _mp.Connected -= OnConnectedToServer;
-            _mp.JoinedLobby -= OnJoinedLobby;
-            _mp.JoinRejected -= OnJoinRejected;
+            _lm.JoinedLobby -= OnJoinedLobby;
+            _lm.JoinRejected -= OnJoinRejected;
             _mp.ConnectionFailed -= OnConnectionFailed;
         }
 
@@ -83,7 +88,7 @@ namespace gpnt.scripts.menu {
             
             if (_mp.Host(playerCount, port) != Error.Ok) return;
 
-            _mp.SetUsername(_usernameField.Text);
+            _pm.SetUsername(_usernameField.Text);
 
             SetUiConnectionStatus(true);
             _statusLabel.SetText("Creating server...");
@@ -134,7 +139,7 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnJoinedLobby() {
-            _mp.SetUsername(_usernameField.Text);
+            _pm.SetUsername(_usernameField.Text);
             _statusLabel.SetText("Entering lobby...");
             GetTree().ChangeSceneToFile("res://scenes/lobby.tscn");
         }

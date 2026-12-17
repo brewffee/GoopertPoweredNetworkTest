@@ -3,10 +3,24 @@ using Godot.Collections;
 
 namespace gpnt.scripts.player {
     public class PlayerData {
-        public enum AccessorySlot {
-            Hat = 0,
-            Face = 1,
-            Body = 2
+        public static class Accessory {
+            public enum Slot {
+                Hat,
+                Face,
+                Body
+            }
+
+            public const int MAX_HATS = 2;
+            public const int MAX_FACES = 2;
+            public const int MAX_BODIES = 2;
+
+            public static Array<int> Randomize() {
+                return [
+                    GD.RandRange(0, MAX_HATS - 1),
+                    GD.RandRange(0, MAX_FACES - 1),
+                    GD.RandRange(0, MAX_BODIES - 1)
+                ];
+            }
         }
         
         public long PeerId { get; init; }
@@ -50,11 +64,11 @@ namespace gpnt.scripts.player {
             IsReady = (bool) data["ready"];
         }
         
-        public int GetAccessory(AccessorySlot slot) {
+        public int GetAccessory(Accessory.Slot slot) {
             return AccessoryIds[(int) slot];
         }
 
-        public void SetAccessory(AccessorySlot slot, int accessoryId) {
+        public void SetAccessory(Accessory.Slot slot, int accessoryId) {
             AccessoryIds[(int) slot] = accessoryId;
         }
     }
