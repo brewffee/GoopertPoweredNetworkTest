@@ -35,7 +35,7 @@ namespace gpnt.scripts.net {
         }
         
         public override void _Process(double delta) {
-            if (Multiplayer.MultiplayerPeer == null) return;
+            if (!Multiplayer.HasMultiplayerPeer()) return;
             
             if (Multiplayer.IsServer() && SessionState == Session.Loading && Time.GetTicksUsec() >= _loadTimer) {
                 HandleLoadTimeout();

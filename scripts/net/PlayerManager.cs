@@ -93,11 +93,14 @@ namespace gpnt.scripts.net {
             }
         }
 
-        public void ClearPlayers() {
+        public void ClearPlayers(bool notifyChange = true) {
             Players.Clear();
             _receivedInitialPlayerList = false;
             _pingTimer = 0;
-            PlayersChanged?.Invoke();
+            
+            if (notifyChange) {
+                PlayersChanged?.Invoke();
+            }
         }
 
         public void KickPlayer(long peerId) {

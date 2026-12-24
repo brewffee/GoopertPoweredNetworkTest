@@ -113,7 +113,7 @@ namespace gpnt.scripts.net {
             Multiplayer.MultiplayerPeer = null;
             
             _lm.ClearSession();
-            _pm.ClearPlayers();
+            _pm.ClearPlayers(false);
             
             debug.Logger.Log("okay bye");
             Disconnected?.Invoke();
@@ -151,8 +151,10 @@ namespace gpnt.scripts.net {
         private void OnServerDisconnected() {
             debug.Logger.Log("host fucked off");
             
+            Multiplayer.MultiplayerPeer = null;
+            
             _lm.ClearSession();
-            _pm.ClearPlayers();
+            _pm.ClearPlayers(false);
             
             Disconnected?.Invoke();
         }
