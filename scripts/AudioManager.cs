@@ -24,6 +24,10 @@ namespace gpnt.scripts {
             _musicPlayer.Stream = stream;
             _musicPlayer.Play();
         }
+        
+        public void PauseMusic(bool pause) {
+            _musicPlayer.SetStreamPaused(pause);
+        }
 
         public void StopMusic() {
             _musicPlayer.Stop();
