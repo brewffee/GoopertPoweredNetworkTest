@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dt3ji2bv77fp1"
-path="res://.godot/imported/idealman.png-9c60aea46189e3ca4a87e51a292ff289.ctex"
+uid="uid://cnwdm613juoqm"
+path="res://.godot/imported/goup.png-4ad199ed1458fb58db2c02649878ec27.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://idealman.png"
-dest_files=["res://.godot/imported/idealman.png-9c60aea46189e3ca4a87e51a292ff289.ctex"]
+source_file="res://icons/goup.png"
+dest_files=["res://.godot/imported/goup.png-4ad199ed1458fb58db2c02649878ec27.ctex"]
 
 [params]
 

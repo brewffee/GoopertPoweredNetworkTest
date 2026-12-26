@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://bes0pqav75tf"]
 
 [ext_resource type="Script" uid="uid://cilwlw66lhnnn" path="res://scripts/menu/Lobby.cs" id="1_o1atq"]
-[ext_resource type="PackedScene" uid="uid://madfylvxaydx" path="res://ui/PlayerContainer.tscn" id="2_5gu6x"]
-[ext_resource type="Shader" uid="uid://f856dwto8wug" path="res://scenes/grid.gdshader" id="2_q60fs"]
-[ext_resource type="StyleBox" uid="uid://cqgytccehiqiq" path="res://button.stylebox" id="3_pc087"]
-[ext_resource type="StyleBox" uid="uid://bi0se6vskk3if" path="res://button_pressed.stylebox" id="4_ncsg4"]
-[ext_resource type="StyleBox" uid="uid://d24yhhr1p77c7" path="res://small_panel.stylebox" id="4_nqcc7"]
-[ext_resource type="StyleBox" uid="uid://bryp4w0faglpw" path="res://button_hover.stylebox" id="5_07nfq"]
-[ext_resource type="StyleBox" uid="uid://deosdjr68oqe5" path="res://button_disabled.stylebox" id="6_oipnb"]
-[ext_resource type="StyleBox" uid="uid://dhdnp3pmslim" path="res://button_focus.stylebox" id="7_07nfq"]
+[ext_resource type="PackedScene" uid="uid://madfylvxaydx" path="res://ui/widgets/PlayerContainer.tscn" id="2_5gu6x"]
+[ext_resource type="Shader" uid="uid://f856dwto8wug" path="res://shaders/grid.gdshader" id="2_q60fs"]
+[ext_resource type="StyleBox" uid="uid://cqgytccehiqiq" path="res://ui/styles/button.stylebox" id="3_pc087"]
+[ext_resource type="StyleBox" uid="uid://bi0se6vskk3if" path="res://ui/styles/button_pressed.stylebox" id="4_ncsg4"]
+[ext_resource type="StyleBox" uid="uid://d24yhhr1p77c7" path="res://ui/styles/small_panel.stylebox" id="4_nqcc7"]
+[ext_resource type="StyleBox" uid="uid://bryp4w0faglpw" path="res://ui/styles/button_hover.stylebox" id="5_07nfq"]
+[ext_resource type="StyleBox" uid="uid://deosdjr68oqe5" path="res://ui/styles/button_disabled.stylebox" id="6_oipnb"]
+[ext_resource type="StyleBox" uid="uid://dhdnp3pmslim" path="res://ui/styles/button_focus.stylebox" id="7_07nfq"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_nqcc7"]
 shader = ExtResource("2_q60fs")

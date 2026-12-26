@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpv084i24wubw"
-path="res://.godot/imported/goopy guy.png-5df9feeb0295a555c7fc24f4102db173.ctex"
+uid="uid://1xwsmuhniomy"
+path="res://.godot/imported/guyhat.png-0965217d1268ae8516b8cb6a9257b3bc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/goopy guy.png"
-dest_files=["res://.godot/imported/goopy guy.png-5df9feeb0295a555c7fc24f4102db173.ctex"]
+source_file="res://sprites/goopert/guyhat.png"
+dest_files=["res://.godot/imported/guyhat.png-0965217d1268ae8516b8cb6a9257b3bc.ctex"]
 
 [params]
 

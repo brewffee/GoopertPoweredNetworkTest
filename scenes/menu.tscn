@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://nebj2xjfl83u"]
 
 [ext_resource type="Script" uid="uid://cvaswegxc8oye" path="res://scripts/menu/MainMenu.cs" id="1_yqeox"]
-[ext_resource type="StyleBox" uid="uid://d24yhhr1p77c7" path="res://small_panel.stylebox" id="2_v86rl"]
-[ext_resource type="StyleBox" uid="uid://cqgytccehiqiq" path="res://button.stylebox" id="3_13sgg"]
-[ext_resource type="StyleBox" uid="uid://bi0se6vskk3if" path="res://button_pressed.stylebox" id="4_i6lef"]
-[ext_resource type="StyleBox" uid="uid://bryp4w0faglpw" path="res://button_hover.stylebox" id="5_70i5f"]
-[ext_resource type="StyleBox" uid="uid://deosdjr68oqe5" path="res://button_disabled.stylebox" id="6_mj5lg"]
-[ext_resource type="StyleBox" uid="uid://dhdnp3pmslim" path="res://button_focus.stylebox" id="7_ufwb2"]
+[ext_resource type="StyleBox" uid="uid://d24yhhr1p77c7" path="res://ui/styles/small_panel.stylebox" id="2_v86rl"]
+[ext_resource type="StyleBox" uid="uid://cqgytccehiqiq" path="res://ui/styles/button.stylebox" id="3_13sgg"]
+[ext_resource type="StyleBox" uid="uid://bi0se6vskk3if" path="res://ui/styles/button_pressed.stylebox" id="4_i6lef"]
+[ext_resource type="StyleBox" uid="uid://bryp4w0faglpw" path="res://ui/styles/button_hover.stylebox" id="5_70i5f"]
+[ext_resource type="StyleBox" uid="uid://deosdjr68oqe5" path="res://ui/styles/button_disabled.stylebox" id="6_mj5lg"]
+[ext_resource type="StyleBox" uid="uid://dhdnp3pmslim" path="res://ui/styles/button_focus.stylebox" id="7_ufwb2"]
 
 [node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_usernameField", "_showJoinButton", "_showHostButton", "_joinContainer", "_hostContainer", "_addressField", "_connectPortField", "_connectButton", "_quickJoinButton", "_playerCountField", "_hostPortField", "_hostButton", "_disconnectButton", "_statusLabel", "_volumeSlider", "_soundTestButton")]
 layout_mode = 3

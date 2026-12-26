@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b6vu34824fkoy"
-path="res://.godot/imported/goopyhead.png-a7e67e55bd614ec7fe827700571f8cdb.ctex"
+path="res://.godot/imported/goopyhead.png-589ea56d70fac07704f23569277b3b05.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/goopyhead.png"
-dest_files=["res://.godot/imported/goopyhead.png-a7e67e55bd614ec7fe827700571f8cdb.ctex"]
+source_file="res://sprites/goopert/goopyhead.png"
+dest_files=["res://.godot/imported/goopyhead.png-589ea56d70fac07704f23569277b3b05.ctex"]
 
 [params]
 

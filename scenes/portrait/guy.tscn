@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://dbfwerc8tgiuj"]
 
 [ext_resource type="Script" uid="uid://vp8wucjjfd4e" path="res://scripts/player/Portrait.cs" id="1_5ugm6"]
-[ext_resource type="Texture2D" uid="uid://1xwsmuhniomy" path="res://sprites/guyhat.png" id="1_of1l8"]
-[ext_resource type="Texture2D" uid="uid://dkgdtve8vuw7s" path="res://sprites/guyshades.png" id="2_5ugm6"]
-[ext_resource type="Texture2D" uid="uid://400qqej57uis" path="res://sprites/guytie.png" id="3_eg4yg"]
-[ext_resource type="Texture2D" uid="uid://n3uuamlnechk" path="res://sprites/happycamper.png" id="4_5ugm6"]
-[ext_resource type="Texture2D" uid="uid://bpv084i24wubw" path="res://sprites/goopy guy.png" id="4_n5h62"]
-[ext_resource type="Texture2D" uid="uid://b6vu34824fkoy" path="res://sprites/goopyhead.png" id="5_0rj3i"]
+[ext_resource type="Texture2D" uid="uid://1xwsmuhniomy" path="res://sprites/goopert/guyhat.png" id="1_of1l8"]
+[ext_resource type="Texture2D" uid="uid://dkgdtve8vuw7s" path="res://sprites/goopert/guyshades.png" id="2_5ugm6"]
+[ext_resource type="Texture2D" uid="uid://400qqej57uis" path="res://sprites/goopert/guytie.png" id="3_eg4yg"]
+[ext_resource type="Texture2D" uid="uid://n3uuamlnechk" path="res://sprites/goopert/happycamper.png" id="4_5ugm6"]
+[ext_resource type="Texture2D" uid="uid://bpv084i24wubw" path="res://sprites/goopert/goopy guy.png" id="4_n5h62"]
+[ext_resource type="Texture2D" uid="uid://b6vu34824fkoy" path="res://sprites/goopert/goopyhead.png" id="5_0rj3i"]
 
 [node name="guy" type="Control" unique_id=392868926]
 layout_mode = 3

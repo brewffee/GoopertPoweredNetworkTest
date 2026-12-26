@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://madfylvxaydx"]
 
 [ext_resource type="Script" uid="uid://5cvx2wp1wnsl" path="res://scripts/player/PlayerCard.cs" id="1_bub5l"]
-[ext_resource type="PackedScene" uid="uid://dbfwerc8tgiuj" path="res://guy.tscn" id="1_u51re"]
+[ext_resource type="PackedScene" uid="uid://dbfwerc8tgiuj" path="res://scenes/portrait/guy.tscn" id="1_u51re"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bub5l"]
 corner_radius_top_left = 3

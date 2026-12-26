@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://400qqej57uis"
-path="res://.godot/imported/guytie.png-3b7dbca7a3352d35d274e39eadf25421.ctex"
+uid="uid://bpv084i24wubw"
+path="res://.godot/imported/goopy guy.png-48dc2aff416d88917a358bc89484d560.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/guytie.png"
-dest_files=["res://.godot/imported/guytie.png-3b7dbca7a3352d35d274e39eadf25421.ctex"]
+source_file="res://sprites/goopert/goopy guy.png"
+dest_files=["res://.godot/imported/goopy guy.png-48dc2aff416d88917a358bc89484d560.ctex"]
 
 [params]
 

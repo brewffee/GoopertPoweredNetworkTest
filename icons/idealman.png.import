@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1xwsmuhniomy"
-path="res://.godot/imported/guyhat.png-991a66167c9d643aa53d47dd07992e4a.ctex"
+uid="uid://dt3ji2bv77fp1"
+path="res://.godot/imported/idealman.png-94e4b7ceb4eb72cf7ea86fb02f7ba0ce.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/guyhat.png"
-dest_files=["res://.godot/imported/guyhat.png-991a66167c9d643aa53d47dd07992e4a.ctex"]
+source_file="res://icons/idealman.png"
+dest_files=["res://.godot/imported/idealman.png-94e4b7ceb4eb72cf7ea86fb02f7ba0ce.ctex"]
 
 [params]
 

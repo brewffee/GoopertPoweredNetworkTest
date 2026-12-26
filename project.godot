@@ -42,7 +42,7 @@ project/assembly_name="gpnt"
 
 [gui]
 
-theme/custom="uid://d2w68qdmvkfcl"
+theme/custom_font="uid://1lbd6vxbkhyt"
 
 [input]
 

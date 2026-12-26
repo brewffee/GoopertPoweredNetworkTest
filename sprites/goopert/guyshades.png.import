@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://n3uuamlnechk"
-path="res://.godot/imported/happycamper.png-c15d3f84ce05a5d8f12a519e3b875ba3.ctex"
+uid="uid://dkgdtve8vuw7s"
+path="res://.godot/imported/guyshades.png-3b500a977f67abc3323572be223dcdd7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/happycamper.png"
-dest_files=["res://.godot/imported/happycamper.png-c15d3f84ce05a5d8f12a519e3b875ba3.ctex"]
+source_file="res://sprites/goopert/guyshades.png"
+dest_files=["res://.godot/imported/guyshades.png-3b500a977f67abc3323572be223dcdd7.ctex"]
 
 [params]
 
