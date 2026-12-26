@@ -77,8 +77,7 @@ namespace gpnt.scripts.menu {
             
             _volumeSlider.Value = _settings.Volume;
             
-            _audio.StopMusic();
-            _audio.PlayRandomSongFromSource("menu");
+            if (!_audio.IsPlayingMusic()) _audio.PlayRandomSongFromSource("menu");
         }
 
         public override void _ExitTree() {

@@ -103,7 +103,6 @@ namespace gpnt.scripts.menu {
             UpdateSlotButtons();
             RefreshLobby();
             
-            _audio.StopMusic();
             _audio.PlayRandomSongFromSource("lobby");
         }
 
