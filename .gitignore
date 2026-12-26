@@ -2,3 +2,6 @@
 **/.DS_Store
 **/.godot
 .godotlauncher
+
+/sound/**/*.mp3*
+/sound/**/*.wav*

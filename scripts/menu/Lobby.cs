@@ -37,14 +37,15 @@ namespace gpnt.scripts.menu {
         private MultiplayerManager _mp;
         private PlayerManager _pm;
         private LobbyManager _lm;
+        private AudioManager _audio;
 
         public override void _Ready() {
             _mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
             _pm = GetTree().Root.GetNode<PlayerManager>("PlayerManager");
             _lm = GetTree().Root.GetNode<LobbyManager>("LobbyManager");
+            _audio = GetTree().Root.GetNode<AudioManager>("AudioManager");
             
             _colorPicker.GetPicker().PresetsVisible = false;
-            _colorPicker.GetPicker().EditAlpha = false;
             _colorPicker.GetPicker().ColorModesVisible = false;
             _colorPicker.GetPicker().SamplerVisible = false;
             _colorPicker.GetPicker().SlidersVisible = false;
@@ -55,6 +56,7 @@ namespace gpnt.scripts.menu {
             _bodyPicker.ItemSelected += index => OnAccessoryChanged(index, PlayerData.Accessory.Slot.Body, _bodyPicker);
             _colorPicker.GetPopup().AboutToPopup += OnColorPickerOpened;
             _colorPicker.GetPopup().PopupHide += OnColorPickerClosed;
+            _colorPicker.ColorChanged += OnColorChanged;
             _readyButton.Pressed += OnReadyPressed;
 
             if (Multiplayer.IsServer()) {
@@ -100,6 +102,9 @@ namespace gpnt.scripts.menu {
 
             UpdateSlotButtons();
             RefreshLobby();
+            
+            _audio.StopMusic();
+            _audio.PlayRandomSongFromSource("lobby");
         }
 
         public override void _ExitTree() {
@@ -153,6 +158,7 @@ namespace gpnt.scripts.menu {
 
             if (_isCustomizing) return;
             _colorPicker.Color = _pm.LocalPlayer.Color;
+            OnColorChanged(_pm.LocalPlayer.Color);
             _headPicker.Select(_headPicker.GetItemIndex(_pm.LocalPlayer.AccessoryIds[0]));
             _facePicker.Select(_facePicker.GetItemIndex(_pm.LocalPlayer.AccessoryIds[1]));
             _bodyPicker.Select(_bodyPicker.GetItemIndex(_pm.LocalPlayer.AccessoryIds[2]));
@@ -198,14 +204,14 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnRandomizePressed() {
-            _pm.SetCustomization(
-                PlayerData.Accessory.Randomize(),
-                new Color(
-                    (float) GD.RandRange(0.3, 1),
-                    (float) GD.RandRange(0.3, 1),
-                    (float) GD.RandRange(0.3, 1)
-                )
+            Color randomCOlor = new(
+                (float) GD.RandRange(0.3, 1),
+                (float) GD.RandRange(0.3, 1),
+                (float) GD.RandRange(0.3, 1)
             );
+            
+            _pm.SetCustomization(PlayerData.Accessory.Randomize(), randomCOlor);
+            OnColorChanged(randomCOlor);
         }
 
         private void OnColorPickerOpened() {
@@ -215,6 +221,15 @@ namespace gpnt.scripts.menu {
         private void OnColorPickerClosed() {
             _isCustomizing = false;
             _pm.SetAccessoryColor(_colorPicker.Color);
+        }
+        
+        private void OnColorChanged(Color color) {
+            foreach (string state in new[] { "normal", "hover", "pressed" }) {
+                StyleBoxFlat style = (StyleBoxFlat) _colorPicker.GetThemeStylebox(state).Duplicate();
+                style.BgColor = color;
+                
+                _colorPicker.AddThemeStyleboxOverride(state, style);
+            }
         }
 
         private void OnAccessoryChanged(long index, PlayerData.Accessory.Slot slot, OptionButton picker) {

@@ -25,6 +25,7 @@ PlayerManager="*uid://dq5nl3uttxa57"
 LobbyManager="*uid://inmgjk3liq43"
 Console="*uid://khokj2gx1uk0"
 Settings="*uid://yqoxqtg1skk4"
+AudioManager="*uid://byvqxgwnkvssq"
 
 [display]
 

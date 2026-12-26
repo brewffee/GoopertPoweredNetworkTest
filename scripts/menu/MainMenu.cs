@@ -22,14 +22,24 @@ namespace gpnt.scripts.menu {
         [Export] private Button _disconnectButton;
         [Export] private Label _statusLabel;
         
+        [Export] private HSlider _volumeSlider;
+        [Export] private Button _soundTestButton;
+        
+        // todo probably make autoloads helper
         private MultiplayerManager _mp;
         private PlayerManager _pm;
         private LobbyManager _lm;
+        private Settings _settings;
+        private AudioManager _audio;
+
+        private bool _soundTest;
 
         public override void _Ready() {
             _mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
             _pm = GetTree().Root.GetNode<PlayerManager>("PlayerManager");
             _lm = GetTree().Root.GetNode<LobbyManager>("LobbyManager");
+            _settings = GetTree().Root.GetNode<Settings>("Settings");
+            _audio = GetTree().Root.GetNode<AudioManager>("AudioManager");
             
             _mp.Connected += OnConnectedToServer;
             _lm.JoinedLobby += OnJoinedLobby;
@@ -57,10 +67,18 @@ namespace gpnt.scripts.menu {
             _quickJoinButton.Pressed += OnQuickJoinButtonPressed;
             _disconnectButton.Pressed += OnDisconnectButtonPressed;
 
+            _volumeSlider.ValueChanged += value => _settings.Volume = (int) value;
+            _soundTestButton.Pressed += OnSoundTestButtonPressed;
+
             _addressField.SetPlaceholder("localhost");
             _connectPortField.SetPlaceholder(MultiplayerManager.DEFAULT_PORT.ToString());
             _hostPortField.SetPlaceholder(MultiplayerManager.DEFAULT_PORT.ToString());
             _statusLabel.SetText("Ready");
+            
+            _volumeSlider.Value = _settings.Volume;
+            
+            _audio.StopMusic();
+            _audio.PlayRandomSongFromSource("menu");
         }
 
         public override void _ExitTree() {
@@ -158,6 +176,21 @@ namespace gpnt.scripts.menu {
             _mp.Disconnect();
             SetUiConnectionStatus(false);
             _statusLabel.SetText("Ready");
+        }
+
+        private void OnSoundTestButtonPressed() {
+            if (!_soundTest) {
+                AudioStream sound = GD.Load<AudioStream>("res://sound/soundtest.mp3");
+                _audio.PlaySound(sound);
+                
+                _soundTestButton.Text = "Stop Sound Test";
+                _soundTest = true;
+            } else {
+                _audio.StopAllSounds();
+                
+                _soundTestButton.Text = "Play Sound Test";
+                _soundTest = false;
+            }
         }
 
         private void SetUiConnectionStatus(bool connecting) {
