@@ -12,7 +12,7 @@ namespace gpnt.scripts.player {
 
             public const int MAX_HATS = 2;
             public const int MAX_FACES = 2;
-            public const int MAX_BODIES = 2;
+            public const int MAX_BODIES = 3;
 
             public static Array<int> Randomize() {
                 return [
