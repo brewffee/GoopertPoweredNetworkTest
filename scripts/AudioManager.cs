@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace gpnt.scripts {
@@ -60,31 +61,16 @@ namespace gpnt.scripts {
             string path = $"res://sound/music/{selection}/";
             _selection = selection;
             
-            DirAccess dir = DirAccess.Open(path);
-            if (dir == null) {
-                debug.Logger.Error($"unable to play the tunes from {path}");
-                return;
-            }
+            string[] files = ResourceLoader.ListDirectory(path);
+            List<string> songs = [.. from fileName in files where !fileName.EndsWith('/') select path + fileName];
             
-            List<string> songs = [];
-            
-            dir.ListDirBegin();
-            string fileName = dir.GetNext();
-
-            while (fileName != "") {
-                if (!dir.CurrentIsDir() && !fileName.EndsWith(".import")) songs.Add(path + fileName);
-                fileName = dir.GetNext();
-            }
-
-            dir.ListDirEnd();
-
             if (songs.Count == 0) {
                 debug.Logger.Error($"{path} got nothing to play");
                 return;
             }
-
-            string selectedSong = songs[GD.RandRange(0, songs.Count - 1)];
-            PlayMusic(GD.Load<AudioStream>(selectedSong));
+            
+            string selected = songs[GD.RandRange(0, songs.Count - 1)];
+            PlayMusic(GD.Load<AudioStream>(selected));
         }
     }
 }
