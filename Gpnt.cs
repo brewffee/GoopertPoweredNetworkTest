@@ -1,6 +1,4 @@
-﻿using System;
-using System.IO;
-using Godot;
+﻿using Godot;
 using gpnt.scripts;
 using gpnt.scripts.net;
 
@@ -15,6 +13,8 @@ namespace gpnt {
         public static GameManager GameManager => GetAutoload<GameManager>("GameManager");
         
         public static Settings Settings => GetAutoload<Settings>("Settings");
+        
+        public const string LOBBY_SCENE = "res://scenes/lobby.tscn";
         
         private static Gpnt Instance => (Gpnt) Engine.GetMainLoop();
 

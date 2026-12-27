@@ -351,13 +351,15 @@ namespace gpnt.scripts.net {
             _activeGame?.StartGame();
         }
         
+        // public void NotifyGameFinished();
+        
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReturnToLobby() {
             ResetForSession();
             debug.Logger.Log("return to sender");
             
             Gpnt.MultiplayerManager.SetSessionState(Session.Lobby);
-            GetTree().ChangeSceneToFile("res://scenes/lobby.tscn"); // todo: store scenes somewhere
+            GetTree().ChangeSceneToFile(Gpnt.LOBBY_SCENE);
         }
     }
 }

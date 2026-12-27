@@ -106,7 +106,7 @@ namespace gpnt.scripts.menu {
             SetUiConnectionStatus(true);
             _statusLabel.SetText("Creating server...");
 
-            GetTree().ChangeSceneToFile("res://scenes/lobby.tscn");
+            GetTree().ChangeSceneToFile(Gpnt.LOBBY_SCENE);
         }
 
         private void OnQuickJoinButtonPressed() {
@@ -143,7 +143,7 @@ namespace gpnt.scripts.menu {
             _statusLabel.SetText("Connecting...");
         }
 
-        private bool ValidatePort(ref ushort port, string portString) {
+        private static bool ValidatePort(ref ushort port, string portString) {
             return !string.IsNullOrWhiteSpace(portString) && !ushort.TryParse(portString.Trim(), out port) || port == 0;
         }
 
@@ -154,7 +154,7 @@ namespace gpnt.scripts.menu {
         private void OnJoinedLobby() {
             Gpnt.PlayerManager.SetUsername(_usernameField.Text);
             _statusLabel.SetText("Entering lobby...");
-            GetTree().ChangeSceneToFile("res://scenes/lobby.tscn");
+            GetTree().ChangeSceneToFile(Gpnt.LOBBY_SCENE);
         }
         
         private void OnJoinRejected(string reason) {
