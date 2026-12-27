@@ -37,11 +37,13 @@ PlayerManager="*uid://dq5nl3uttxa57"
 GameManager="*uid://b7478qfc4hykc"
 Console="*uid://khokj2gx1uk0"
 TransitionScreen="*uid://c1mdbjgil04tc"
+Cursor="*uid://bjpcpypswidl1"
 
 [display]
 
 window/stretch/mode="canvas_items"
 window/vsync/vsync_mode=0
+mouse_cursor/custom_image="uid://dgwwve8xffmk3"
 
 [dotnet]
 

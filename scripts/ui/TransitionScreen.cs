@@ -1,7 +1,7 @@
 ﻿using System.Threading.Tasks;
 using Godot;
 
-namespace gpnt.scripts.menu {
+namespace gpnt.scripts.ui {
     public partial class TransitionScreen: CanvasLayer {
         private const double FADE_TIME = 0.2;
         private const int MIN_DURATION = 320;

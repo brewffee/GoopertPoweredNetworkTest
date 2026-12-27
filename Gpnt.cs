@@ -1,8 +1,8 @@
 ﻿using System.Threading.Tasks;
 using Godot;
 using gpnt.scripts;
-using gpnt.scripts.menu;
 using gpnt.scripts.net;
+using gpnt.scripts.ui;
 
 namespace gpnt {
     
@@ -16,6 +16,8 @@ namespace gpnt {
         
         public static Settings Settings => GetAutoload<Settings>("Settings");
         public static TransitionScreen TransitionScreen => GetAutoload<TransitionScreen>("TransitionScreen");
+
+        public static Cursor Cursor => GetAutoload<Cursor>("Cursor");
         
         public const string MENU_SCENE = "res://scenes/menu.tscn";
         public const string LOBBY_SCENE = "res://scenes/lobby.tscn";

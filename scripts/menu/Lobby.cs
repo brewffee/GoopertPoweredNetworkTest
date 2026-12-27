@@ -221,6 +221,8 @@ namespace gpnt.scripts.menu {
                 
                 _colorPicker.AddThemeStyleboxOverride(state, style);
             }
+
+            Gpnt.Cursor.UpdateCursorColor(color);
         }
 
         private void OnAccessoryChanged(long index, PlayerData.Accessory.Slot slot, OptionButton picker) {

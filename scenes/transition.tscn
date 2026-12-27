@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c1mdbjgil04tc"]
 
-[ext_resource type="Script" uid="uid://hu5suim77p1c" path="res://scripts/menu/TransitionScreen.cs" id="1_rerct"]
+[ext_resource type="Script" uid="uid://hu5suim77p1c" path="res://scripts/ui/TransitionScreen.cs" id="1_rerct"]
 
 [node name="Transition" type="CanvasLayer" unique_id=411704786 node_paths=PackedStringArray("_background")]
 script = ExtResource("1_rerct")
