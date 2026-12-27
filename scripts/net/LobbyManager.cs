@@ -1,6 +1,4 @@
-﻿
-using System;
-using System.Collections.Generic;
+﻿using System;
 using System.Linq;
 using Godot;
 using gpnt.scripts.game;
@@ -153,6 +151,17 @@ namespace gpnt.scripts.net {
             if (!Gpnt.PlayerManager.Players.TryGetValue(peerId, out PlayerData player)) return;
             
             player.IsReady = ready;
+            
+            Gpnt.PlayerManager.InvokePlayersChanged();
+            Gpnt.PlayerManager.BroadcastPlayerList();
+        }
+
+        public void ResetReadyStates() {
+            if (!Multiplayer.IsServer()) return;
+
+            foreach (PlayerData player in Gpnt.PlayerManager.Players.Values) {
+                player.IsReady = false;
+            }
             
             Gpnt.PlayerManager.InvokePlayersChanged();
             Gpnt.PlayerManager.BroadcastPlayerList();

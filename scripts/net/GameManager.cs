@@ -18,6 +18,7 @@ namespace gpnt.scripts.net {
         private int _clockSyncSeq;
         private long _scheduledStartUsec;
         private bool _startScheduled;
+        private readonly HashSet<long> _finishedPlayers = [];
         
         public Game SelectedGame { get; private set; } = GameModes.GameA;
         
@@ -40,9 +41,12 @@ namespace gpnt.scripts.net {
             }
         }
         
-        public void ResetForSession() {
+        public void ResetGameSession() {
+            _activeGame = null;
             _loadTimer = 0;
             _loadedPlayers.Clear();
+            _scheduledStartUsec = 0;
+            _finishedPlayers.Clear();
             SelectedGame = GameModes.GameA;
         }
         
@@ -342,21 +346,53 @@ namespace gpnt.scripts.net {
         }
         
         private void StartGame() {
-            if (Gpnt.MultiplayerManager.SessionState != Session.Starting) return;
+            if (Gpnt.MultiplayerManager.SessionState is not (Session.Starting or Session.InProgress)) return;
             
-            Gpnt.MultiplayerManager.SetSessionState(Session.InProgress);
+            if (Multiplayer.IsServer()) {
+                Gpnt.MultiplayerManager.SetSessionState(Session.InProgress);
+            }
             
-            debug.Logger.Log("game started!");
-            
+            debug.Logger.Log($"starting game: {_activeGame?.GetType().Name}");
             _activeGame?.StartGame();
         }
         
-        // public void NotifyGameFinished();
+        public void NotifyGameFinished() {
+            if (!Multiplayer.HasMultiplayerPeer()) return;
+
+            if (Multiplayer.IsServer()) {
+                RegisterFinishedPlayer(Multiplayer.GetUniqueId());
+            } else {
+                RpcId(1, MethodName.ReceiveGameFinished);
+            }
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        public void ReceiveGameFinished() {
+            long id = Multiplayer.GetRemoteSenderId();
+            RegisterFinishedPlayer(id);
+        }
+
+        public void RegisterFinishedPlayer(long id) {
+            if (!Multiplayer.IsServer() || !Gpnt.PlayerManager.Players.ContainsKey(id)) return;
+
+            if (!_finishedPlayers.Add(id)) return;
+            
+            debug.Logger.Log($"player {id} has finished playing");
+
+            if (_finishedPlayers.Count < Gpnt.PlayerManager.Players.Count) return;
+            
+            debug.Logger.Log($"alright time to pack it up");
+            Rpc(MethodName.ReturnToLobby);
+        }
         
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReturnToLobby() {
-            ResetForSession();
             debug.Logger.Log("return to sender");
+            
+            if (Multiplayer.IsServer()) {
+                ResetGameSession();
+                Gpnt.LobbyManager.ResetReadyStates();
+            }
             
             Gpnt.MultiplayerManager.SetSessionState(Session.Lobby);
             Gpnt.TransitionToScene(Gpnt.LOBBY_SCENE);

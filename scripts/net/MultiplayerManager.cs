@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using Godot;
 
 namespace gpnt.scripts.net {
@@ -56,7 +55,7 @@ namespace gpnt.scripts.net {
                 debug.Logger.Error($"couldnt request public ip: {reqError}");
             }
             
-            Gpnt.GameManager.ResetForSession();
+            Gpnt.GameManager.ResetGameSession();
             Gpnt.PlayerManager.ClearPlayers(false);
             
             Port = port;
@@ -83,7 +82,7 @@ namespace gpnt.scripts.net {
             Port = port;
             
             Gpnt.PlayerManager.ClearPlayers();
-            Gpnt.GameManager.ResetForSession();
+            Gpnt.GameManager.ResetGameSession();
             ClearSession();
             
             Multiplayer.MultiplayerPeer = peer;
@@ -96,7 +95,7 @@ namespace gpnt.scripts.net {
             if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) peer.Close();
             Multiplayer.MultiplayerPeer = null;
             
-            Gpnt.GameManager.ResetForSession();
+            Gpnt.GameManager.ResetGameSession();
             ClearSession();
             Gpnt.PlayerManager.ClearPlayers(false);
             
