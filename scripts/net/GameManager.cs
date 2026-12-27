@@ -1,0 +1,368 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using gpnt.scripts.game;
+
+namespace gpnt.scripts.net {
+    public partial class GameManager: Node {
+        private const int CLOCK_SYNC_SAMPLES = 4;
+        private const long CLOCK_SYNC_INTERVAL = 100_000;
+        private const long START_DELAY_USEC = 3_000_000; 
+        private const int TIMEOUT_WAIT = 30; // todo
+        
+        private GameInstance _activeGame;
+        private long _loadTimer;
+        private readonly HashSet<long> _loadedPlayers = [];
+        private readonly Dictionary<long, ClockSyncPeer> _clockSyncPeers = new();
+        private int _clockSyncSeq;
+        private long _scheduledStartUsec;
+        private bool _startScheduled;
+        
+        public Game SelectedGame { get; private set; } = GameModes.GameA;
+        
+        private MultiplayerManager _mp;
+        private PlayerManager _pm;
+
+        public override void _Ready() {
+            _mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
+            _pm = GetTree().Root.GetNode<PlayerManager>("PlayerManager");
+        }
+        
+        public override void _Process(double delta) {
+            if (!Multiplayer.HasMultiplayerPeer()) return;
+            
+            if (_startScheduled && (long) Time.GetTicksUsec() >= _scheduledStartUsec) {
+                _startScheduled = false;
+                StartGame();
+            }
+            
+            if (!Multiplayer.IsServer()) return;
+            
+            if (_mp.SessionState == Session.Loading && (long) Time.GetTicksUsec() >= _loadTimer) {
+                HandleLoadTimeout();
+            }
+            
+            if (_mp.SessionState == Session.Synchronizing) {
+                ProcessClockSynchronization();
+            }
+        }
+        
+        public void ResetForSession() {
+            _loadTimer = 0;
+            _loadedPlayers.Clear();
+            SelectedGame = GameModes.GameA;
+        }
+        
+        public void HandlePeerDisconnected(long id) {
+            if (!Multiplayer.IsServer()) return;
+            
+            _clockSyncPeers.Remove(id);
+            if (_mp.SessionState == Session.Synchronizing) {
+                CheckClockSynchronization();
+            }
+            
+            _loadedPlayers.Remove(id);
+            CheckLoading();
+        }
+        
+        public void StartSession(Game selectedGame) {
+            if (!Multiplayer.HasMultiplayerPeer() || !Multiplayer.IsServer() || selectedGame == null) return;
+
+            debug.Logger.Log($"starting game {selectedGame.Name} ({selectedGame.Id})");
+            
+            SelectedGame = selectedGame;
+            _loadedPlayers.Clear();
+            _loadTimer = (long) Time.GetTicksUsec() + TIMEOUT_WAIT * 1000000L;
+            
+            _mp.SetSessionState(Session.Loading);
+            Rpc(MethodName.BeginGameLoad, selectedGame.Id);
+        }
+        
+        public void NotifyGameLoaded(GameInstance instance) {
+            if (_mp.SessionState != Session.Loading || Multiplayer.MultiplayerPeer == null) return;
+            
+            _activeGame = instance;
+            
+            if (Multiplayer.IsServer()) {
+                RegisterLoadedPlayer(1);
+            } else {
+                RpcId(1, MethodName.RequestGameLoaded);
+            }
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void BeginGameLoad(int gameId) {
+            Game game = GameModes.GetGameById(gameId);
+            if (game == null) {
+                debug.Logger.Error($"received a weeird game id, that's not right: {gameId}");
+                return;
+            }
+            
+            SelectedGame = game;
+            _mp.SetSessionState(Session.Loading);
+            debug.Logger.Log("loading game scene");
+            
+            Error error = GetTree().ChangeSceneToFile(SelectedGame.ScenePath);
+            if (error == Error.Ok) return;
+            
+            debug.Logger.Error($"failed to load game scene: {error}");
+            if (Multiplayer.IsServer()) {
+                AbortGameStart();
+            } else {
+                RpcId(1, MethodName.ReportGameLoadFailure, (int) error);
+            }
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void RequestGameLoaded() {
+            if (!Multiplayer.IsServer() || _mp.SessionState != Session.Loading) return;
+            RegisterLoadedPlayer(Multiplayer.GetRemoteSenderId());
+        }
+        
+        private void RegisterLoadedPlayer(long peerId) {
+            if (_mp.SessionState != Session.Loading || !_pm.Players.ContainsKey(peerId)) return;
+            if (!_loadedPlayers.Add(peerId)) return;
+            
+            debug.Logger.Log($"excuse {peerId} for dropping in ({_loadedPlayers.Count}/{_pm.Players.Count})");
+            
+            CheckLoading();
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void ReportGameLoadFailure(int error) {
+            if (!Multiplayer.IsServer() || _mp.SessionState != Session.Loading) return;
+            
+            long sender = Multiplayer.GetRemoteSenderId();
+            debug.Logger.Error($"{sender} failed to load {(Error)error}");
+            
+            if (sender == 1) {
+                AbortGameStart();
+                return;
+            }
+            
+            DisconnectUnloadedPlayer(sender);
+            CheckLoading();
+        }
+
+        private void CheckLoading() {
+            if (!Multiplayer.HasMultiplayerPeer() || !Multiplayer.IsServer() || _mp.SessionState is not (Session.Loading or Session.WaitingForPlayers)) {
+                return;
+            }
+            
+            if (_pm.Players.Count < LobbyManager.MIN_PLAYERS) {
+                AbortGameStart();
+                return;
+            }
+            
+            if (_loadedPlayers.Count != _pm.Players.Count) return;
+            _loadTimer = 0;
+            
+            if (_mp.SessionState == Session.WaitingForPlayers) return;
+            
+            debug.Logger.Log("everyone is here!!!!");
+            _mp.SetSessionState(Session.WaitingForPlayers);
+            BeginClockSynchronization();
+        }
+        
+        private void HandleLoadTimeout() {
+            if (!Multiplayer.HasMultiplayerPeer() || !Multiplayer.IsServer() || _mp.SessionState != Session.Loading) return;
+            
+            if (!_loadedPlayers.Contains(1)) {
+                debug.Logger.Log("host dropped the ball, great going");
+                AbortGameStart();
+                return;
+            }
+            
+            long[] missing = [.. _pm.Players.Keys.Where(peerId => !_loadedPlayers.Contains(peerId))];
+            
+            debug.Logger.Log($"loading timed out after {TIMEOUT_WAIT}, kicking the chuds");
+            debug.Logger.Log($"safe: [{string.Join(", ", _loadedPlayers)}], chuds: [{string.Join(", ", missing)}]");
+            
+            foreach (long peerId in missing) DisconnectUnloadedPlayer(peerId);
+            CheckLoading();
+        }
+        
+        private void DisconnectUnloadedPlayer(long peerId) {
+            if (peerId == 1 || !_pm.Players.ContainsKey(peerId)) return;
+            
+            debug.Logger.Log($"byebye israel {peerId} (failed to load)");
+            
+            if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) {
+                peer.DisconnectPeer((int) peerId, true);
+            }
+            
+            _loadedPlayers.Remove(peerId);
+            _pm.RemovePlayer(peerId);
+            _pm.BroadcastPlayerList();
+        }
+        
+        private void AbortGameStart() {
+            if (!Multiplayer.HasMultiplayerPeer() || !Multiplayer.IsServer()) return;
+            
+            debug.Logger.Log("game start aborted");
+            Rpc(MethodName.ReturnToLobby);
+        }
+        
+        private void BeginClockSynchronization() {
+            if (!Multiplayer.IsServer()) return;
+            
+            _mp.SetSessionState(Session.Synchronizing);
+            _clockSyncPeers.Clear();
+            _clockSyncSeq = 0;
+            
+            long now = (long) Time.GetTicksUsec();
+            foreach (long peerId in _pm.Players.Keys.Where(peerId => peerId != 1)) {
+                _clockSyncPeers[peerId] = new ClockSyncPeer {
+                    NextRequestUsec = now
+                };
+            }
+            
+            debug.Logger.Log($"starting clocksync for {_clockSyncPeers.Count} peers");
+            
+            if (_clockSyncPeers.Count == 0) FinishClockSynchronization();
+        }
+        
+        private void ProcessClockSynchronization() {
+            long now = (long) Time.GetTicksUsec();
+            
+            foreach ((long peerId, ClockSyncPeer peer) in _clockSyncPeers) {
+                if (peer.Synchronized || peer.Pending) continue;
+                if (now < peer.NextRequestUsec) continue;
+                
+                int sampleId = ++_clockSyncSeq;
+                
+                peer.Pending = true;
+                peer.PendingSampleId = sampleId;
+                peer.HostTimestampUsec = now;
+                peer.NextRequestUsec = now + CLOCK_SYNC_INTERVAL;
+                
+                RpcId(peerId, MethodName.ReceiveClockSyncRequest, sampleId);
+            }
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void ReceiveClockSyncRequest(int sampleId) {
+            if (Multiplayer.IsServer()) return;
+            
+            long t2 = (long) Time.GetTicksUsec();
+            long t3 = (long) Time.GetTicksUsec();
+            
+            RpcId(1, MethodName.ReceiveClockSyncResponse, sampleId, t2, t3);
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void ReceiveClockSyncResponse(int sampleId, long t2, long t3) {
+            if (!Multiplayer.IsServer()) return;
+            
+            long peerId = Multiplayer.GetRemoteSenderId();
+            
+            if (!_clockSyncPeers.TryGetValue(peerId, out ClockSyncPeer peer)) return;
+            if (!peer.Pending || peer.PendingSampleId != sampleId) return;
+            
+            long t4 = (long) Time.GetTicksUsec();
+            long t1 = peer.HostTimestampUsec;
+            
+            peer.Pending = false;
+            
+            long rtt = (t4 - t1) - (t3 - t2);
+            long offset = ((t2 - t1) + (t3 - t4)) / 2;
+            
+            peer.SamplesReceived++;
+            
+            if (rtt < peer.BestRttUsec) {
+                peer.BestRttUsec = rtt;
+                peer.BestOffsetUsec = offset;
+            }
+            
+            debug.Logger.Log(
+                $"sample from {peerId}: {peer.SamplesReceived}/{CLOCK_SYNC_SAMPLES}, offset {offset / 1000.0:f2}ms, rtt {rtt / 1000.0:f2}ms"
+            );
+            
+            if (peer.SamplesReceived >= CLOCK_SYNC_SAMPLES) {
+                peer.Synchronized = true;
+                
+                debug.Logger.Log(
+                    $"clock synced with {peerId}: offset {peer.BestOffsetUsec / 1000.0:f2}ms, best rtt {peer.BestRttUsec / 1000.0:f2}ms"
+                );
+            }
+            
+            CheckClockSynchronization();
+        }
+        
+        private void CheckClockSynchronization() {
+            if (_clockSyncPeers.Values.Any(peer => !peer.Synchronized)) {
+                return;
+            }
+            
+            FinishClockSynchronization();
+        }
+        
+        private void FinishClockSynchronization() {
+            debug.Logger.Log("everyone's on the same page");
+            
+            foreach (KeyValuePair<long,ClockSyncPeer> entry in _clockSyncPeers) {
+                debug.Logger.Log($"peer {entry.Key}: offset {entry.Value.BestOffsetUsec / 1000:f2}ms");
+                
+                RpcId(entry.Key, MethodName.ReceiveClockSyncComplete, entry.Value.BestOffsetUsec, entry.Value.BestRttUsec);
+            }
+            
+            ScheduleGameStart();
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void ReceiveClockSyncComplete(long offsetUsec, long rttUsec) {
+            if (Multiplayer.IsServer()) return;
+            
+            debug.Logger.Log($"clock synced with host: offset {offsetUsec / 1000:f2}ms, best rtt {rttUsec / 1000:f2}ms");
+        }
+        
+        private void ScheduleGameStart() {
+            if (!Multiplayer.IsServer()) return;
+            
+            _mp.SetSessionState(Session.Starting);
+            
+            _scheduledStartUsec = (long) Time.GetTicksUsec() + START_DELAY_USEC;
+            
+            foreach ((long peerId, ClockSyncPeer peer) in _clockSyncPeers) {
+                long clientStartUsec = _scheduledStartUsec + peer.BestOffsetUsec;
+                RpcId(peerId, MethodName.ReceiveScheduledStart, clientStartUsec);
+            }
+            
+            StartAtScheduledTime(_scheduledStartUsec);
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void ReceiveScheduledStart(long startTimeUsec) {
+            if (Multiplayer.IsServer()) return;
+            
+            StartAtScheduledTime(startTimeUsec);
+        }
+        
+        private void StartAtScheduledTime(long startTimeUsec) {
+            _scheduledStartUsec = startTimeUsec;
+            _startScheduled = true;
+            
+            debug.Logger.Log($"game will start in {Math.Max(0, startTimeUsec - (long) Time.GetTicksUsec()) / 1000:f0}ms");
+        }
+        
+        private void StartGame() {
+            if (_mp.SessionState != Session.Starting) return;
+            
+            _mp.SetSessionState(Session.InProgress);
+            
+            debug.Logger.Log("game started!");
+            
+            _activeGame?.StartGame();
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void ReturnToLobby() {
+            ResetForSession();
+            debug.Logger.Log("return to sender");
+            
+            _mp.SetSessionState(Session.Lobby);
+            GetTree().ChangeSceneToFile("res://scenes/lobby.tscn"); // todo: store scenes somewhere
+        }
+    }
+}

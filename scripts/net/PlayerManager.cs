@@ -10,13 +10,12 @@ namespace gpnt.scripts.net {
     public partial class PlayerManager: Node {
         private const double PING_INTERVAL = 0.5;
         
-        private double _pingTimer;
-        private bool _receivedInitialPlayerList;
-        
         public System.Collections.Generic.Dictionary<long, PlayerData> Players { get; } = new();
-        
         public PlayerData LocalPlayer => Multiplayer.MultiplayerPeer == null ? null : Players.GetValueOrDefault(Multiplayer.GetUniqueId());
         public PlayerData HostPlayer => Players.GetValueOrDefault(1);
+        
+        private double _pingTimer;
+        private bool _receivedInitialPlayerList;
         
         public event Action<long> PlayerConnected;
         public event Action<long> PlayerDisconnected;
@@ -38,6 +37,19 @@ namespace gpnt.scripts.net {
             PlayersChanged?.Invoke();
         }
         
+        public void AddPlayer(long peerId) {
+            if (!Multiplayer.IsServer() || Players.ContainsKey(peerId)) return;
+            
+            int slot = 1;
+            while (Players.Values.Any(player => player.Slot == slot)) slot++;
+            
+            Players[peerId] = CreatePlayer(peerId, slot);
+            
+            debug.Logger.Log($"player joined lobby: {peerId} slot {slot}");
+            PlayerConnected?.Invoke(peerId);
+            PlayersChanged?.Invoke();
+        }
+        
         private static PlayerData CreatePlayer(long peerId, int slot) {
             return new PlayerData {
                 PeerId = peerId,
@@ -47,21 +59,6 @@ namespace gpnt.scripts.net {
                 Color = GetDefaultColor(slot),
                 AccessoryIds = PlayerData.Accessory.Randomize()
             };
-        }
-        
-        public void AddPlayer(long peerId) {
-            if (!Multiplayer.IsServer() || Players.ContainsKey(peerId)) return;
-            
-            int slot = 1;
-            while (Players.Values.Any(player => player.Slot == slot)) {
-                slot++;
-            }
-            
-            Players[peerId] = CreatePlayer(peerId, slot);
-            
-            debug.Logger.Log($"player joined lobby: {peerId} slot {slot}");
-            PlayerConnected?.Invoke(peerId);
-            PlayersChanged?.Invoke();
         }
 
         public PlayerData[] GetPlayersBySlot() {

@@ -37,13 +37,13 @@ namespace gpnt.scripts.menu {
         private MultiplayerManager _mp;
         private PlayerManager _pm;
         private LobbyManager _lm;
-        private AudioManager _audio;
+        private AudioManager _am;
 
         public override void _Ready() {
             _mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
             _pm = GetTree().Root.GetNode<PlayerManager>("PlayerManager");
             _lm = GetTree().Root.GetNode<LobbyManager>("LobbyManager");
-            _audio = GetTree().Root.GetNode<AudioManager>("AudioManager");
+            _am = GetTree().Root.GetNode<AudioManager>("AudioManager");
             
             _colorPicker.GetPicker().PresetsVisible = false;
             _colorPicker.GetPicker().ColorModesVisible = false;
@@ -103,7 +103,7 @@ namespace gpnt.scripts.menu {
             UpdateSlotButtons();
             RefreshLobby();
             
-            _audio.PlayRandomSongFromSelection("lobby");
+            _am.PlayRandomSongFromSelection("lobby");
         }
 
         public override void _ExitTree() {

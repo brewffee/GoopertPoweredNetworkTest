@@ -28,12 +28,13 @@ buses/default_bus_layout="uid://r34n47lavnfg"
 
 [autoload]
 
-MultiplayerManager="*uid://1ykjo64f0jht"
-PlayerManager="*uid://dq5nl3uttxa57"
-LobbyManager="*uid://inmgjk3liq43"
-Console="*uid://khokj2gx1uk0"
 Settings="*uid://yqoxqtg1skk4"
 AudioManager="*uid://byvqxgwnkvssq"
+MultiplayerManager="*uid://1ykjo64f0jht"
+LobbyManager="*uid://inmgjk3liq43"
+PlayerManager="*uid://dq5nl3uttxa57"
+GameManager="*uid://b7478qfc4hykc"
+Console="*uid://khokj2gx1uk0"
 
 [display]
 

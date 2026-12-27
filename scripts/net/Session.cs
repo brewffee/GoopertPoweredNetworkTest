@@ -1,15 +1,13 @@
 ﻿namespace gpnt.scripts.net {
-    
-    // mm, lobby, scene load, players load, ??????
-    // clock sync, starting, running, result screen
     public enum Session {
-        None = 0,
+        None = 0,               // offline/no lobby
         Lobby = 1,
-        Loading = 2,
-        WaitingForPlayers = 3,
-        Synchronizing = 4,
-        Starting = 5,
-        InProgress = 6,
-        Ended = 7
+        Loading = 2,            // loading game instance
+        WaitingForPlayers = 3,  // waiting for other players to load
+        Synchronizing = 4,      // synchronizing clocks
+        Starting = 5,           // scheduling game start, countdown
+        InProgress = 6,         // game active
+        Ended = 7               // results 
+        // todo: lobby loading might be needed??? tests first
     }
 }
