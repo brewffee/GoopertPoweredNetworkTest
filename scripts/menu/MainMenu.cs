@@ -29,26 +29,13 @@ namespace gpnt.scripts.menu {
         [Export] private Button _saveButton;
         [Export] private Button _soundTestButton;
         
-        // todo probably make autoloads helper
-        private MultiplayerManager _mp;
-        private PlayerManager _pm;
-        private LobbyManager _lm;
-        private Settings _settings;
-        private AudioManager _audio;
-
         private bool _soundTest;
 
         public override void _Ready() {
-            _mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
-            _pm = GetTree().Root.GetNode<PlayerManager>("PlayerManager");
-            _lm = GetTree().Root.GetNode<LobbyManager>("LobbyManager");
-            _settings = GetTree().Root.GetNode<Settings>("Settings");
-            _audio = GetTree().Root.GetNode<AudioManager>("AudioManager");
-            
-            _mp.Connected += OnConnectedToServer;
-            _lm.JoinedLobby += OnJoinedLobby;
-            _lm.JoinRejected += OnJoinRejected;
-            _mp.ConnectionFailed += OnConnectionFailed;
+            Gpnt.MultiplayerManager.Connected += OnConnectedToServer;
+            Gpnt.LobbyManager.JoinedLobby += OnJoinedLobby;
+            Gpnt.LobbyManager.JoinRejected += OnJoinRejected;
+            Gpnt.MultiplayerManager.ConnectionFailed += OnConnectionFailed;
             
             _showJoinButton.Pressed += () => {
                 _showJoinButton.Disabled = true;
@@ -71,9 +58,9 @@ namespace gpnt.scripts.menu {
             _quickJoinButton.Pressed += OnQuickJoinButtonPressed;
             _disconnectButton.Pressed += OnDisconnectButtonPressed;
 
-            _masterSlider.ValueChanged += value => _settings.MasterVolume = (int) value;
-            _musicSlider.ValueChanged += value => _settings.MusicVolume = (int) value;
-            _soundSlider.ValueChanged += value => _settings.SfxVolume = (int) value;
+            _masterSlider.ValueChanged += value => Gpnt.Settings.MasterVolume = (int) value;
+            _musicSlider.ValueChanged += value => Gpnt.Settings.MusicVolume = (int) value;
+            _soundSlider.ValueChanged += value => Gpnt.Settings.SfxVolume = (int) value;
             _saveButton.Pressed += OnSaveButtonPressed;
             _soundTestButton.Pressed += OnSoundTestButtonPressed;
 
@@ -82,20 +69,20 @@ namespace gpnt.scripts.menu {
             _hostPortField.SetPlaceholder(MultiplayerManager.DEFAULT_PORT.ToString());
             _statusLabel.SetText("Ready");
             
-            _masterSlider.Value = _settings.MasterVolume;
-            _musicSlider.Value = _settings.MusicVolume;
-            _soundSlider.Value = _settings.SfxVolume;
+            _masterSlider.Value = Gpnt.Settings.MasterVolume;
+            _musicSlider.Value = Gpnt.Settings.MusicVolume;
+            _soundSlider.Value = Gpnt.Settings.SfxVolume;
             
-            if (!_audio.IsPlayingMusic()) _audio.PlayRandomSongFromSelection("menu");
+            if (!Gpnt.AudioManager.IsPlayingMusic()) Gpnt.AudioManager.PlayRandomSongFromSelection("menu");
         }
 
         public override void _ExitTree() {
-            if (_mp == null) return;
+            if (Gpnt.MultiplayerManager == null) return;
 
-            _mp.Connected -= OnConnectedToServer;
-            _lm.JoinedLobby -= OnJoinedLobby;
-            _lm.JoinRejected -= OnJoinRejected;
-            _mp.ConnectionFailed -= OnConnectionFailed;
+            Gpnt.MultiplayerManager.Connected -= OnConnectedToServer;
+            Gpnt.LobbyManager.JoinedLobby -= OnJoinedLobby;
+            Gpnt.LobbyManager.JoinRejected -= OnJoinRejected;
+            Gpnt.MultiplayerManager.ConnectionFailed -= OnConnectionFailed;
         }
 
         private void OnAddressFieldTextChanged(string text) {
@@ -112,9 +99,9 @@ namespace gpnt.scripts.menu {
                 return;
             }
             
-            if (_mp.Host(playerCount, port) != Error.Ok) return;
+            if (Gpnt.MultiplayerManager.Host(playerCount, port) != Error.Ok) return;
 
-            _pm.SetUsername(_usernameField.Text);
+            Gpnt.PlayerManager.SetUsername(_usernameField.Text);
 
             SetUiConnectionStatus(true);
             _statusLabel.SetText("Creating server...");
@@ -137,7 +124,7 @@ namespace gpnt.scripts.menu {
                 return;
             }
 
-            if (_mp.Join(clipAddress[0], port) != Error.Ok) return;
+            if (Gpnt.MultiplayerManager.Join(clipAddress[0], port) != Error.Ok) return;
 
             SetUiConnectionStatus(true);
             _statusLabel.SetText("Connecting...");
@@ -150,7 +137,7 @@ namespace gpnt.scripts.menu {
                 return;
             }
 
-            if (_mp.Join(_addressField.Text.Trim(), port) != Error.Ok) return;
+            if (Gpnt.MultiplayerManager.Join(_addressField.Text.Trim(), port) != Error.Ok) return;
 
             SetUiConnectionStatus(true);
             _statusLabel.SetText("Connecting...");
@@ -165,7 +152,7 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnJoinedLobby() {
-            _pm.SetUsername(_usernameField.Text);
+            Gpnt.PlayerManager.SetUsername(_usernameField.Text);
             _statusLabel.SetText("Entering lobby...");
             GetTree().ChangeSceneToFile("res://scenes/lobby.tscn");
         }
@@ -181,23 +168,23 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnDisconnectButtonPressed() {
-            _mp.Disconnect();
+            Gpnt.MultiplayerManager.Disconnect();
             SetUiConnectionStatus(false);
             _statusLabel.SetText("Ready");
         }
         
         private void OnSaveButtonPressed() {
-            _settings.SaveSettings();
+            Gpnt.Settings.SaveSettings();
         }
 
         private void OnSoundTestButtonPressed() {
             if (!_soundTest) {
-                _audio.PlaySound("soundtest");
+                Gpnt.AudioManager.PlaySound("soundtest");
                 
                 _soundTestButton.Text = "Stop Sound Test";
                 _soundTest = true;
             } else {
-                _audio.StopAllSounds();
+                Gpnt.AudioManager.StopAllSounds();
                 
                 _soundTestButton.Text = "Play Sound Test";
                 _soundTest = false;

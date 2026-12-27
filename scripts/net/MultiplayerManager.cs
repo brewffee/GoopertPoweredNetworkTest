@@ -17,15 +17,7 @@ namespace gpnt.scripts.net {
         public event Action Disconnected;
         public event Action ConnectionFailed;
         
-        private PlayerManager _pm;
-        private LobbyManager _lm;
-        private GameManager _gm;
-        
         public override void _Ready() {
-            _pm = GetTree().Root.GetNode<PlayerManager>("PlayerManager");
-            _lm = GetTree().Root.GetNode<LobbyManager>("LobbyManager");
-            _gm = GetTree().Root.GetNode<GameManager>("GameManager");
-            
             _httpRequest = new HttpRequest();
             AddChild(_httpRequest);
             
@@ -64,14 +56,14 @@ namespace gpnt.scripts.net {
                 debug.Logger.Error($"couldnt request public ip: {reqError}");
             }
             
-            _gm.ResetForSession();
-            _pm.ClearPlayers(false);
+            Gpnt.GameManager.ResetForSession();
+            Gpnt.PlayerManager.ClearPlayers(false);
             
             Port = port;
             Multiplayer.MultiplayerPeer = peer;
             
-            _pm.CreateHostPlayer();
-            _lm.InitializeHost(playerCount);
+            Gpnt.PlayerManager.CreateHostPlayer();
+            Gpnt.LobbyManager.InitializeHost(playerCount);
             
             debug.Logger.Log($"hosting {playerCount} size lobby on {port}, uid {Multiplayer.GetUniqueId()}");
             return Error.Ok;
@@ -90,8 +82,8 @@ namespace gpnt.scripts.net {
             PublicIp = address;
             Port = port;
             
-            _pm.ClearPlayers();
-            _gm.ResetForSession();
+            Gpnt.PlayerManager.ClearPlayers();
+            Gpnt.GameManager.ResetForSession();
             ClearSession();
             
             Multiplayer.MultiplayerPeer = peer;
@@ -104,9 +96,9 @@ namespace gpnt.scripts.net {
             if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) peer.Close();
             Multiplayer.MultiplayerPeer = null;
             
-            _gm.ResetForSession();
+            Gpnt.GameManager.ResetForSession();
             ClearSession();
-            _pm.ClearPlayers(false);
+            Gpnt.PlayerManager.ClearPlayers(false);
             
             debug.Logger.Log("okay bye");
             Disconnected?.Invoke();
@@ -159,15 +151,15 @@ namespace gpnt.scripts.net {
         private void OnPeerConnected(long id) {
             if (!Multiplayer.IsServer()) return;
             
-            _lm.HandlePeerConnected(id);
+            Gpnt.LobbyManager.HandlePeerConnected(id);
         }
 
         private void OnPeerDisconnected(long id) {
             if (!Multiplayer.IsServer()) return;
             
-            _pm.RemovePlayer(id);
-            _pm.BroadcastPlayerList();
-            _lm.HandlePeerDisconnected(id);
+            Gpnt.PlayerManager.RemovePlayer(id);
+            Gpnt.PlayerManager.BroadcastPlayerList();
+            Gpnt.LobbyManager.HandlePeerDisconnected(id);
         }
 
         private void OnConnectedToServer() {
@@ -179,7 +171,7 @@ namespace gpnt.scripts.net {
             debug.Logger.Error("connection failed");
             
             ClearSession();
-            _pm.ClearPlayers();
+            Gpnt.PlayerManager.ClearPlayers();
             
             ConnectionFailed?.Invoke();
         }
@@ -190,7 +182,7 @@ namespace gpnt.scripts.net {
             Multiplayer.MultiplayerPeer = null;
             
             ClearSession();
-            _pm.ClearPlayers(false);
+            Gpnt.PlayerManager.ClearPlayers(false);
             
             Disconnected?.Invoke();
         }

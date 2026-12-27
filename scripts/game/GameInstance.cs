@@ -3,17 +3,11 @@ using gpnt.scripts.net;
 
 namespace gpnt.scripts.game {
     public partial class GameInstance: Node2D {
-        private GameManager _gm;
-        private AudioManager _am;
-        
         public override void _Ready() {
-            _gm = GetTree().Root.GetNode<GameManager>("GameManager");
-            _am = GetTree().Root.GetNode<AudioManager>("AudioManager");
+            Gpnt.AudioManager.StopAllSounds();
+            Gpnt.AudioManager.StopMusic();
             
-            _am.StopAllSounds();
-            _am.StopMusic();
-            
-            _gm.NotifyGameLoaded(this);
+            Gpnt.GameManager.NotifyGameLoaded(this);
         }
 
         public void StartGame() { // todo: abstract

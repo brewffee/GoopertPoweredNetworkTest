@@ -21,14 +21,6 @@ namespace gpnt.scripts.net {
         
         public Game SelectedGame { get; private set; } = GameModes.GameA;
         
-        private MultiplayerManager _mp;
-        private PlayerManager _pm;
-
-        public override void _Ready() {
-            _mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
-            _pm = GetTree().Root.GetNode<PlayerManager>("PlayerManager");
-        }
-        
         public override void _Process(double delta) {
             if (!Multiplayer.HasMultiplayerPeer()) return;
             
@@ -39,11 +31,11 @@ namespace gpnt.scripts.net {
             
             if (!Multiplayer.IsServer()) return;
             
-            if (_mp.SessionState == Session.Loading && (long) Time.GetTicksUsec() >= _loadTimer) {
+            if (Gpnt.MultiplayerManager.SessionState == Session.Loading && (long) Time.GetTicksUsec() >= _loadTimer) {
                 HandleLoadTimeout();
             }
             
-            if (_mp.SessionState == Session.Synchronizing) {
+            if (Gpnt.MultiplayerManager.SessionState == Session.Synchronizing) {
                 ProcessClockSynchronization();
             }
         }
@@ -58,7 +50,7 @@ namespace gpnt.scripts.net {
             if (!Multiplayer.IsServer()) return;
             
             _clockSyncPeers.Remove(id);
-            if (_mp.SessionState == Session.Synchronizing) {
+            if (Gpnt.MultiplayerManager.SessionState == Session.Synchronizing) {
                 CheckClockSynchronization();
             }
             
@@ -75,12 +67,12 @@ namespace gpnt.scripts.net {
             _loadedPlayers.Clear();
             _loadTimer = (long) Time.GetTicksUsec() + TIMEOUT_WAIT * 1000000L;
             
-            _mp.SetSessionState(Session.Loading);
+            Gpnt.MultiplayerManager.SetSessionState(Session.Loading);
             Rpc(MethodName.BeginGameLoad, selectedGame.Id);
         }
         
         public void NotifyGameLoaded(GameInstance instance) {
-            if (_mp.SessionState != Session.Loading || Multiplayer.MultiplayerPeer == null) return;
+            if (Gpnt.MultiplayerManager.SessionState != Session.Loading || Multiplayer.MultiplayerPeer == null) return;
             
             _activeGame = instance;
             
@@ -100,7 +92,7 @@ namespace gpnt.scripts.net {
             }
             
             SelectedGame = game;
-            _mp.SetSessionState(Session.Loading);
+            Gpnt.MultiplayerManager.SetSessionState(Session.Loading);
             debug.Logger.Log("loading game scene");
             
             Error error = GetTree().ChangeSceneToFile(SelectedGame.ScenePath);
@@ -116,22 +108,22 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void RequestGameLoaded() {
-            if (!Multiplayer.IsServer() || _mp.SessionState != Session.Loading) return;
+            if (!Multiplayer.IsServer() || Gpnt.MultiplayerManager.SessionState != Session.Loading) return;
             RegisterLoadedPlayer(Multiplayer.GetRemoteSenderId());
         }
         
         private void RegisterLoadedPlayer(long peerId) {
-            if (_mp.SessionState != Session.Loading || !_pm.Players.ContainsKey(peerId)) return;
+            if (Gpnt.MultiplayerManager.SessionState != Session.Loading || !Gpnt.PlayerManager.Players.ContainsKey(peerId)) return;
             if (!_loadedPlayers.Add(peerId)) return;
             
-            debug.Logger.Log($"excuse {peerId} for dropping in ({_loadedPlayers.Count}/{_pm.Players.Count})");
+            debug.Logger.Log($"excuse {peerId} for dropping in ({_loadedPlayers.Count}/{Gpnt.PlayerManager.Players.Count})");
             
             CheckLoading();
         }
         
         [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReportGameLoadFailure(int error) {
-            if (!Multiplayer.IsServer() || _mp.SessionState != Session.Loading) return;
+            if (!Multiplayer.IsServer() || Gpnt.MultiplayerManager.SessionState != Session.Loading) return;
             
             long sender = Multiplayer.GetRemoteSenderId();
             debug.Logger.Error($"{sender} failed to load {(Error)error}");
@@ -146,27 +138,27 @@ namespace gpnt.scripts.net {
         }
 
         private void CheckLoading() {
-            if (!Multiplayer.HasMultiplayerPeer() || !Multiplayer.IsServer() || _mp.SessionState is not (Session.Loading or Session.WaitingForPlayers)) {
+            if (!Multiplayer.HasMultiplayerPeer() || !Multiplayer.IsServer() || Gpnt.MultiplayerManager.SessionState is not (Session.Loading or Session.WaitingForPlayers)) {
                 return;
             }
             
-            if (_pm.Players.Count < LobbyManager.MIN_PLAYERS) {
+            if (Gpnt.PlayerManager.Players.Count < LobbyManager.MIN_PLAYERS) {
                 AbortGameStart();
                 return;
             }
             
-            if (_loadedPlayers.Count != _pm.Players.Count) return;
+            if (_loadedPlayers.Count != Gpnt.PlayerManager.Players.Count) return;
             _loadTimer = 0;
             
-            if (_mp.SessionState == Session.WaitingForPlayers) return;
+            if (Gpnt.MultiplayerManager.SessionState == Session.WaitingForPlayers) return;
             
             debug.Logger.Log("everyone is here!!!!");
-            _mp.SetSessionState(Session.WaitingForPlayers);
+            Gpnt.MultiplayerManager.SetSessionState(Session.WaitingForPlayers);
             BeginClockSynchronization();
         }
         
         private void HandleLoadTimeout() {
-            if (!Multiplayer.HasMultiplayerPeer() || !Multiplayer.IsServer() || _mp.SessionState != Session.Loading) return;
+            if (!Multiplayer.HasMultiplayerPeer() || !Multiplayer.IsServer() || Gpnt.MultiplayerManager.SessionState != Session.Loading) return;
             
             if (!_loadedPlayers.Contains(1)) {
                 debug.Logger.Log("host dropped the ball, great going");
@@ -174,7 +166,7 @@ namespace gpnt.scripts.net {
                 return;
             }
             
-            long[] missing = [.. _pm.Players.Keys.Where(peerId => !_loadedPlayers.Contains(peerId))];
+            long[] missing = [.. Gpnt.PlayerManager.Players.Keys.Where(peerId => !_loadedPlayers.Contains(peerId))];
             
             debug.Logger.Log($"loading timed out after {TIMEOUT_WAIT}, kicking the chuds");
             debug.Logger.Log($"safe: [{string.Join(", ", _loadedPlayers)}], chuds: [{string.Join(", ", missing)}]");
@@ -184,7 +176,7 @@ namespace gpnt.scripts.net {
         }
         
         private void DisconnectUnloadedPlayer(long peerId) {
-            if (peerId == 1 || !_pm.Players.ContainsKey(peerId)) return;
+            if (peerId == 1 || !Gpnt.PlayerManager.Players.ContainsKey(peerId)) return;
             
             debug.Logger.Log($"byebye israel {peerId} (failed to load)");
             
@@ -193,8 +185,8 @@ namespace gpnt.scripts.net {
             }
             
             _loadedPlayers.Remove(peerId);
-            _pm.RemovePlayer(peerId);
-            _pm.BroadcastPlayerList();
+            Gpnt.PlayerManager.RemovePlayer(peerId);
+            Gpnt.PlayerManager.BroadcastPlayerList();
         }
         
         private void AbortGameStart() {
@@ -207,12 +199,12 @@ namespace gpnt.scripts.net {
         private void BeginClockSynchronization() {
             if (!Multiplayer.IsServer()) return;
             
-            _mp.SetSessionState(Session.Synchronizing);
+            Gpnt.MultiplayerManager.SetSessionState(Session.Synchronizing);
             _clockSyncPeers.Clear();
             _clockSyncSeq = 0;
             
             long now = (long) Time.GetTicksUsec();
-            foreach (long peerId in _pm.Players.Keys.Where(peerId => peerId != 1)) {
+            foreach (long peerId in Gpnt.PlayerManager.Players.Keys.Where(peerId => peerId != 1)) {
                 _clockSyncPeers[peerId] = new ClockSyncPeer {
                     NextRequestUsec = now
                 };
@@ -320,7 +312,7 @@ namespace gpnt.scripts.net {
         private void ScheduleGameStart() {
             if (!Multiplayer.IsServer()) return;
             
-            _mp.SetSessionState(Session.Starting);
+            Gpnt.MultiplayerManager.SetSessionState(Session.Starting);
             
             _scheduledStartUsec = (long) Time.GetTicksUsec() + START_DELAY_USEC;
             
@@ -343,13 +335,16 @@ namespace gpnt.scripts.net {
             _scheduledStartUsec = startTimeUsec;
             _startScheduled = true;
             
-            debug.Logger.Log($"game will start in {Math.Max(0, startTimeUsec - (long) Time.GetTicksUsec()) / 1000:f0}ms");
+            long remainingUsec = Math.Max(0, startTimeUsec - (long) Time.GetTicksUsec());
+            DateTime startTime = DateTime.Now.AddMilliseconds(remainingUsec / 1000f);
+
+            debug.Logger.Log($"game will start in {remainingUsec / 1000:f0}ms ({startTime:HH:mm:ss.fff})");
         }
         
         private void StartGame() {
-            if (_mp.SessionState != Session.Starting) return;
+            if (Gpnt.MultiplayerManager.SessionState != Session.Starting) return;
             
-            _mp.SetSessionState(Session.InProgress);
+            Gpnt.MultiplayerManager.SetSessionState(Session.InProgress);
             
             debug.Logger.Log("game started!");
             
@@ -361,7 +356,7 @@ namespace gpnt.scripts.net {
             ResetForSession();
             debug.Logger.Log("return to sender");
             
-            _mp.SetSessionState(Session.Lobby);
+            Gpnt.MultiplayerManager.SetSessionState(Session.Lobby);
             GetTree().ChangeSceneToFile("res://scenes/lobby.tscn"); // todo: store scenes somewhere
         }
     }

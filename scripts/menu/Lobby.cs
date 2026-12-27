@@ -34,17 +34,7 @@ namespace gpnt.scripts.menu {
         private bool _isCustomizing;
         private bool _showIp;
         
-        private MultiplayerManager _mp;
-        private PlayerManager _pm;
-        private LobbyManager _lm;
-        private AudioManager _am;
-
         public override void _Ready() {
-            _mp = GetTree().Root.GetNode<MultiplayerManager>("MultiplayerManager");
-            _pm = GetTree().Root.GetNode<PlayerManager>("PlayerManager");
-            _lm = GetTree().Root.GetNode<LobbyManager>("LobbyManager");
-            _am = GetTree().Root.GetNode<AudioManager>("AudioManager");
-            
             _colorPicker.GetPicker().PresetsVisible = false;
             _colorPicker.GetPicker().ColorModesVisible = false;
             _colorPicker.GetPicker().SamplerVisible = false;
@@ -77,7 +67,7 @@ namespace gpnt.scripts.menu {
                 _showIp = !_showIp;
                 
                 if (_showIp) {
-                    _ipLabel.Text = $"IP: {_mp.PublicIp}:{_mp.Port}";
+                    _ipLabel.Text = $"IP: {Gpnt.MultiplayerManager.PublicIp}:{Gpnt.MultiplayerManager.Port}";
                     _showIpButton.Text = "Hide";
                 } else {
                     _ipLabel.Text = $"IP: ****************";
@@ -86,7 +76,7 @@ namespace gpnt.scripts.menu {
             };
             
             _copyIpButton.Pressed += async () => {
-                DisplayServer.ClipboardSet($"{_mp.PublicIp}:{_mp.Port}");
+                DisplayServer.ClipboardSet($"{Gpnt.MultiplayerManager.PublicIp}:{Gpnt.MultiplayerManager.Port}");
                 _copyIpButton.Text = "Copied";  
                 _copyIpButton.Disabled = true;
                 await Task.Delay(3000);
@@ -96,22 +86,22 @@ namespace gpnt.scripts.menu {
                 _copyIpButton.Disabled = false;
             };
 
-            _mp.Disconnected += OnDisconnected;
-            _pm.PlayersChanged += RefreshLobby;
-            _pm.PingUpdated += UpdatePingCounters;
+            Gpnt.MultiplayerManager.Disconnected += OnDisconnected;
+            Gpnt.PlayerManager.PlayersChanged += RefreshLobby;
+            Gpnt.PlayerManager.PingUpdated += UpdatePingCounters;
 
             UpdateSlotButtons();
             RefreshLobby();
             
-            _am.PlayRandomSongFromSelection("lobby");
+            Gpnt.AudioManager.PlayRandomSongFromSelection("lobby");
         }
 
         public override void _ExitTree() {
-            if (_mp == null) return;
+            if (Gpnt.MultiplayerManager == null) return;
 
-            _mp.Disconnected -= OnDisconnected;
-            _pm.PlayersChanged -= RefreshLobby;
-            _pm.PingUpdated -= UpdatePingCounters;
+            Gpnt.MultiplayerManager.Disconnected -= OnDisconnected;
+            Gpnt.PlayerManager.PlayersChanged -= RefreshLobby;
+            Gpnt.PlayerManager.PingUpdated -= UpdatePingCounters;
         }
 
         // todo: way too big
@@ -121,34 +111,34 @@ namespace gpnt.scripts.menu {
 
             _gamePicker.Disabled = !isHost;
             _enableDelay.Disabled = !isHost;
-            _delayBox.Editable = isHost && _lm.InputDelayEnabled;
+            _delayBox.Editable = isHost && Gpnt.LobbyManager.InputDelayEnabled;
 
-            _gamePicker.Select(_gamePicker.GetItemIndex(_lm.SelectedGame.Id));
-            _enableDelay.ButtonPressed = _lm.InputDelayEnabled;
-            _delayBox.Value = _lm.InputDelayMs;
+            _gamePicker.Select(_gamePicker.GetItemIndex(Gpnt.LobbyManager.SelectedGame.Id));
+            _enableDelay.ButtonPressed = Gpnt.LobbyManager.InputDelayEnabled;
+            _delayBox.Value = Gpnt.LobbyManager.InputDelayMs;
 
-            int readyCount = _pm.Players.Values.Count(player => player.IsReady);
-            int playerCount = _pm.Players.Count;
+            int readyCount = Gpnt.PlayerManager.Players.Values.Count(player => player.IsReady);
+            int playerCount = Gpnt.PlayerManager.Players.Count;
 
-            PlayerData[] players = _pm.GetPlayersBySlot();
+            PlayerData[] players = Gpnt.PlayerManager.GetPlayersBySlot();
 
             for (int i = 0; i < _playerCards.GetChildCount(); i++) {
                 PlayerCard card = _playerCards.GetChild<PlayerCard>(i);
-                card.Visible = i < _lm.RoomSize;
+                card.Visible = i < Gpnt.LobbyManager.RoomSize;
 
                 if (card.Visible) card.Update(players[i]);
             }
 
-            _readyButton.Text = _pm.LocalPlayer?.IsReady == true ? "Unready" : "Ready";
+            _readyButton.Text = Gpnt.PlayerManager.LocalPlayer?.IsReady == true ? "Unready" : "Ready";
 
             _startButton.Text = $"Start ({readyCount}/{playerCount})";
             _startButton.Disabled = !Multiplayer.IsServer() || playerCount <= 1 || readyCount != playerCount;
 
-            _lobbyLabel.Text = $"{_pm.HostPlayer?.Username}'s Lobby  ⋅  {playerCount}/{_lm.RoomSize} Players";
+            _lobbyLabel.Text = $"{Gpnt.PlayerManager.HostPlayer?.Username}'s Lobby  ⋅  {playerCount}/{Gpnt.LobbyManager.RoomSize} Players";
 
-            if (_pm.LocalPlayer == null) return;
+            if (Gpnt.PlayerManager.LocalPlayer == null) return;
 
-            bool isReady = _pm.LocalPlayer.IsReady;
+            bool isReady = Gpnt.PlayerManager.LocalPlayer.IsReady;
             _randomizeButton.Disabled = isReady;
             _headPicker.Disabled = isReady;
             _facePicker.Disabled = isReady;
@@ -156,15 +146,17 @@ namespace gpnt.scripts.menu {
             _colorPicker.Disabled = isReady;
 
             if (_isCustomizing) return;
-            _colorPicker.Color = _pm.LocalPlayer.Color;
-            OnColorChanged(_pm.LocalPlayer.Color);
-            _headPicker.Select(_headPicker.GetItemIndex(_pm.LocalPlayer.AccessoryIds[0]));
-            _facePicker.Select(_facePicker.GetItemIndex(_pm.LocalPlayer.AccessoryIds[1]));
-            _bodyPicker.Select(_bodyPicker.GetItemIndex(_pm.LocalPlayer.AccessoryIds[2]));
+            
+            _colorPicker.Color = Gpnt.PlayerManager.LocalPlayer.Color;
+            OnColorChanged(Gpnt.PlayerManager.LocalPlayer.Color);
+            
+            _headPicker.Select(_headPicker.GetItemIndex(Gpnt.PlayerManager.LocalPlayer.AccessoryIds[0]));
+            _facePicker.Select(_facePicker.GetItemIndex(Gpnt.PlayerManager.LocalPlayer.AccessoryIds[1]));
+            _bodyPicker.Select(_bodyPicker.GetItemIndex(Gpnt.PlayerManager.LocalPlayer.AccessoryIds[2]));
         }
 
         private void UpdatePingCounters() {
-            PlayerData[] players = _pm.GetPlayersBySlot();
+            PlayerData[] players = Gpnt.PlayerManager.GetPlayersBySlot();
 
             for (int i = 0; i < _playerCards.GetChildCount(); i++) {
                 PlayerCard card = _playerCards.GetChild<PlayerCard>(i);
@@ -175,7 +167,7 @@ namespace gpnt.scripts.menu {
                 }
 
                 PlayerData player = players[i];
-                card.UpdatePing(player.PeerId == 1 ? 0 : _pm.GetPlayerPing(player.PeerId));
+                card.UpdatePing(player.PeerId == 1 ? 0 : Gpnt.PlayerManager.GetPlayerPing(player.PeerId));
             }
         }
 
@@ -183,23 +175,23 @@ namespace gpnt.scripts.menu {
             Game game = GameModes.GetGameById(_gamePicker.GetItemId((int) index));
             if (game == null) return;
 
-            _lm.SetGameSettings(game, _enableDelay.ButtonPressed, (int) _delayBox.Value);
+            Gpnt.LobbyManager.SetGameSettings(game, _enableDelay.ButtonPressed, (int) _delayBox.Value);
         }
 
         private void OnDelayToggled(bool enabled) {
             if (!Multiplayer.IsServer()) return;
             _delayBox.Editable = enabled;
-            _lm.SetGameSettings(_lm.SelectedGame, enabled, (int) _delayBox.Value);
+            Gpnt.LobbyManager.SetGameSettings(Gpnt.LobbyManager.SelectedGame, enabled, (int) _delayBox.Value);
         }
 
         private void OnDelayChanged(double value) {
             if (!Multiplayer.IsServer()) return;
-            _lm.SetGameSettings(_lm.SelectedGame, _enableDelay.ButtonPressed, (int) value);
+            Gpnt.LobbyManager.SetGameSettings(Gpnt.LobbyManager.SelectedGame, _enableDelay.ButtonPressed, (int) value);
         }
 
         private void OnDisconnectButtonPressed() {
             debug.Logger.Log("gettin outta here");
-            _mp.Disconnect();
+            Gpnt.MultiplayerManager.Disconnect();
         }
 
         private void OnRandomizePressed() {
@@ -209,7 +201,7 @@ namespace gpnt.scripts.menu {
                 (float) GD.RandRange(0.3, 1)
             );
             
-            _pm.SetCustomization(PlayerData.Accessory.Randomize(), randomCOlor);
+            Gpnt.PlayerManager.SetCustomization(PlayerData.Accessory.Randomize(), randomCOlor);
             OnColorChanged(randomCOlor);
         }
 
@@ -219,7 +211,7 @@ namespace gpnt.scripts.menu {
 
         private void OnColorPickerClosed() {
             _isCustomizing = false;
-            _pm.SetAccessoryColor(_colorPicker.Color);
+            Gpnt.PlayerManager.SetAccessoryColor(_colorPicker.Color);
         }
         
         private void OnColorChanged(Color color) {
@@ -233,32 +225,32 @@ namespace gpnt.scripts.menu {
 
         private void OnAccessoryChanged(long index, PlayerData.Accessory.Slot slot, OptionButton picker) {
             int accessoryId = picker.GetItemId((int) index);
-            _pm.SetAccessory(slot, accessoryId);
+            Gpnt.PlayerManager.SetAccessory(slot, accessoryId);
         }
 
         private void OnAddSlotPressed() {
-            _lm.SetRoomSize(_lm.RoomSize + 1);
+            Gpnt.LobbyManager.SetRoomSize(Gpnt.LobbyManager.RoomSize + 1);
             UpdateSlotButtons();
             RefreshLobby();
         }
         
         private void OnRemoveSlotPressed() {
-            _lm.SetRoomSize(_lm.RoomSize - 1);
+            Gpnt.LobbyManager.SetRoomSize(Gpnt.LobbyManager.RoomSize - 1);
             UpdateSlotButtons();
             RefreshLobby();
         }
         
         private void UpdateSlotButtons() {
-            _addSlotButton.Disabled = _lm.RoomSize >= LobbyManager.MAX_PLAYERS;
-            _removeSlotButton.Disabled = _lm.RoomSize <= LobbyManager.MIN_PLAYERS;
+            _addSlotButton.Disabled = Gpnt.LobbyManager.RoomSize >= LobbyManager.MAX_PLAYERS;
+            _removeSlotButton.Disabled = Gpnt.LobbyManager.RoomSize <= LobbyManager.MIN_PLAYERS;
         }
 
         private void OnReadyPressed() {
-            if (_pm.LocalPlayer != null) _lm.SetPlayerReady(!_pm.LocalPlayer.IsReady);
+            if (Gpnt.PlayerManager.LocalPlayer != null) Gpnt.LobbyManager.SetPlayerReady(!Gpnt.PlayerManager.LocalPlayer.IsReady);
         }
 
         private void OnStartPressed() {
-            _lm.StartGame();
+            Gpnt.LobbyManager.StartGame();
         }
 
         private void OnDisconnected() {

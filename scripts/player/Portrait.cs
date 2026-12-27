@@ -21,11 +21,7 @@ namespace gpnt.scripts.player {
         private bool _canFuck = true;
         private bool _atHappyPos;
         
-        private AudioManager _audio;
-
         public override void _Ready() {
-            _audio = GetTree().Root.GetNode<AudioManager>("AudioManager");
-            
             _accessories = GetNode<Node2D>("Node2D/Accessories");
             
             _hatAccessories = _accessories.GetNode<Node2D>("HatAccessories");
@@ -78,12 +74,12 @@ namespace gpnt.scripts.player {
             
             if (_canFuck && GD.Randf() < 0.1f) {
                 _canFuck = false;
-                _audio.PauseMusic(true);
-                _audio.PlaySound("fuck");
+                Gpnt.AudioManager.PauseMusic(true);
+                Gpnt.AudioManager.PlaySound("fuck");
                 delay = 1500;
             } else {
                 if (GD.Randf() < 0.5f) _canFuck = true;
-                _audio.PlaySound($"kaw{GD.RandRange(1, 2)}");
+                Gpnt.AudioManager.PlaySound($"kaw{GD.RandRange(1, 2)}");
             }
             
             _canTouch = false;
@@ -97,7 +93,7 @@ namespace gpnt.scripts.player {
             if (!IsInstanceValid(this)) return;
             
             _canTouch = true;
-            _audio.PauseMusic(false);
+            Gpnt.AudioManager.PauseMusic(false);
             
             // if no additional calls made since touch
             if (call == _touchHappy) MakeHappy(false);

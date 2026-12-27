@@ -17,6 +17,7 @@ run/main_scene="uid://nebj2xjfl83u"
 run/enable_alt_space_menu=true
 config/use_custom_user_dir=true
 config/custom_user_dir_name="GPNT"
+run/main_loop_type="Gpnt"
 config/features=PackedStringArray("4.6", "C#", "GL Compatibility")
 boot_splash/image="uid://cnwdm613juoqm"
 config/icon="uid://dt3ji2bv77fp1"

@@ -1,0 +1,29 @@
+﻿using System;
+using System.IO;
+using Godot;
+using gpnt.scripts;
+using gpnt.scripts.net;
+
+namespace gpnt {
+    
+    [GlobalClass]
+    public partial class Gpnt: SceneTree {
+        public static AudioManager AudioManager => GetAutoload<AudioManager>("AudioManager");
+        public static MultiplayerManager MultiplayerManager => GetAutoload<MultiplayerManager>("MultiplayerManager");
+        public static PlayerManager PlayerManager => GetAutoload<PlayerManager>("PlayerManager");
+        public static LobbyManager LobbyManager => GetAutoload<LobbyManager>("LobbyManager");
+        public static GameManager GameManager => GetAutoload<GameManager>("GameManager");
+        
+        public static Settings Settings => GetAutoload<Settings>("Settings");
+        
+        private static Gpnt Instance => (Gpnt) Engine.GetMainLoop();
+
+        public override void _Initialize() {
+            GD.Print("we up we up!");
+        }
+        
+        private static T GetAutoload<T>(string name) where T : Node {
+            return Instance.Root.GetNode<T>(name);
+        }
+    }
+}
