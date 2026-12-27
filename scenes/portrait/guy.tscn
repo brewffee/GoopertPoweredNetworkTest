@@ -6,8 +6,13 @@
 [ext_resource type="Texture2D" uid="uid://n3uuamlnechk" path="res://sprites/goopert/happycamper.png" id="4_57oji"]
 [ext_resource type="Texture2D" uid="uid://1xwsmuhniomy" path="res://sprites/goopert/guyhat.png" id="5_jr88d"]
 [ext_resource type="Texture2D" uid="uid://dkgdtve8vuw7s" path="res://sprites/goopert/guyshades.png" id="6_687rg"]
+[ext_resource type="Texture2D" uid="uid://637t4yv7x3f" path="res://sprites/goopert/littleman.png" id="6_jr88d"]
+[ext_resource type="Texture2D" uid="uid://btcejgn5bwi5d" path="res://sprites/goopert/shutters.png" id="7_6mpsh"]
+[ext_resource type="Texture2D" uid="uid://chngxgvsv0bmt" path="res://sprites/goopert/alien.png" id="7_687rg"]
 [ext_resource type="Texture2D" uid="uid://400qqej57uis" path="res://sprites/goopert/guytie.png" id="7_clx6t"]
+[ext_resource type="Texture2D" uid="uid://c6biesaap7vep" path="res://sprites/goopert/blindfold.png" id="8_57oji"]
 [ext_resource type="Texture2D" uid="uid://bbuo2covpiyfh" path="res://sprites/goopert/scarf.png" id="8_ehpa2"]
+[ext_resource type="Texture2D" uid="uid://d3xfgko3b24ei" path="res://sprites/goopert/medal.png" id="13_clx6t"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_icuqr"]
 radius = 436.24088
@@ -31,6 +36,7 @@ position = Vector2(429, 482)
 texture = ExtResource("3_6mpsh")
 
 [node name="Happy" type="Sprite2D" parent="Node2D" unique_id=1067196893]
+visible = false
 z_index = 2
 position = Vector2(428, 442)
 texture = ExtResource("4_57oji")
@@ -39,9 +45,19 @@ texture = ExtResource("4_57oji")
 
 [node name="HatAccessories" type="Node2D" parent="Node2D/Accessories" unique_id=914880075]
 
-[node name="Hat" type="Sprite2D" parent="Node2D/Accessories/HatAccessories" unique_id=51726717]
+[node name="TopHat" type="Sprite2D" parent="Node2D/Accessories/HatAccessories" unique_id=51726717]
 position = Vector2(393.5, 194.5)
 texture = ExtResource("5_jr88d")
+
+[node name="LittleMan" type="Sprite2D" parent="Node2D/Accessories/HatAccessories" unique_id=1146215628]
+visible = false
+position = Vector2(421.42847, 192.8573)
+texture = ExtResource("6_jr88d")
+
+[node name="Alien" type="Sprite2D" parent="Node2D/Accessories/HatAccessories" unique_id=1915033620]
+visible = false
+position = Vector2(400, 250)
+texture = ExtResource("7_687rg")
 
 [node name="FaceAccessories" type="Node2D" parent="Node2D/Accessories" unique_id=1263465328]
 
@@ -49,6 +65,19 @@ texture = ExtResource("5_jr88d")
 z_index = 3
 position = Vector2(411.5, 522.5)
 texture = ExtResource("6_687rg")
+
+[node name="Shutters" type="Sprite2D" parent="Node2D/Accessories/FaceAccessories" unique_id=1065224992]
+visible = false
+z_index = 3
+position = Vector2(414.28568, 521.4286)
+texture = ExtResource("7_6mpsh")
+
+[node name="Blindfold" type="Sprite2D" parent="Node2D/Accessories/FaceAccessories" unique_id=2008344787]
+visible = false
+z_index = 3
+position = Vector2(414.28564, 492.85742)
+rotation = -0.1134464
+texture = ExtResource("8_57oji")
 
 [node name="BodyAccessories" type="Node2D" parent="Node2D/Accessories" unique_id=93404309]
 position = Vector2(392.85712, 614.2857)
@@ -66,6 +95,12 @@ z_index = 1
 position = Vector2(3, 29)
 scale = Vector2(0.14, 0.14)
 texture = ExtResource("8_ehpa2")
+
+[node name="Medal" type="Sprite2D" parent="Node2D/Accessories/BodyAccessories" unique_id=1867244559]
+visible = false
+position = Vector2(2, 23)
+scale = Vector2(0.14, 0.14)
+texture = ExtResource("13_clx6t")
 
 [node name="ClickArea" type="Area2D" parent="Node2D" unique_id=1319579775]
 visible = false
