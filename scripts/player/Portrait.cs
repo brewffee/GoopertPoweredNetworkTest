@@ -74,21 +74,18 @@ namespace gpnt.scripts.player {
         }
         
         private async void Touch() {
-            string soundPath;
             int delay = 400;
             
             if (_canFuck && GD.Randf() < 0.1f) {
                 _canFuck = false;
                 _audio.PauseMusic(true);
-                soundPath = "res://sound/fuck.wav";
+                _audio.PlaySound("fuck");
                 delay = 1500;
             } else {
                 if (GD.Randf() < 0.5f) _canFuck = true;
-                soundPath = $"res://sound/kaw{GD.RandRange(1, 2)}.wav";
+                _audio.PlaySound($"kaw{GD.RandRange(1, 2)}");
             }
             
-            AudioStream sound = GD.Load<AudioStream>(soundPath);
-            _audio.PlaySound(sound);
             _canTouch = false;
             
             if (_atHappyPos) return;

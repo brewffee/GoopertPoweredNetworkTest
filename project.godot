@@ -22,6 +22,10 @@ boot_splash/image="uid://cnwdm613juoqm"
 config/icon="uid://dt3ji2bv77fp1"
 boot_splash/minimum_display_time=120
 
+[audio]
+
+buses/default_bus_layout="uid://r34n47lavnfg"
+
 [autoload]
 
 MultiplayerManager="*uid://1ykjo64f0jht"

@@ -6,6 +6,8 @@ namespace gpnt.scripts {
         private AudioStreamPlayer _musicPlayer;
         private AudioStreamPlayer _sfxPlayer;
 
+        private string _selection;
+
         public override void _Ready() {
             _musicPlayer = new AudioStreamPlayer();
             _sfxPlayer = new AudioStreamPlayer();
@@ -36,6 +38,14 @@ namespace gpnt.scripts {
         public void StopMusic() {
             _musicPlayer.Stop();
         }
+        
+        public void PlaySound(string filename) {
+            AudioStream stream = GD.Load<AudioStream>($"res://sound/{filename}.wav");
+            if (stream == null) {
+                debug.Logger.Error($"could not load sound {filename}.wav");
+            }
+            PlaySound(stream);
+        }
 
         public void PlaySound(AudioStream stream) {
             _sfxPlayer.Stream = stream;
@@ -46,8 +56,9 @@ namespace gpnt.scripts {
             _sfxPlayer.Stop();
         }
         
-        public void PlayRandomSongFromSource(string source) {
-            string path = $"res://sound/music/{source}/";
+        public void PlayRandomSongFromSelection(string selection) {
+            string path = $"res://sound/music/{selection}/";
+            _selection = selection;
             
             DirAccess dir = DirAccess.Open(path);
             if (dir == null) {

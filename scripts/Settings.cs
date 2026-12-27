@@ -5,18 +5,36 @@ using static Godot.AudioServer;
 
 namespace gpnt.scripts {
     public partial class Settings: Node {
-        private int _volume = 50;
+        private int _masterVolume = 50;
+        private int _musicVolume = 50;
+        private int _sfxVolume = 50;
+        
         private bool _fullscreen;
         
         private ConfigFile _config = new();
         private bool _loaded;
 
-        public int Volume {
-            get => _volume;
+        public int MasterVolume {
+            get => _masterVolume;
             set {
-                _volume = Mathf.Clamp(value, 0, 100);
-                SetBusVolumeDb(GetBusIndex("Master"), Mathf.LinearToDb(_volume / 100f));
-                SaveSettings(); // todo: manually require saving for shit like this
+                _masterVolume = Mathf.Clamp(value, 0, 100);
+                SetBusVolumeDb(GetBusIndex("Master"), Mathf.LinearToDb(_masterVolume / 100f));
+            }
+        }
+        
+        public int MusicVolume {
+            get => _musicVolume;
+            set {
+                _musicVolume = Mathf.Clamp(value, 0, 100);
+                SetBusVolumeDb(GetBusIndex("music"), Mathf.LinearToDb(_musicVolume / 100f));
+            }
+        }
+        
+        public int SfxVolume {
+            get => _sfxVolume;
+            set {
+                _sfxVolume = Mathf.Clamp(value, 0, 100);
+                SetBusVolumeDb(GetBusIndex("sfx"), Mathf.LinearToDb(_sfxVolume / 100f));
             }
         }
         
@@ -34,7 +52,9 @@ namespace gpnt.scripts {
             debug.Logger.Log($"reading settings from {ProjectSettings.GlobalizePath("user://settings.cfg")}");
             
             if (error == Error.Ok) {
-                _volume = (int) _config.GetValue("Audio", "Volume", 50);
+                _masterVolume = (int) _config.GetValue("Audio", "MasterVolume", 50);
+                _musicVolume = (int) _config.GetValue("Audio", "MusicVolume", 50);
+                _sfxVolume = (int) _config.GetValue("Audio", "SfxVolume", 50);
                 _fullscreen = (bool) _config.GetValue("Graphics", "Fullscreen", false);
             }
             
@@ -43,18 +63,21 @@ namespace gpnt.scripts {
         }
         
         private void ApplySettings() {
-            Volume = _volume;
+            MasterVolume = _masterVolume;
             Fullscreen = _fullscreen;
         }
         
-        private void SaveSettings() {
+        public void SaveSettings() {
             if (!_loaded) return;
             
-            _config.SetValue("Audio", "Volume", _volume);
+            _config.SetValue("Audio", "MasterVolume", _masterVolume);
+            _config.SetValue("Audio", "MusicVolume", _musicVolume);
+            _config.SetValue("Audio", "SfxVolume", _sfxVolume);
             _config.SetValue("Graphics", "Fullscreen", _fullscreen);
             
             Error error = _config.Save("user://settings.cfg");
             if (error != Error.Ok) debug.Logger.Error($"cant save to settings for some reason: {error}");
+            else debug.Logger.Log($"saved new settings");
         }
         
         private static void DeleteConfig() {

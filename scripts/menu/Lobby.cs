@@ -103,7 +103,7 @@ namespace gpnt.scripts.menu {
             UpdateSlotButtons();
             RefreshLobby();
             
-            _audio.PlayRandomSongFromSource("lobby");
+            _audio.PlayRandomSongFromSelection("lobby");
         }
 
         public override void _ExitTree() {

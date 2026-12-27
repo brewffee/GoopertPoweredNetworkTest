@@ -22,7 +22,11 @@ namespace gpnt.scripts.menu {
         [Export] private Button _disconnectButton;
         [Export] private Label _statusLabel;
         
-        [Export] private HSlider _volumeSlider;
+        [Export] private HSlider _masterSlider;
+        [Export] private HSlider _musicSlider;
+        [Export] private HSlider _soundSlider;
+
+        [Export] private Button _saveButton;
         [Export] private Button _soundTestButton;
         
         // todo probably make autoloads helper
@@ -67,7 +71,10 @@ namespace gpnt.scripts.menu {
             _quickJoinButton.Pressed += OnQuickJoinButtonPressed;
             _disconnectButton.Pressed += OnDisconnectButtonPressed;
 
-            _volumeSlider.ValueChanged += value => _settings.Volume = (int) value;
+            _masterSlider.ValueChanged += value => _settings.MasterVolume = (int) value;
+            _musicSlider.ValueChanged += value => _settings.MusicVolume = (int) value;
+            _soundSlider.ValueChanged += value => _settings.SfxVolume = (int) value;
+            _saveButton.Pressed += OnSaveButtonPressed;
             _soundTestButton.Pressed += OnSoundTestButtonPressed;
 
             _addressField.SetPlaceholder("localhost");
@@ -75,9 +82,11 @@ namespace gpnt.scripts.menu {
             _hostPortField.SetPlaceholder(MultiplayerManager.DEFAULT_PORT.ToString());
             _statusLabel.SetText("Ready");
             
-            _volumeSlider.Value = _settings.Volume;
+            _masterSlider.Value = _settings.MasterVolume;
+            _musicSlider.Value = _settings.MusicVolume;
+            _soundSlider.Value = _settings.SfxVolume;
             
-            if (!_audio.IsPlayingMusic()) _audio.PlayRandomSongFromSource("menu");
+            if (!_audio.IsPlayingMusic()) _audio.PlayRandomSongFromSelection("menu");
         }
 
         public override void _ExitTree() {
@@ -176,11 +185,14 @@ namespace gpnt.scripts.menu {
             SetUiConnectionStatus(false);
             _statusLabel.SetText("Ready");
         }
+        
+        private void OnSaveButtonPressed() {
+            _settings.SaveSettings();
+        }
 
         private void OnSoundTestButtonPressed() {
             if (!_soundTest) {
-                AudioStream sound = GD.Load<AudioStream>("res://sound/soundtest.mp3");
-                _audio.PlaySound(sound);
+                _audio.PlaySound("soundtest");
                 
                 _soundTestButton.Text = "Stop Sound Test";
                 _soundTest = true;
