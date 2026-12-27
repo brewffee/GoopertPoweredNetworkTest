@@ -258,7 +258,7 @@ namespace gpnt.scripts.menu {
         }
 
         private void ReturnToMenu() {
-            GetTree().ChangeSceneToFile(ProjectSettings.GetSetting("application/run/main_scene").AsString());
+            Gpnt.TransitionToScene(Gpnt.MENU_SCENE);
         }
     }
 }

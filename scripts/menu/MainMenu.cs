@@ -106,7 +106,7 @@ namespace gpnt.scripts.menu {
             SetUiConnectionStatus(true);
             _statusLabel.SetText("Creating server...");
 
-            GetTree().ChangeSceneToFile(Gpnt.LOBBY_SCENE);
+            Gpnt.TransitionToScene(Gpnt.LOBBY_SCENE);
         }
 
         private void OnQuickJoinButtonPressed() {
@@ -154,7 +154,7 @@ namespace gpnt.scripts.menu {
         private void OnJoinedLobby() {
             Gpnt.PlayerManager.SetUsername(_usernameField.Text);
             _statusLabel.SetText("Entering lobby...");
-            GetTree().ChangeSceneToFile(Gpnt.LOBBY_SCENE);
+            Gpnt.TransitionToScene(Gpnt.LOBBY_SCENE);
         }
         
         private void OnJoinRejected(string reason) {

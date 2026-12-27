@@ -84,7 +84,7 @@ namespace gpnt.scripts.net {
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-        private void BeginGameLoad(int gameId) {
+        private async void BeginGameLoad(int gameId) {
             Game game = GameModes.GetGameById(gameId);
             if (game == null) {
                 debug.Logger.Error($"received a weeird game id, that's not right: {gameId}");
@@ -95,7 +95,7 @@ namespace gpnt.scripts.net {
             Gpnt.MultiplayerManager.SetSessionState(Session.Loading);
             debug.Logger.Log("loading game scene");
             
-            Error error = GetTree().ChangeSceneToFile(SelectedGame.ScenePath);
+            Error error = await Gpnt.TransitionToScene(SelectedGame.ScenePath);
             if (error == Error.Ok) return;
             
             debug.Logger.Error($"failed to load game scene: {error}");
@@ -359,7 +359,7 @@ namespace gpnt.scripts.net {
             debug.Logger.Log("return to sender");
             
             Gpnt.MultiplayerManager.SetSessionState(Session.Lobby);
-            GetTree().ChangeSceneToFile(Gpnt.LOBBY_SCENE);
+            Gpnt.TransitionToScene(Gpnt.LOBBY_SCENE);
         }
     }
 }

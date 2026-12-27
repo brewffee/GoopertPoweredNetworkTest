@@ -36,6 +36,7 @@ LobbyManager="*uid://inmgjk3liq43"
 PlayerManager="*uid://dq5nl3uttxa57"
 GameManager="*uid://b7478qfc4hykc"
 Console="*uid://khokj2gx1uk0"
+TransitionScreen="*uid://c1mdbjgil04tc"
 
 [display]
 
