@@ -215,7 +215,7 @@ namespace gpnt.scripts.menu {
         }
         
         private void OnColorChanged(Color color) {
-            foreach (string state in new[] { "normal", "hover", "pressed" }) {
+            foreach (string state in new[] { "normal", "hover", "pressed", "disabled" }) {
                 StyleBoxFlat style = (StyleBoxFlat) _colorPicker.GetThemeStylebox(state).Duplicate();
                 style.BgColor = color;
                 

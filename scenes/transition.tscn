@@ -2,6 +2,18 @@
 
 [ext_resource type="Script" uid="uid://hu5suim77p1c" path="res://scripts/ui/TransitionScreen.cs" id="1_rerct"]
 
+[sub_resource type="Gradient" id="Gradient_rerct"]
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_f0i4t"]
+gradient = SubResource("Gradient_rerct")
+
+[sub_resource type="Gradient" id="Gradient_f0i4t"]
+colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_px735"]
+gradient = SubResource("Gradient_f0i4t")
+
 [node name="Transition" type="CanvasLayer" unique_id=411704786 node_paths=PackedStringArray("_background")]
 script = ExtResource("1_rerct")
 _background = NodePath("ColorRect")
@@ -25,3 +37,37 @@ grow_vertical = 2
 [node name="Label" type="Label" parent="ColorRect/CenterContainer" unique_id=2120665686]
 layout_mode = 2
 text = "LOADING"
+
+[node name="Edge" type="Control" parent="ColorRect" unique_id=395421298]
+layout_direction = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Gradient" type="TextureRect" parent="ColorRect/Edge" unique_id=97965641]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = -256.0
+grow_vertical = 2
+texture = SubResource("GradientTexture1D_f0i4t")
+
+[node name="Edge2" type="Control" parent="ColorRect" unique_id=71009332]
+layout_direction = 3
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Gradient" type="TextureRect" parent="ColorRect/Edge2" unique_id=1253260510]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = -256.0
+grow_vertical = 2
+texture = SubResource("GradientTexture1D_px735")

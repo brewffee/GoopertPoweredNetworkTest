@@ -1,8 +1,8 @@
 ﻿using System;
 using Godot;
-using gpnt.scripts.net;
 
 namespace gpnt.scripts.player {
+    [Tool] // todo: eyes emoji
     public partial class PlayerCard: PanelContainer {
         [Export] private PanelContainer _playerNameplate;
         [Export] private Label _playerName;
@@ -21,8 +21,11 @@ namespace gpnt.scripts.player {
         private PlayerData _player;
 
         public override void _Ready() {
+            Theme = ThemeDB.GetDefaultTheme();
+            if (Engine.IsEditorHint()) return;
+            
             Visible = false;
-
+            
             if (Gpnt.PlayerManager.LocalPlayer.PeerId != 1) {
                 _playerMenu.MouseFilter = MouseFilterEnum.Ignore;
                 return;

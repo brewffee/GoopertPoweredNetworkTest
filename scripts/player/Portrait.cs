@@ -4,6 +4,7 @@ using Godot;
 using Godot.Collections;
 
 namespace gpnt.scripts.player {
+    [Tool] // todo: temporary
     public partial class Portrait: Control {
         private Sprite2D _body;
         private Sprite2D _head;
@@ -22,6 +23,7 @@ namespace gpnt.scripts.player {
         private bool _atHappyPos;
         
         public override void _Ready() {
+            if (Engine.IsEditorHint()) return;
             _accessories = GetNode<Node2D>("Node2D/Accessories");
             
             _hatAccessories = _accessories.GetNode<Node2D>("HatAccessories");
@@ -38,6 +40,7 @@ namespace gpnt.scripts.player {
         }
         
         public override void _Input(InputEvent @event) {
+            if (!IsVisibleInTree()) return;
             if (@event is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
             if (_canTouch && IsTouchingMe(GetGlobalMousePosition())) Touch();
         }

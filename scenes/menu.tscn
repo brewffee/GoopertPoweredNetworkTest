@@ -1,13 +1,59 @@
 [gd_scene format=3 uid="uid://nebj2xjfl83u"]
 
+[ext_resource type="Theme" uid="uid://dk4ynwq46x07b" path="res://ui/themes/menu/menu.theme" id="1_v86rl"]
 [ext_resource type="Script" uid="uid://cvaswegxc8oye" path="res://scripts/menu/MainMenu.cs" id="1_yqeox"]
-[ext_resource type="StyleBox" uid="uid://d24yhhr1p77c7" path="res://ui/styles/small_panel.stylebox" id="2_v86rl"]
-[ext_resource type="StyleBox" uid="uid://cqgytccehiqiq" path="res://ui/styles/button.stylebox" id="3_13sgg"]
-[ext_resource type="StyleBox" uid="uid://b38mqwwexyx7j" path="res://ui/styles/separator.stylebox" id="3_i6lef"]
-[ext_resource type="StyleBox" uid="uid://bi0se6vskk3if" path="res://ui/styles/button_pressed.stylebox" id="4_i6lef"]
-[ext_resource type="StyleBox" uid="uid://bryp4w0faglpw" path="res://ui/styles/button_hover.stylebox" id="5_70i5f"]
-[ext_resource type="StyleBox" uid="uid://deosdjr68oqe5" path="res://ui/styles/button_disabled.stylebox" id="6_mj5lg"]
-[ext_resource type="StyleBox" uid="uid://dhdnp3pmslim" path="res://ui/styles/button_focus.stylebox" id="7_ufwb2"]
+[ext_resource type="StyleBox" uid="uid://cqgytccehiqiq" path="res://ui/themes/lobby/styles/button.stylebox" id="3_13sgg"]
+[ext_resource type="StyleBox" uid="uid://bi0se6vskk3if" path="res://ui/themes/lobby/styles/button_pressed.stylebox" id="4_i6lef"]
+[ext_resource type="StyleBox" uid="uid://bryp4w0faglpw" path="res://ui/themes/lobby/styles/button_hover.stylebox" id="5_70i5f"]
+[ext_resource type="StyleBox" uid="uid://deosdjr68oqe5" path="res://ui/themes/lobby/styles/button_disabled.stylebox" id="6_mj5lg"]
+[ext_resource type="StyleBox" uid="uid://dhdnp3pmslim" path="res://ui/themes/lobby/styles/button_focus.stylebox" id="7_ufwb2"]
+
+[sub_resource type="Shader" id="Shader_v86rl"]
+code = "shader_type canvas_item;
+
+uniform vec4 background_color: source_color = vec4(0.06f, 0.07f, 0.10f, 1);
+uniform vec4 foreground_color: source_color = vec4(0.15f, 0.17f, 0.23f, 1);
+
+uniform float grid_size = 20.f;
+uniform float line_width = 1.f;
+uniform float scroll_x = -18.f;
+uniform float scroll_y = -18.f;
+
+void fragment() {
+	// Called for every pixel the material is visible on.
+	vec2 pixel = SCREEN_UV / SCREEN_PIXEL_SIZE;
+	vec2 offset = vec2(TIME * scroll_x, TIME * scroll_y);
+	vec2 grid = mod(pixel + offset, grid_size);
+	vec2 dist_to_line = min(grid, grid_size - grid);
+	
+	float line = 1.f - step(line_width, min(dist_to_line.x, dist_to_line.y));
+	COLOR = mix(background_color, foreground_color, line);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_13sgg"]
+shader = SubResource("Shader_v86rl")
+shader_parameter/background_color = Color(0.10252804, 0.059217922, 0.046950318, 1)
+shader_parameter/foreground_color = Color(0.25331098, 0.1343976, 0.077437125, 1)
+shader_parameter/grid_size = 32.0
+shader_parameter/line_width = 1.0
+shader_parameter/scroll_x = -18.0
+shader_parameter/scroll_y = -18.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_13sgg"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0, 0, 0, 0.6)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7759231, 0.5118185, 0.33616307, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 1
 
 [node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_usernameField", "_showJoinButton", "_showHostButton", "_joinContainer", "_hostContainer", "_addressField", "_connectPortField", "_connectButton", "_quickJoinButton", "_playerCountField", "_hostPortField", "_hostButton", "_disconnectButton", "_statusLabel", "_masterSlider", "_musicSlider", "_soundSlider", "_saveButton", "_soundTestButton")]
 layout_mode = 3
@@ -16,6 +62,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_v86rl")
 script = ExtResource("1_yqeox")
 _usernameField = NodePath("CenterContainer/VBoxContainer/PanelContainer/VBoxContainer/Username")
 _showJoinButton = NodePath("CenterContainer/VBoxContainer/PanelContainer/VBoxContainer/PanelContainer/MarginContainer/HBoxContainer/JoinButton")
@@ -37,6 +84,15 @@ _soundSlider = NodePath("CenterContainer/VBoxContainer/PanelContainer2/VBoxConta
 _saveButton = NodePath("CenterContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer/SaveButton")
 _soundTestButton = NodePath("CenterContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer/SoundTestButton")
 
+[node name="ColorRect" type="ColorRect" parent="." unique_id=585104349]
+material = SubResource("ShaderMaterial_13sgg")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
 [node name="CenterContainer" type="MarginContainer" parent="." unique_id=1118788062]
 layout_mode = 1
 anchors_preset = 15
@@ -55,7 +111,6 @@ theme_override_constants/separation = 10
 [node name="PanelContainer" type="PanelContainer" parent="CenterContainer/VBoxContainer" unique_id=2039644148]
 custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("2_v86rl")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/VBoxContainer/PanelContainer" unique_id=1418320546]
 custom_minimum_size = Vector2(256, 0)
@@ -72,11 +127,10 @@ emoji_menu_enabled = false
 
 [node name="HSeparator" type="HSeparator" parent="CenterContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=503302968]
 layout_mode = 2
-theme_override_constants/separation = 24
-theme_override_styles/separator = ExtResource("3_i6lef")
 
 [node name="PanelContainer" type="PanelContainer" parent="CenterContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1481403699]
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_13sgg")
 
 [node name="MarginContainer" type="MarginContainer" parent="CenterContainer/VBoxContainer/PanelContainer/VBoxContainer/PanelContainer" unique_id=1504553009]
 layout_mode = 2
@@ -118,12 +172,15 @@ layout_mode = 2
 [node name="AddressEntry" type="LineEdit" parent="CenterContainer/VBoxContainer/PanelContainer/VBoxContainer/JoinContainer/HBoxContainer" unique_id=718970036]
 layout_mode = 2
 size_flags_horizontal = 3
+placeholder_text = "localhost"
 emoji_menu_enabled = false
 
 [node name="PortEntry" type="LineEdit" parent="CenterContainer/VBoxContainer/PanelContainer/VBoxContainer/JoinContainer/HBoxContainer" unique_id=72227094]
 layout_mode = 2
 size_flags_horizontal = 8
+placeholder_text = "7778"
 max_length = 5
+editable = false
 context_menu_enabled = false
 emoji_menu_enabled = false
 virtual_keyboard_type = 2
@@ -139,21 +196,11 @@ layout_mode = 2
 [node name="ConnectButton" type="Button" parent="CenterContainer/VBoxContainer/PanelContainer/VBoxContainer/JoinContainer/HBoxContainer2" unique_id=172517226]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/normal = ExtResource("3_13sgg")
-theme_override_styles/pressed = ExtResource("4_i6lef")
-theme_override_styles/hover = ExtResource("5_70i5f")
-theme_override_styles/disabled = ExtResource("6_mj5lg")
-theme_override_styles/focus = ExtResource("7_ufwb2")
 text = "Connect to Server"
 
 [node name="QuickJoinButton" type="Button" parent="CenterContainer/VBoxContainer/PanelContainer/VBoxContainer/JoinContainer/HBoxContainer2" unique_id=1926408466]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
-theme_override_styles/normal = ExtResource("3_13sgg")
-theme_override_styles/pressed = ExtResource("4_i6lef")
-theme_override_styles/hover = ExtResource("5_70i5f")
-theme_override_styles/disabled = ExtResource("6_mj5lg")
-theme_override_styles/focus = ExtResource("7_ufwb2")
 text = "Paste"
 
 [node name="HostContainer" type="VBoxContainer" parent="CenterContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1565083000]
@@ -201,17 +248,11 @@ theme_override_constants/separation = 6
 
 [node name="HostButton" type="Button" parent="CenterContainer/VBoxContainer/PanelContainer/VBoxContainer/HostContainer" unique_id=838600944]
 layout_mode = 2
-theme_override_styles/normal = ExtResource("3_13sgg")
-theme_override_styles/pressed = ExtResource("4_i6lef")
-theme_override_styles/hover = ExtResource("5_70i5f")
-theme_override_styles/disabled = ExtResource("6_mj5lg")
-theme_override_styles/focus = ExtResource("7_ufwb2")
 text = "Create Server"
 
 [node name="HSeparator2" type="HSeparator" parent="CenterContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1538049339]
 layout_mode = 2
 theme_override_constants/separation = 24
-theme_override_styles/separator = ExtResource("3_i6lef")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/VBoxContainer/PanelContainer/VBoxContainer" unique_id=1874052061]
 layout_mode = 2
@@ -241,7 +282,6 @@ text = "Cancel"
 [node name="PanelContainer2" type="PanelContainer" parent="CenterContainer/VBoxContainer" unique_id=906042595]
 custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("2_v86rl")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/VBoxContainer/PanelContainer2" unique_id=2021384850]
 custom_minimum_size = Vector2(256, 0)
@@ -277,25 +317,19 @@ value = 50.0
 rounded = true
 scrollable = false
 
+[node name="Control" type="Control" parent="CenterContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=1441177692]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
 [node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=1999519585]
 layout_mode = 2
 
 [node name="SaveButton" type="Button" parent="CenterContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1602823591]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
-theme_override_styles/normal = ExtResource("3_13sgg")
-theme_override_styles/pressed = ExtResource("4_i6lef")
-theme_override_styles/hover = ExtResource("5_70i5f")
-theme_override_styles/disabled = ExtResource("6_mj5lg")
-theme_override_styles/focus = ExtResource("7_ufwb2")
 text = "Save"
 
 [node name="SoundTestButton" type="Button" parent="CenterContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer" unique_id=1545030497]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/normal = ExtResource("3_13sgg")
-theme_override_styles/pressed = ExtResource("4_i6lef")
-theme_override_styles/hover = ExtResource("5_70i5f")
-theme_override_styles/disabled = ExtResource("6_mj5lg")
-theme_override_styles/focus = ExtResource("7_ufwb2")
 text = "Play Test Sound"
