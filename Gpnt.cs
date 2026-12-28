@@ -8,6 +8,8 @@ namespace gpnt {
     
     [GlobalClass]
     public partial class Gpnt: SceneTree {
+        private static TransitionScreen TransitionScreen => GetAutoload<TransitionScreen>("TransitionScreen");
+        
         public static AudioManager AudioManager => GetAutoload<AudioManager>("AudioManager");
         public static MultiplayerManager MultiplayerManager => GetAutoload<MultiplayerManager>("MultiplayerManager");
         public static PlayerManager PlayerManager => GetAutoload<PlayerManager>("PlayerManager");
@@ -15,12 +17,13 @@ namespace gpnt {
         public static GameManager GameManager => GetAutoload<GameManager>("GameManager");
         
         public static Settings Settings => GetAutoload<Settings>("Settings");
-        public static TransitionScreen TransitionScreen => GetAutoload<TransitionScreen>("TransitionScreen");
 
         public static Cursor Cursor => GetAutoload<Cursor>("Cursor");
         
         public const string MENU_SCENE = "res://scenes/menu.tscn";
         public const string LOBBY_SCENE = "res://scenes/lobby.tscn";
+
+        public static bool Fucking { get; set; }
         
         private static Gpnt Instance => (Gpnt) Engine.GetMainLoop();
 

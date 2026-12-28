@@ -42,7 +42,7 @@ namespace gpnt.scripts.player {
         public override void _Input(InputEvent @event) {
             if (!IsVisibleInTree()) return;
             if (@event is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
-            if (_canTouch && IsTouchingMe(GetGlobalMousePosition())) Touch();
+            if (!Gpnt.Fucking && _canTouch && IsTouchingMe(GetGlobalMousePosition())) Touch();
         }
         
         private bool IsTouchingMe(Vector2 position) {
@@ -73,13 +73,11 @@ namespace gpnt.scripts.player {
         }
         
         private async void Touch() {
-            int delay = 400;
+            bool triggerFuck = _canFuck && GD.Randf() < 0.1f;
+            int delay = triggerFuck ? 1500 : 400;
             
-            if (_canFuck && GD.Randf() < 0.1f) {
-                _canFuck = false;
-                Gpnt.AudioManager.PauseMusic(true);
-                Gpnt.AudioManager.PlaySound("fuck");
-                delay = 1500;
+            if (triggerFuck) {
+                Fuck();
             } else {
                 if (GD.Randf() < 0.5f) _canFuck = true;
                 Gpnt.AudioManager.PlaySound($"kaw{GD.RandRange(1, 2)}");
@@ -87,21 +85,31 @@ namespace gpnt.scripts.player {
             
             _canTouch = false;
             
-            if (_atHappyPos) return;
-            
             int call = ++_touchHappy;
-            MakeHappy(true);
+            if (!_atHappyPos) MakeHappy(true);
             
             await Task.Delay(delay);
+            if (triggerFuck) {
+                Fuck(false);
+            }
+
             if (!IsInstanceValid(this)) return;
             
             _canTouch = true;
-            Gpnt.AudioManager.PauseMusic(false);
             
             // if no additional calls made since touch
             if (call == _touchHappy) MakeHappy(false);
         }
-        
+
+        private void Fuck(bool fucking = true) {
+            Gpnt.Fucking = fucking;
+            Gpnt.AudioManager.PauseMusic(fucking);
+            
+            if (!fucking) return;
+            _canFuck = false;
+            Gpnt.AudioManager.PlaySound("fuck");
+        }
+
         public void SetHappy(bool happy) {
             _touchHappy++;
             MakeHappy(happy);
