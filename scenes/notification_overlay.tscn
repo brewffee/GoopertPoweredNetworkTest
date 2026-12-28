@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dh2rcudkyh7j6"]
+
+[ext_resource type="Script" uid="uid://cckcchpq5lmgv" path="res://scripts/ui/NotificationManager.cs" id="1_3b7oo"]
+[ext_resource type="PackedScene" uid="uid://cq525mudihfwt" path="res://ui/widgets/notification.tscn" id="2_85vr7"]
+
+[node name="NotificationOverlay" type="CanvasLayer" unique_id=670926773 node_paths=PackedStringArray("_container")]
+script = ExtResource("1_3b7oo")
+_notificationPanel = ExtResource("2_85vr7")
+_container = NodePath("Control/VBoxContainer")
+
+[node name="Control" type="MarginContainer" parent="." unique_id=451388152]
+clip_contents = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_bottom = 32
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control" unique_id=1455870582]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+alignment = 2

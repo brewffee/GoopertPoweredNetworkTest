@@ -37,6 +37,7 @@ PlayerManager="*uid://dq5nl3uttxa57"
 GameManager="*uid://b7478qfc4hykc"
 Console="*uid://khokj2gx1uk0"
 TransitionScreen="*uid://c1mdbjgil04tc"
+NotificationManager="*uid://dh2rcudkyh7j6"
 Cursor="*uid://bjpcpypswidl1"
 
 [display]

@@ -74,6 +74,7 @@ namespace gpnt.scripts.menu {
             _soundSlider.Value = Gpnt.Settings.SfxVolume;
             
             if (!Gpnt.AudioManager.IsPlayingMusic()) Gpnt.AudioManager.PlayRandomSongFromSelection("menu");
+            Gpnt.Cursor.UpdateColor(Gpnt.MENU_COLOR);
         }
 
         public override void _ExitTree() {
@@ -96,6 +97,7 @@ namespace gpnt.scripts.menu {
             ushort port = MultiplayerManager.DEFAULT_PORT;
             if (ValidatePort(ref port, _hostPortField.Text)) {
                 debug.Logger.Error("invalid port number");
+                Gpnt.Notify("Invalid port number!");
                 return;
             }
             
@@ -109,6 +111,7 @@ namespace gpnt.scripts.menu {
             Gpnt.TransitionToScene(Gpnt.LOBBY_SCENE);
         }
 
+        // todo: detect <ip>(:<port>)? pattern instead of blind fgaith
         private void OnQuickJoinButtonPressed() {
             ushort port = MultiplayerManager.DEFAULT_PORT;
             
@@ -134,6 +137,7 @@ namespace gpnt.scripts.menu {
             ushort port = MultiplayerManager.DEFAULT_PORT;
             if (ValidatePort(ref port, _connectPortField.Text)) {
                 debug.Logger.Error("invalid port number");
+                Gpnt.Notify("Invalid port number!");
                 return;
             }
 
@@ -154,23 +158,27 @@ namespace gpnt.scripts.menu {
         private void OnJoinedLobby() {
             Gpnt.PlayerManager.SetUsername(_usernameField.Text);
             _statusLabel.SetText("Entering lobby...");
+            Gpnt.Notify("Entering lobby...");
             Gpnt.TransitionToScene(Gpnt.LOBBY_SCENE);
         }
         
         private void OnJoinRejected(string reason) {
             SetUiConnectionStatus(false);
             _statusLabel.SetText($"Failed: {reason}");
+            Gpnt.Notify("Unable to join lobby!");
         }
 
         private void OnConnectionFailed() {
             SetUiConnectionStatus(false);
             _statusLabel.Text = "Connection failed!";
+            Gpnt.Notify("Could not connect to server!");
         }
 
         private void OnDisconnectButtonPressed() {
             Gpnt.MultiplayerManager.Disconnect();
             SetUiConnectionStatus(false);
             _statusLabel.SetText("Ready");
+            Gpnt.Notify("Connection canceled");
         }
         
         private void OnSaveButtonPressed() {
@@ -183,11 +191,13 @@ namespace gpnt.scripts.menu {
                 
                 _soundTestButton.Text = "Stop Sound Test";
                 _soundTest = true;
+                Gpnt.Notify("Hi markiplier");
             } else {
                 Gpnt.AudioManager.StopAllSounds();
                 
                 _soundTestButton.Text = "Play Sound Test";
                 _soundTest = false;
+                Gpnt.Notify("bye Markiplier");
             }
         }
 

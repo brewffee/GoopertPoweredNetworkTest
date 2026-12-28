@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" uid="uid://hu5suim77p1c" path="res://scripts/ui/TransitionScreen.cs" id="1_rerct"]
 
+[sub_resource type="LabelSettings" id="LabelSettings_rerct"]
+font_size = 32
+
 [sub_resource type="Gradient" id="Gradient_rerct"]
 colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 1)
 
@@ -26,17 +29,22 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
-[node name="CenterContainer" type="CenterContainer" parent="ColorRect" unique_id=1846911523]
+[node name="CenterContainer" type="MarginContainer" parent="ColorRect" unique_id=1024895563]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_bottom = 64
 
 [node name="Label" type="Label" parent="ColorRect/CenterContainer" unique_id=2120665686]
 layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
 text = "LOADING"
+label_settings = SubResource("LabelSettings_rerct")
 
 [node name="Edge" type="Control" parent="ColorRect" unique_id=395421298]
 layout_direction = 2

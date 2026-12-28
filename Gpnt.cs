@@ -9,6 +9,7 @@ namespace gpnt {
     [GlobalClass]
     public partial class Gpnt: SceneTree {
         private static TransitionScreen TransitionScreen => GetAutoload<TransitionScreen>("TransitionScreen");
+        private static NotificationManager NotificationManager => GetAutoload<NotificationManager>("NotificationManager");
         
         public static AudioManager AudioManager => GetAutoload<AudioManager>("AudioManager");
         public static MultiplayerManager MultiplayerManager => GetAutoload<MultiplayerManager>("MultiplayerManager");
@@ -22,6 +23,8 @@ namespace gpnt {
         
         public const string MENU_SCENE = "res://scenes/menu.tscn";
         public const string LOBBY_SCENE = "res://scenes/lobby.tscn";
+
+        public static readonly Color MENU_COLOR = new(0.77f, 0.51f, 0.33f);
 
         public static bool Fucking { get; set; }
         
@@ -37,6 +40,10 @@ namespace gpnt {
 
         public static Task<Error> TransitionToScene(string scenePath) {
             return TransitionScreen.ChangeScene(scenePath);
+        }
+
+        public static void Notify(/*todo: type*/ string message, int duration = 3000) {
+            NotificationManager.Notify(message, duration);
         }
     }
 }

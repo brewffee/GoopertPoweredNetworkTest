@@ -57,8 +57,10 @@ namespace gpnt.scripts.menu {
                 _gamePicker.ItemSelected += OnGameSelected;
                 _enableDelay.Toggled += OnDelayToggled;
                 _delayBox.ValueChanged += OnDelayChanged;
+                Gpnt.Notify("Lobby created!");
             } else {
                 _slotButtons.Visible = false;
+                Gpnt.Notify("Entered the lobby!");
             }
 
             _disconnectButton.Pressed += OnDisconnectButtonPressed;
@@ -222,7 +224,7 @@ namespace gpnt.scripts.menu {
                 _colorPicker.AddThemeStyleboxOverride(state, style);
             }
 
-            Gpnt.Cursor.UpdateCursorColor(color);
+            Gpnt.Cursor.UpdateColor(color);
         }
 
         private void OnAccessoryChanged(long index, PlayerData.Accessory.Slot slot, OptionButton picker) {

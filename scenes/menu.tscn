@@ -2,11 +2,6 @@
 
 [ext_resource type="Theme" uid="uid://dk4ynwq46x07b" path="res://ui/themes/menu/menu.theme" id="1_v86rl"]
 [ext_resource type="Script" uid="uid://cvaswegxc8oye" path="res://scripts/menu/MainMenu.cs" id="1_yqeox"]
-[ext_resource type="StyleBox" uid="uid://cqgytccehiqiq" path="res://ui/themes/lobby/styles/button.stylebox" id="3_13sgg"]
-[ext_resource type="StyleBox" uid="uid://bi0se6vskk3if" path="res://ui/themes/lobby/styles/button_pressed.stylebox" id="4_i6lef"]
-[ext_resource type="StyleBox" uid="uid://bryp4w0faglpw" path="res://ui/themes/lobby/styles/button_hover.stylebox" id="5_70i5f"]
-[ext_resource type="StyleBox" uid="uid://deosdjr68oqe5" path="res://ui/themes/lobby/styles/button_disabled.stylebox" id="6_mj5lg"]
-[ext_resource type="StyleBox" uid="uid://dhdnp3pmslim" path="res://ui/themes/lobby/styles/button_focus.stylebox" id="7_ufwb2"]
 
 [sub_resource type="Shader" id="Shader_v86rl"]
 code = "shader_type canvas_item;
@@ -233,7 +228,7 @@ size_flags_horizontal = 3
 text = "Port"
 
 [node name="PortEntry" type="LineEdit" parent="CenterContainer/VBoxContainer/PanelContainer/VBoxContainer/HostContainer/HBoxContainer2" unique_id=883501626]
-custom_minimum_size = Vector2(86, 0)
+custom_minimum_size = Vector2(81, 0)
 layout_mode = 2
 size_flags_horizontal = 8
 max_length = 5
@@ -271,11 +266,6 @@ theme_override_constants/margin_bottom = -4
 visible = false
 custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
-theme_override_styles/normal = ExtResource("3_13sgg")
-theme_override_styles/pressed = ExtResource("4_i6lef")
-theme_override_styles/hover = ExtResource("5_70i5f")
-theme_override_styles/disabled = ExtResource("6_mj5lg")
-theme_override_styles/focus = ExtResource("7_ufwb2")
 disabled = true
 text = "Cancel"
 

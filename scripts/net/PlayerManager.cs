@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -16,6 +15,7 @@ namespace gpnt.scripts.net {
         
         private double _pingTimer;
         private bool _receivedInitialPlayerList;
+        private readonly HashSet<long> _pendingSetup = [];
         
         public event Action<long> PlayerConnected;
         public event Action<long> PlayerDisconnected;
@@ -44,6 +44,7 @@ namespace gpnt.scripts.net {
             while (Players.Values.Any(player => player.Slot == slot)) slot++;
             
             Players[peerId] = CreatePlayer(peerId, slot);
+            _pendingSetup.Add(peerId);
             
             debug.Logger.Log($"player joined lobby: {peerId} slot {slot}");
             PlayerConnected?.Invoke(peerId);
@@ -73,7 +74,9 @@ namespace gpnt.scripts.net {
 
         public void RemovePlayer(long peerId, bool notifyChange = true) {
             if (!Players.Remove(peerId, out PlayerData player)) return;
+            _pendingSetup.Remove(peerId);
             
+            Rpc(MethodName.NotifyPlayerLeft, player.Username);
             debug.Logger.Log($"player gonerd: {peerId} ({player.Username}, slot {player.Slot})");
             
             if (Multiplayer.IsServer()) {
@@ -90,9 +93,15 @@ namespace gpnt.scripts.net {
             }
         }
 
+        [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+        private void NotifyPlayerLeft(string username) {
+            Gpnt.Notify($"{username} has left the lobby");
+        }
+
         public void ClearPlayers(bool notifyChange = true) {
             Players.Clear();
             _receivedInitialPlayerList = false;
+            _pendingSetup.Clear();
             _pingTimer = 0;
             
             if (notifyChange) {
@@ -194,9 +203,16 @@ namespace gpnt.scripts.net {
             
             username = username.Trim();
             player.Username = string.IsNullOrEmpty(username) ? $"Player{player.Slot}" : username;
+
+            if (_pendingSetup.Remove(peerId)) Rpc(MethodName.NotifyPlayerJoined, player.Username, player.PeerId);
             
             PlayersChanged?.Invoke();
             BroadcastPlayerList();
+        }
+
+        [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+        private void NotifyPlayerJoined(string username, long peerId) {
+            if (LocalPlayer.PeerId != peerId) Gpnt.Notify($"{username} has entered the lobby");
         }
         
         private static Color GetDefaultColor(int slot) {

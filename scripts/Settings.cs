@@ -43,7 +43,6 @@ namespace gpnt.scripts {
             set {
                 _fullscreen = value;
                 WindowSetMode(_fullscreen ? WindowMode.Fullscreen : WindowMode.Windowed);
-                SaveSettings();
             }
         }
         
@@ -77,17 +76,24 @@ namespace gpnt.scripts {
             
             Error error = _config.Save("user://settings.cfg");
             if (error != Error.Ok) debug.Logger.Error($"cant save to settings for some reason: {error}");
-            else debug.Logger.Log($"saved new settings");
+            else {
+                debug.Logger.Log($"saved new settings");
+                Gpnt.Notify("Settings have been saved");
+            }
         }
         
         private static void DeleteConfig() {
             debug.Logger.Log("forget everything you know");
+            Gpnt.Notify("Deleting config file");
             Error error = DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath("user://settings.cfg"));
             if (error != Error.Ok) debug.Logger.Error($"nevermind i'm super smart: {error}");
         }
         
         public override void _UnhandledKeyInput(InputEvent _) {
-            if (Input.IsActionJustPressed("fullscreen")) Fullscreen = !Fullscreen;
+            if (Input.IsActionJustPressed("fullscreen")) {
+                Fullscreen = !Fullscreen;
+                SaveSettings();
+            }
             if (Input.IsActionJustPressed("purgeconfig")) DeleteConfig();
         }
     }

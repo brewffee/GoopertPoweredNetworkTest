@@ -11,14 +11,14 @@ namespace gpnt.scripts.ui {
         public override void _Ready() {
             Texture2D texture = GD.Load<Texture2D>(CURSOR_PATH);
             _cursor = texture.GetImage();
+            UpdateColor(Gpnt.MENU_COLOR);
         }
 
         public override void _ExitTree() { 
             Input.SetCustomMouseCursor(null);
         }
 
-        public void UpdateCursorColor(Color color) {
-
+        public void UpdateColor(Color color) {
             Image image = _cursor.Duplicate() as Image;
             
             // for some reason there is no multiply for images, fun fun fun

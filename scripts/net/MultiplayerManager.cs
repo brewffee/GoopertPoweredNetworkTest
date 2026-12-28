@@ -42,11 +42,13 @@ namespace gpnt.scripts.net {
             }
             
             debug.Logger.Log($"creating server on port {port}...");
+            Gpnt.Notify($"Creating multiplayer lobby...");
             
             ENetMultiplayerPeer peer = new();
             Error error = peer.CreateServer(port, LobbyManager.MAX_PLAYERS);
             if (error != Error.Ok) {
                 debug.Logger.Error($"failed to create server: {error}");
+                Gpnt.Notify($"Unable to create server: {error}");
                 return error;
             }
             
