@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://cq525mudihfwt" path="res://ui/widgets/notification.tscn" id="2_85vr7"]
 
 [node name="NotificationOverlay" type="CanvasLayer" unique_id=670926773 node_paths=PackedStringArray("_container")]
+layer = 32
 script = ExtResource("1_3b7oo")
 _notificationPanel = ExtResource("2_85vr7")
 _container = NodePath("Control/VBoxContainer")

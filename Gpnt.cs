@@ -26,7 +26,7 @@ namespace gpnt {
         public const string MENU_SCENE = "res://scenes/menu.tscn";
         public const string LOBBY_SCENE = "res://scenes/lobby.tscn";
         
-        private const string TRANSITION_SCENE = "res://scenes/transition.tscn";
+        private const string TRANSITION_SCENE = "res://ui/screens/transition.tscn";
 
         public static readonly Color MENU_COLOR = new(0.77f, 0.51f, 0.33f);
 

@@ -18,6 +18,7 @@ colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0)
 gradient = SubResource("Gradient_f0i4t")
 
 [node name="Transition" type="CanvasLayer" unique_id=411704786 node_paths=PackedStringArray("_background", "_filter")]
+layer = 16
 script = ExtResource("1_rerct")
 _background = NodePath("ColorRect")
 _filter = NodePath("Filter")
