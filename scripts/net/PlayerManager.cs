@@ -273,9 +273,9 @@ namespace gpnt.scripts.net {
             if (!Players.TryGetValue(peerId, out PlayerData player)) return;
             
             if (ids is not { Count: 3 }) return;
-            if (ids[0] is < 0 or > PlayerData.Accessory.MAX_HATS - 1) return;
-            if (ids[1] is < 0 or > PlayerData.Accessory.MAX_FACES - 1) return;
-            if (ids[2] is < 0 or > PlayerData.Accessory.MAX_BODIES - 1) return;
+            if (ids[0] < 0 || ids[0] >= PlayerData.Accessory.HATS.Length) return;  
+            if (ids[1] < 0 || ids[1] >= PlayerData.Accessory.FACES.Length) return;
+            if (ids[2] < 0 || ids[2] >= PlayerData.Accessory.BODIES.Length) return;
             
             player.AccessoryIds = ids;
             player.Color = color;

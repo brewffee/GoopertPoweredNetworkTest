@@ -7,6 +7,8 @@ using gpnt.scripts.game;
 using gpnt.scripts.net;
 using gpnt.scripts.player;
 
+using Accessory = gpnt.scripts.player.PlayerData.Accessory;
+
 namespace gpnt.scripts.menu {
     public partial class Lobby: Control {
         [Export] private Label _lobbyLabel;
@@ -50,15 +52,28 @@ namespace gpnt.scripts.menu {
                 _colorPicker.AddThemeStyleboxOverride(state, style);
             }
 
-
             foreach (GameInfo gameInfo in GameModes.ALL) {
                 _gamePicker.AddItem(gameInfo.Name, gameInfo.Id);
             }
+            
+            foreach (Accessory.Slot slot in new[] { Accessory.Slot.Hat, Accessory.Slot.Face, Accessory.Slot.Body }) {
+                OptionButton picker = slot switch {
+                    Accessory.Slot.Hat => _headPicker,
+                    Accessory.Slot.Face => _facePicker,
+                    Accessory.Slot.Body => _bodyPicker,
+                    _ => null
+                };
 
+                string[] accessories = Accessory.GetAccessories(slot);
+                for (int i = 0; i < accessories.Length; ++i) {
+                    picker?.AddItem(accessories[i], i);
+                }
+            }
+            
             _randomizeButton.Pressed += OnRandomizePressed;
-            _headPicker.ItemSelected += index => OnAccessoryChanged(index, PlayerData.Accessory.Slot.Hat, _headPicker);
-            _facePicker.ItemSelected += index => OnAccessoryChanged(index, PlayerData.Accessory.Slot.Face, _facePicker);
-            _bodyPicker.ItemSelected += index => OnAccessoryChanged(index, PlayerData.Accessory.Slot.Body, _bodyPicker);
+            _headPicker.ItemSelected += index => OnAccessoryChanged(index, Accessory.Slot.Hat, _headPicker);
+            _facePicker.ItemSelected += index => OnAccessoryChanged(index, Accessory.Slot.Face, _facePicker);
+            _bodyPicker.ItemSelected += index => OnAccessoryChanged(index, Accessory.Slot.Body, _bodyPicker);
             _colorPicker.GetPopup().AboutToPopup += OnColorPickerOpened;
             _colorPicker.GetPopup().PopupHide += OnColorPickerClosed;
             _colorPicker.ColorChanged += OnColorChanged;
@@ -88,7 +103,7 @@ namespace gpnt.scripts.menu {
                     _ipLabel.Text = $"IP: {Gpnt.MultiplayerManager.PublicIp}:{Gpnt.MultiplayerManager.Port}";
                     _showIpButton.Text = "Hide";
                 } else {
-                    _ipLabel.Text = $"IP: ****************";
+                    _ipLabel.Text = "IP: ****************";
                     _showIpButton.Text = "Show";  
                 }
             };

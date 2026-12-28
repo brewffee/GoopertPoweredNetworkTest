@@ -2540,45 +2540,15 @@ layout_mode = 2
 [node name="HatPicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer2/MarginContainer/PanelContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=734925370]
 layout_mode = 2
 size_flags_horizontal = 3
-selected = 0
 allow_reselect = true
-item_count = 4
-popup/item_0/text = "None"
-popup/item_0/id = 0
-popup/item_1/text = "Top Hat"
-popup/item_1/id = 1
-popup/item_2/text = "Little Man"
-popup/item_2/id = 2
-popup/item_3/text = "Alien"
-popup/item_3/id = 3
 
 [node name="FacePicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer2/MarginContainer/PanelContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1348359209]
 layout_mode = 2
 size_flags_horizontal = 3
-selected = 0
-item_count = 4
-popup/item_0/text = "None"
-popup/item_0/id = 0
-popup/item_1/text = "Shades"
-popup/item_1/id = 1
-popup/item_2/text = "Shutters"
-popup/item_2/id = 2
-popup/item_3/text = "Blindfold"
-popup/item_3/id = 3
 
 [node name="BodyPicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer2/MarginContainer/PanelContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1331562000]
 layout_mode = 2
 size_flags_horizontal = 3
-selected = 0
-item_count = 4
-popup/item_0/text = "None"
-popup/item_0/id = 0
-popup/item_1/text = "Tie"
-popup/item_1/id = 1
-popup/item_2/text = "Scarf"
-popup/item_2/id = 2
-popup/item_3/text = "Medal"
-popup/item_3/id = 3
 
 [node name="ColorPicker" type="ColorPickerButton" parent="MarginContainer2/VBoxContainer/HBoxContainer2/MarginContainer/PanelContainer/VBoxContainer/VBoxContainer" unique_id=1059267392]
 layout_mode = 2

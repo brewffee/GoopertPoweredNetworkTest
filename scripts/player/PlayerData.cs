@@ -9,16 +9,25 @@ namespace gpnt.scripts.player {
                 Face,
                 Body
             }
-
-            public const int MAX_HATS = 4;
-            public const int MAX_FACES = 4;
-            public const int MAX_BODIES = 4;
-
+            
+            public static readonly string[] HATS = ["None", "Top Hat", "Little Man", "Alien"];
+            public static readonly string[] FACES = ["None", "Shades", "Shutters", "Blindfold"];
+            public static readonly string[] BODIES = ["None", "Scarf", "Tie", "Medal"];
+            
+            public static string[] GetAccessories(Slot slot) {
+                return slot switch {
+                    Slot.Hat => HATS,
+                    Slot.Face => FACES,
+                    Slot.Body => BODIES,
+                    _ => []
+                };
+            }
+            
             public static Array<int> Randomize() {
                 return [
-                    GD.RandRange(0, MAX_HATS - 1),
-                    GD.RandRange(0, MAX_FACES - 1),
-                    GD.RandRange(0, MAX_BODIES - 1)
+                    GD.RandRange(0, HATS.Length - 1),
+                    GD.RandRange(0, FACES.Length - 1),
+                    GD.RandRange(0, BODIES.Length - 1)
                 ];
             }
         }
