@@ -13,11 +13,12 @@ namespace gpnt.scripts.ui {
         private const int MIN_DURATION = 400;
         
         [Export] private ColorRect _background;
-        [Export] private bool _active;
+        [Export] private Control _filter;
 
         public override void _Ready() {
+            _filter.Visible = true;
             _background.Visible = false;
-            _background.Modulate = new Color(1, 1, 1, 0);
+            _background.Modulate = Colors.Transparent;
         }
 
         private async Task FadeIn(Direction direction) {
@@ -42,6 +43,8 @@ namespace gpnt.scripts.ui {
         }
         
         private async Task FadeOut(Direction direction) {
+            _filter.Visible = false;
+            
             Vector2 target = direction switch {
                 Direction.Right => new Vector2(-_background.Size.X, 0),
                 Direction.Left => new Vector2(GetViewport().GetVisibleRect().Size.X, 0),
@@ -61,8 +64,12 @@ namespace gpnt.scripts.ui {
         }
 
         public async Task<Error> ChangeScene(string scenePath, Direction dir = Direction.Left) {
-            if (_active) return Error.Busy;
-            _active = true;
+            debug.Logger.Log($"going from {GetTree().CurrentScene.SceneFilePath} to {scenePath}");
+
+            if (scenePath == GetTree().CurrentScene.SceneFilePath) {
+                debug.Logger.Log($"already there bucko");
+                return Error.AlreadyInUse;
+            }
             
             await FadeIn(dir);
             ulong start = Time.GetTicksMsec();
@@ -80,7 +87,6 @@ namespace gpnt.scripts.ui {
             }
             
             await FadeOut(dir);
-            _active = false;
 
             return error;
         }

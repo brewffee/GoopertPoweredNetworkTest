@@ -184,6 +184,7 @@ namespace gpnt.scripts.net {
             
             ClearSession();
             Gpnt.PlayerManager.ClearPlayers(false);
+            Gpnt.GameManager.ResetGameSession();
             
             Disconnected?.Invoke();
         }

@@ -11,7 +11,7 @@ namespace gpnt.scripts.net {
         private const long START_DELAY_USEC = 3_000_000; 
         private const int TIMEOUT_WAIT = 30; // todo
         
-        private GameInstance _activeGame;
+        private Game _activeGame;
         private long _loadTimer;
         private readonly HashSet<long> _loadedPlayers = [];
         private readonly Dictionary<long, ClockSyncPeer> _clockSyncPeers = new();
@@ -19,8 +19,6 @@ namespace gpnt.scripts.net {
         private long _scheduledStartUsec;
         private bool _startScheduled;
         private readonly HashSet<long> _finishedPlayers = [];
-        
-        public Game SelectedGame { get; private set; } = GameModes.GameA;
         
         public override void _Process(double delta) {
             if (!Multiplayer.HasMultiplayerPeer()) return;
@@ -45,9 +43,11 @@ namespace gpnt.scripts.net {
             _activeGame = null;
             _loadTimer = 0;
             _loadedPlayers.Clear();
+            _clockSyncPeers.Clear();
+            _clockSyncSeq = 0;
             _scheduledStartUsec = 0;
+            _startScheduled = false;
             _finishedPlayers.Clear();
-            SelectedGame = GameModes.GameA;
         }
         
         public void HandlePeerDisconnected(long id) {
@@ -55,6 +55,11 @@ namespace gpnt.scripts.net {
             
             _clockSyncPeers.Remove(id);
             if (Gpnt.MultiplayerManager.SessionState == Session.Synchronizing) {
+                if (Gpnt.PlayerManager.Players.Count < LobbyManager.MIN_PLAYERS) {
+                    AbortGameStart();
+                    return;
+                }
+                
                 CheckClockSynchronization();
             }
             
@@ -62,12 +67,11 @@ namespace gpnt.scripts.net {
             CheckLoading();
         }
         
-        public void StartSession(Game selectedGame) {
+        public void StartSession(GameInfo selectedGame) {
             if (!Multiplayer.HasMultiplayerPeer() || !Multiplayer.IsServer() || selectedGame == null) return;
-
+            
             debug.Logger.Log($"starting game {selectedGame.Name} ({selectedGame.Id})");
             
-            SelectedGame = selectedGame;
             _loadedPlayers.Clear();
             _loadTimer = (long) Time.GetTicksUsec() + TIMEOUT_WAIT * 1000000L;
             
@@ -75,7 +79,7 @@ namespace gpnt.scripts.net {
             Rpc(MethodName.BeginGameLoad, selectedGame.Id);
         }
         
-        public void NotifyGameLoaded(GameInstance instance) {
+        public void NotifyGameLoaded(Game instance) {
             if (Gpnt.MultiplayerManager.SessionState != Session.Loading || Multiplayer.MultiplayerPeer == null) return;
             
             _activeGame = instance;
@@ -89,17 +93,16 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private async void BeginGameLoad(int gameId) {
-            Game game = GameModes.GetGameById(gameId);
-            if (game == null) {
+            GameInfo gameInfo = GameModes.GetGameById(gameId);
+            if (gameInfo == null) {
                 debug.Logger.Error($"received a weeird game id, that's not right: {gameId}");
                 return;
             }
             
-            SelectedGame = game;
             Gpnt.MultiplayerManager.SetSessionState(Session.Loading);
             debug.Logger.Log("loading game scene");
             
-            Error error = await Gpnt.TransitionToScene(SelectedGame.ScenePath);
+            Error error = await Gpnt.TransitionToScene(gameInfo.ScenePath);
             if (error == Error.Ok) return;
             
             debug.Logger.Error($"failed to load game scene: {error}");
@@ -367,13 +370,13 @@ namespace gpnt.scripts.net {
         }
         
         [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-        public void ReceiveGameFinished() {
+        private void ReceiveGameFinished() {
             long id = Multiplayer.GetRemoteSenderId();
             RegisterFinishedPlayer(id);
         }
 
-        public void RegisterFinishedPlayer(long id) {
-            if (!Multiplayer.IsServer() || !Gpnt.PlayerManager.Players.ContainsKey(id)) return;
+        private void RegisterFinishedPlayer(long id) {
+            if (!Multiplayer.IsServer() || Gpnt.MultiplayerManager.SessionState != Session.InProgress || !Gpnt.PlayerManager.Players.ContainsKey(id)) return;
 
             if (!_finishedPlayers.Add(id)) return;
             
@@ -387,10 +390,10 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReturnToLobby() {
+            ResetGameSession();
             debug.Logger.Log("return to sender");
             
             if (Multiplayer.IsServer()) {
-                ResetGameSession();
                 Gpnt.LobbyManager.ResetReadyStates();
             }
             

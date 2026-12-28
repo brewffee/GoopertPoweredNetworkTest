@@ -16,11 +16,11 @@ namespace gpnt.scripts.player {
         private Node2D _bodyAccessories;
         
         private Area2D _clickArea;
-
-        private int _touchHappy;
+        
         private bool _canTouch = true;
         private bool _canFuck = true;
         private bool _atHappyPos;
+        private bool _touched;
         
         public override void _Ready() {
             if (Engine.IsEditorHint()) return;
@@ -85,20 +85,20 @@ namespace gpnt.scripts.player {
             
             _canTouch = false;
             
-            int call = ++_touchHappy;
-            if (!_atHappyPos) MakeHappy(true);
+            _touched = !_atHappyPos;
+            if (_touched) MakeHappy(true);
             
             await Task.Delay(delay);
-            if (triggerFuck) {
-                Fuck(false);
-            }
-
+            if (triggerFuck) Fuck(false);
+            
             if (!IsInstanceValid(this)) return;
             
             _canTouch = true;
             
             // if no additional calls made since touch
-            if (call == _touchHappy) MakeHappy(false);
+            if (!_touched) return;
+            _touched = false;
+            MakeHappy(false);
         }
 
         private void Fuck(bool fucking = true) {
@@ -111,7 +111,7 @@ namespace gpnt.scripts.player {
         }
 
         public void SetHappy(bool happy) {
-            _touchHappy++;
+            _touched = false;
             MakeHappy(happy);
         }
         

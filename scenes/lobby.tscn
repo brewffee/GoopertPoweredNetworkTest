@@ -2618,12 +2618,6 @@ layout_mode = 2
 
 [node name="GamePicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer2/MarginContainer2/PanelContainer/VBoxContainer/VBoxContainer" unique_id=24903789]
 layout_mode = 2
-selected = 0
-item_count = 2
-popup/item_0/text = "Game A"
-popup/item_0/id = 0
-popup/item_1/text = "Game B"
-popup/item_1/id = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer2/MarginContainer2/PanelContainer/VBoxContainer/VBoxContainer" unique_id=802185643]
 layout_mode = 2

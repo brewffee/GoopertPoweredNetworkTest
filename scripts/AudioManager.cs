@@ -7,8 +7,6 @@ namespace gpnt.scripts {
         private AudioStreamPlayer _musicPlayer;
         private AudioStreamPlayer _sfxPlayer;
 
-        private string _selection;
-
         public override void _Ready() {
             _musicPlayer = new AudioStreamPlayer();
             _sfxPlayer = new AudioStreamPlayer();
@@ -22,6 +20,11 @@ namespace gpnt.scripts {
         }
 
         public void PlayMusic(AudioStream stream) {
+            if (stream == null) {
+                debug.Logger.Error($"reveived a null stream, couldnt put that shit on");
+                return;
+            }
+            
             if (_musicPlayer.Stream == stream && _musicPlayer.Playing) return;
 
             _musicPlayer.Stream = stream;
@@ -44,11 +47,18 @@ namespace gpnt.scripts {
             AudioStream stream = GD.Load<AudioStream>($"res://sound/{filename}.wav");
             if (stream == null) {
                 debug.Logger.Error($"could not load sound {filename}.wav");
+                return;
             }
+            
             PlaySound(stream);
         }
 
         public void PlaySound(AudioStream stream) {
+            if (stream == null) {
+                debug.Logger.Error($"reveived a null stream, cant play that shit");
+                return;
+            }
+            
             _sfxPlayer.Stream = stream;
             _sfxPlayer.Play();
         }
@@ -59,7 +69,6 @@ namespace gpnt.scripts {
         
         public void PlayRandomSongFromSelection(string selection) {
             string path = $"res://sound/music/{selection}/";
-            _selection = selection;
             
             string[] files = ResourceLoader.ListDirectory(path);
             List<string> songs = [.. from fileName in files where !fileName.EndsWith('/') select path + fileName];
@@ -70,7 +79,13 @@ namespace gpnt.scripts {
             }
             
             string selected = songs[GD.RandRange(0, songs.Count - 1)];
-            PlayMusic(GD.Load<AudioStream>(selected));
+            AudioStream stream = GD.Load<AudioStream>(selected);
+            if (stream == null) {
+                debug.Logger.Error($"tried playing {selected} but couldnt load the stream");
+                return;
+            }
+            
+            PlayMusic(stream);
         }
     }
 }

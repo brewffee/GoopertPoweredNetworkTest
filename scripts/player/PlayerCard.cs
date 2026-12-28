@@ -19,12 +19,18 @@ namespace gpnt.scripts.player {
         private bool _menuOpen;
 
         private PlayerData _player;
+        
+        private StyleBoxFlat _cardStyle;
+        private StyleBoxFlat _nameplateStyle;
 
         public override void _Ready() {
             Theme = ThemeDB.GetDefaultTheme();
             if (Engine.IsEditorHint()) return;
             
             Visible = false;
+
+            _cardStyle = (StyleBoxFlat) GetThemeStylebox("panel").Duplicate();
+            _nameplateStyle = (StyleBoxFlat) _playerNameplate.GetThemeStylebox("panel").Duplicate();
             
             if (Gpnt.PlayerManager.LocalPlayer.PeerId != 1) {
                 _playerMenu.MouseFilter = MouseFilterEnum.Ignore;
@@ -64,31 +70,28 @@ namespace gpnt.scripts.player {
             _playerPortrait.Visible = occupied;
             _playerReady.Visible = occupied;
 
-            StyleBoxFlat cardStyle = (StyleBoxFlat) GetThemeStylebox("panel").Duplicate();
-
             if (!occupied) {
                 _playerName.Text = "";
                 _playerReady.Text = "";
 
-                cardStyle.BgColor = new Color(0.1f, 0.1f, 0.1f, 0.6f);
-                AddThemeStyleboxOverride("panel", cardStyle);
+                _cardStyle.BgColor = new Color(0.1f, 0.1f, 0.1f, 0.6f);
+                AddThemeStyleboxOverride("panel", _cardStyle);
 
                 UpdatePing(-1);
                 return;
             }
 
             Color color = player.Color.Darkened(0.8f);
-            cardStyle.BgColor = new Color(color.R, color.G, color.B, 0.6f);
-            AddThemeStyleboxOverride("panel", cardStyle);
-
-            StyleBoxFlat nameplateStyle = (StyleBoxFlat) _playerNameplate.GetThemeStylebox("panel").Duplicate();
-            nameplateStyle.BgColor = player.Color;
-
+            _cardStyle.BgColor = new Color(color.R, color.G, color.B, 0.6f);
+            AddThemeStyleboxOverride("panel", _cardStyle);
+            
+            
             // fucking sucks ass
             float luminance = 0.2126f * player.Color.R + 0.7152f * player.Color.G + 0.0722f * player.Color.B;
             Color textColor = luminance > 0.45f ? Colors.Black : Colors.White;
-
-            _playerNameplate.AddThemeStyleboxOverride("panel", nameplateStyle);
+            
+            _nameplateStyle.BgColor = player.Color;
+            _playerNameplate.AddThemeStyleboxOverride("panel", _nameplateStyle);
 
             _playerName.Text = player.Username;
             _playerName.AddThemeColorOverride("font_color", textColor);

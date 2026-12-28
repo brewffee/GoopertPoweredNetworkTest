@@ -1,14 +1,17 @@
-﻿namespace gpnt.scripts.game {
+﻿using System.Collections.Generic;
+using System.Linq;
+using gpnt.scripts.game.testgame;
+
+namespace gpnt.scripts.game {
     public static class GameModes {
-        public static readonly Game GameA = new(0, "Game A", "res://scenes/game/game.tscn");
-        public static readonly Game GameB = new(1, "Game B", "res://scenes/game/game.tscn");
+        public static readonly IReadOnlyList<GameInfo> ALL = [TestGane.GAME_INFO];
         
-        public static Game GetGameById(int id) {
-            return id switch {
-                0 => GameA,
-                1 => GameB,
-                _ => null
-            };
+        public static GameInfo GetGameById(int id) {
+            return ALL.FirstOrDefault(game => game.Id == id);
+        }
+        
+        public static GameInfo First() {
+            return ALL[0];
         }
     }
 }

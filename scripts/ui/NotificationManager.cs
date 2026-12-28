@@ -9,7 +9,7 @@ namespace gpnt.scripts.ui {
             Notification notif = _notificationPanel.Instantiate<Notification>();
             
             if (GetTree().CurrentScene is Control scene) {
-                notif.Theme = scene.Theme;
+                notif.Theme = scene.GetTheme();
             }
             
             _container.AddChild(notif);

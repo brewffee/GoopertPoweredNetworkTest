@@ -17,9 +17,10 @@ colors = PackedColorArray(0, 0, 0, 1, 0, 0, 0, 0)
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_px735"]
 gradient = SubResource("Gradient_f0i4t")
 
-[node name="Transition" type="CanvasLayer" unique_id=411704786 node_paths=PackedStringArray("_background")]
+[node name="Transition" type="CanvasLayer" unique_id=411704786 node_paths=PackedStringArray("_background", "_filter")]
 script = ExtResource("1_rerct")
 _background = NodePath("ColorRect")
+_filter = NodePath("Filter")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1403678747]
 anchors_preset = 15
@@ -27,6 +28,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
 [node name="CenterContainer" type="MarginContainer" parent="ColorRect" unique_id=1024895563]
@@ -36,6 +38,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 64
 theme_override_constants/margin_bottom = 64
 
@@ -54,6 +57,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="Gradient" type="TextureRect" parent="ColorRect/Edge" unique_id=97965641]
 layout_mode = 1
@@ -61,6 +65,7 @@ anchors_preset = 9
 anchor_bottom = 1.0
 offset_left = -256.0
 grow_vertical = 2
+mouse_filter = 2
 texture = SubResource("GradientTexture1D_f0i4t")
 
 [node name="Edge2" type="Control" parent="ColorRect" unique_id=71009332]
@@ -71,6 +76,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="Gradient" type="TextureRect" parent="ColorRect/Edge2" unique_id=1253260510]
 layout_mode = 1
@@ -78,4 +84,14 @@ anchors_preset = 9
 anchor_bottom = 1.0
 offset_left = -256.0
 grow_vertical = 2
+mouse_filter = 2
 texture = SubResource("GradientTexture1D_px735")
+
+[node name="Filter" type="Control" parent="." unique_id=1297898209]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

@@ -13,6 +13,7 @@ namespace gpnt.scripts.debug {
             Instance = this;
             Visible = false;
 
+            _scrollContainer.Resized += OnScrollContainerResized;
             _closeButton.Pressed += ToggleConsoleVisibility;
         }
         
@@ -38,7 +39,7 @@ namespace gpnt.scripts.debug {
             string raw = now + $"[{type}]: {message}";
             
             _output.AppendText(formatted);
-            CallDeferred(MethodName.ScrollToBottom);
+            if (Visible) CallDeferred(MethodName.ScrollToBottom);
             return raw;
         }
 
@@ -49,6 +50,10 @@ namespace gpnt.scripts.debug {
             } catch (Exception e) {
                 GD.PrintErr("something went wrong somehow", e);
             }
+        }
+        
+        private void OnScrollContainerResized() {
+            CallDeferred(MethodName.ScrollToBottom);
         }
     }
 }

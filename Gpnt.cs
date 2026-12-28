@@ -1,14 +1,16 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Godot;
 using gpnt.scripts;
 using gpnt.scripts.net;
 using gpnt.scripts.ui;
 
+using static gpnt.scripts.debug.Logger;
+
 namespace gpnt {
     
     [GlobalClass]
     public partial class Gpnt: SceneTree {
-        private static TransitionScreen TransitionScreen => GetAutoload<TransitionScreen>("TransitionScreen");
         private static NotificationManager NotificationManager => GetAutoload<NotificationManager>("NotificationManager");
         
         public static AudioManager AudioManager => GetAutoload<AudioManager>("AudioManager");
@@ -23,12 +25,16 @@ namespace gpnt {
         
         public const string MENU_SCENE = "res://scenes/menu.tscn";
         public const string LOBBY_SCENE = "res://scenes/lobby.tscn";
+        
+        private const string TRANSITION_SCENE = "res://scenes/transition.tscn";
 
         public static readonly Color MENU_COLOR = new(0.77f, 0.51f, 0.33f);
 
         public static bool Fucking { get; set; }
         
         private static Gpnt Instance => (Gpnt) Engine.GetMainLoop();
+        
+        private static readonly HashSet<string> _pendingTransitions = [];
 
         public override void _Initialize() {
             GD.Print("we up we up!");
@@ -38,8 +44,21 @@ namespace gpnt {
             return Instance.Root.GetNode<T>(name);
         }
 
-        public static Task<Error> TransitionToScene(string scenePath) {
-            return TransitionScreen.ChangeScene(scenePath);
+        public static async Task<Error> TransitionToScene(string scenePath) {
+            if (Instance.CurrentScene?.SceneFilePath == scenePath || !_pendingTransitions.Add(scenePath)) {
+                Log("already there bucko");
+                return Godot.Error.AlreadyInUse;
+            }
+            
+            TransitionScreen screen = GD.Load<PackedScene>(TRANSITION_SCENE).Instantiate<TransitionScreen>();
+            Instance.Root.AddChild(screen);
+            
+            try {
+                return await screen.ChangeScene(scenePath);
+            } finally {
+                if (IsInstanceValid(screen)) screen.QueueFree();
+                _pendingTransitions.Remove(scenePath);
+            }
         }
 
         public static void Notify(/*todo: type*/ string message, int duration = 3000) {

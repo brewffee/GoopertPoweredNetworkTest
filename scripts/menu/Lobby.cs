@@ -1,4 +1,6 @@
-﻿using System.Linq;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using gpnt.scripts.game;
@@ -30,7 +32,9 @@ namespace gpnt.scripts.menu {
         [Export] private SpinBox _delayBox;
 
         [Export] private Button _startButton;
-
+        
+        private readonly Dictionary<string, StyleBoxFlat> _colorPickerStyles = new();
+        
         private bool _isCustomizing;
         private bool _showIp;
         
@@ -39,6 +43,17 @@ namespace gpnt.scripts.menu {
             _colorPicker.GetPicker().ColorModesVisible = false;
             _colorPicker.GetPicker().SamplerVisible = false;
             _colorPicker.GetPicker().SlidersVisible = false;
+
+            foreach (string state in new[] { "normal", "hover", "pressed", "disabled" }) {
+                StyleBoxFlat style = (StyleBoxFlat) _colorPicker.GetThemeStylebox(state).Duplicate();
+                _colorPickerStyles.Add(state, style);
+                _colorPicker.AddThemeStyleboxOverride(state, style);
+            }
+
+
+            foreach (GameInfo gameInfo in GameModes.ALL) {
+                _gamePicker.AddItem(gameInfo.Name, gameInfo.Id);
+            }
 
             _randomizeButton.Pressed += OnRandomizePressed;
             _headPicker.ItemSelected += index => OnAccessoryChanged(index, PlayerData.Accessory.Slot.Hat, _headPicker);
@@ -51,6 +66,7 @@ namespace gpnt.scripts.menu {
 
             if (Multiplayer.IsServer()) {
                 _startButton.Pressed += OnStartPressed;
+                _startButton.MouseEntered += OnStartHovered;
                 _addSlotButton.Pressed += OnAddSlotPressed;
                 _removeSlotButton.Pressed += OnRemoveSlotPressed;
                 
@@ -90,6 +106,7 @@ namespace gpnt.scripts.menu {
 
             Gpnt.MultiplayerManager.Disconnected += OnDisconnected;
             Gpnt.PlayerManager.PlayersChanged += RefreshLobby;
+            Gpnt.LobbyManager.SettingsChanged += RefreshLobby;
             Gpnt.PlayerManager.PingUpdated += UpdatePingCounters;
 
             UpdateSlotButtons();
@@ -103,6 +120,7 @@ namespace gpnt.scripts.menu {
 
             Gpnt.MultiplayerManager.Disconnected -= OnDisconnected;
             Gpnt.PlayerManager.PlayersChanged -= RefreshLobby;
+            Gpnt.LobbyManager.SettingsChanged -= RefreshLobby;
             Gpnt.PlayerManager.PingUpdated -= UpdatePingCounters;
         }
 
@@ -133,7 +151,7 @@ namespace gpnt.scripts.menu {
 
             _readyButton.Text = Gpnt.PlayerManager.LocalPlayer?.IsReady == true ? "Unready" : "Ready";
 
-            _startButton.Text = $"Start ({readyCount}/{playerCount})";
+            _startButton.Text = $"Start ({readyCount}/{Math.Max(playerCount, LobbyManager.MIN_PLAYERS)})";
             _startButton.Disabled = !Multiplayer.IsServer() || playerCount <= 1 || readyCount != playerCount;
 
             _lobbyLabel.Text = $"{Gpnt.PlayerManager.HostPlayer?.Username}'s Lobby  ⋅  {playerCount}/{Gpnt.LobbyManager.RoomSize} Players";
@@ -174,9 +192,9 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnGameSelected(long index) {
-            Game game = GameModes.GetGameById(_gamePicker.GetItemId((int) index));
+            GameInfo game = GameModes.GetGameById(_gamePicker.GetItemId((int) index));
             if (game == null) return;
-
+            
             Gpnt.LobbyManager.SetGameSettings(game, _enableDelay.ButtonPressed, (int) _delayBox.Value);
         }
 
@@ -217,11 +235,8 @@ namespace gpnt.scripts.menu {
         }
         
         private void OnColorChanged(Color color) {
-            foreach (string state in new[] { "normal", "hover", "pressed", "disabled" }) {
-                StyleBoxFlat style = (StyleBoxFlat) _colorPicker.GetThemeStylebox(state).Duplicate();
-                style.BgColor = color;
-                
-                _colorPicker.AddThemeStyleboxOverride(state, style);
+            foreach (KeyValuePair<string, StyleBoxFlat> entry in _colorPickerStyles) {
+                entry.Value.BgColor = color;
             }
 
             Gpnt.Cursor.UpdateColor(color);
@@ -254,6 +269,12 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnStartPressed() {
+            Gpnt.LobbyManager.StartGame();
+        }
+        
+        private void OnStartHovered() {
+            _startButton.SetTooltipText(Gpnt.PlayerManager.Players.Count <= 1 ? "Not enough players!" : "");
+
             Gpnt.LobbyManager.StartGame();
         }
 

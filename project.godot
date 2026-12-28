@@ -36,7 +36,6 @@ LobbyManager="*uid://inmgjk3liq43"
 PlayerManager="*uid://dq5nl3uttxa57"
 GameManager="*uid://b7478qfc4hykc"
 Console="*uid://khokj2gx1uk0"
-TransitionScreen="*uid://c1mdbjgil04tc"
 NotificationManager="*uid://dh2rcudkyh7j6"
 Cursor="*uid://bjpcpypswidl1"
 
@@ -45,6 +44,7 @@ Cursor="*uid://bjpcpypswidl1"
 window/stretch/mode="canvas_items"
 window/vsync/vsync_mode=0
 mouse_cursor/custom_image="uid://dgwwve8xffmk3"
+mouse_cursor/tooltip_position_offset=Vector2(20, 0)
 
 [dotnet]
 
@@ -76,3 +76,10 @@ purgeconfig={
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[shader_globals]
+
+viewport_size={
+"type": "vec2",
+"value": Vector2(1600, 900)
+}

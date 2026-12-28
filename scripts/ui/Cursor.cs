@@ -7,6 +7,8 @@ namespace gpnt.scripts.ui {
 
         private Image _cursor;
         private ImageTexture _cursorTexture;
+        
+        private Color _currentColor;
 
         public override void _Ready() {
             Texture2D texture = GD.Load<Texture2D>(CURSOR_PATH);
@@ -19,6 +21,9 @@ namespace gpnt.scripts.ui {
         }
 
         public void UpdateColor(Color color) {
+            if (_currentColor == color) return;
+            _currentColor = color;
+            
             Image image = _cursor.Duplicate() as Image;
             
             // for some reason there is no multiply for images, fun fun fun

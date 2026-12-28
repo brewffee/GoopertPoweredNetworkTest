@@ -4,6 +4,7 @@ using static Godot.DisplayServer;
 using static Godot.AudioServer;
 
 namespace gpnt.scripts {
+    // todo: resolution, menu
     public partial class Settings: Node {
         private int _masterVolume = 50;
         private int _musicVolume = 50;
@@ -57,12 +58,25 @@ namespace gpnt.scripts {
                 _fullscreen = (bool) _config.GetValue("Graphics", "Fullscreen", false);
             }
             
+            GetViewport().SizeChanged += OnVewportResized;
+            OnVewportResized();
+            
             _loaded = true;
             ApplySettings();
         }
         
+        public override void _UnhandledKeyInput(InputEvent _) {
+            if (Input.IsActionJustPressed("fullscreen")) {
+                Fullscreen = !Fullscreen;
+                SaveSettings();
+            }
+            if (Input.IsActionJustPressed("purgeconfig")) DeleteConfig();
+        }
+        
         private void ApplySettings() {
             MasterVolume = _masterVolume;
+            MusicVolume = _musicVolume;
+            SfxVolume = _sfxVolume;
             Fullscreen = _fullscreen;
         }
         
@@ -88,13 +102,10 @@ namespace gpnt.scripts {
             Error error = DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath("user://settings.cfg"));
             if (error != Error.Ok) debug.Logger.Error($"nevermind i'm super smart: {error}");
         }
-        
-        public override void _UnhandledKeyInput(InputEvent _) {
-            if (Input.IsActionJustPressed("fullscreen")) {
-                Fullscreen = !Fullscreen;
-                SaveSettings();
-            }
-            if (Input.IsActionJustPressed("purgeconfig")) DeleteConfig();
+
+        private void OnVewportResized() {
+            debug.Logger.Log($"resizing settings {GetTree().Root.Size}");
+            RenderingServer.GlobalShaderParameterSet("viewport_size", GetTree().Root.Size);
         }
     }
 }

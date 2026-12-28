@@ -10,12 +10,13 @@ namespace gpnt.scripts.net {
         public const int MAX_PLAYERS = 4;
         
         public int RoomSize { get; private set; } = 2;
-        public Game SelectedGame { get; private set; } = GameModes.GameA;
+        public GameInfo SelectedGame { get; private set; } = GameModes.First();
         public bool InputDelayEnabled { get; private set; }
         public int InputDelayMs { get; private set; } // todo: min game + per player addition
         
         public event Action JoinedLobby;
         public event Action<string> JoinRejected;
+        public event Action SettingsChanged;
         
         public void InitializeHost(int playerCount) {
             RoomSize = playerCount;
@@ -51,6 +52,7 @@ namespace gpnt.scripts.net {
         
         public void SetRoomSize(int size) {
             if (!Multiplayer.IsServer()) return;
+            if (Gpnt.MultiplayerManager.SessionState != Session.Lobby) return;
             if (size is < MIN_PLAYERS or > MAX_PLAYERS) return;
             if (size < RoomSize && Gpnt.PlayerManager.Players.Values.Any(player => player.Slot > size)) return;
             
@@ -58,8 +60,9 @@ namespace gpnt.scripts.net {
             Rpc(MethodName.ReceiveRoomSize, size);
         }
         
-        public void SetGameSettings(Game game, bool delayEnabled, int delayMs) {
+        public void SetGameSettings(GameInfo game, bool delayEnabled, int delayMs) {
             if (Multiplayer.MultiplayerPeer == null || !Multiplayer.IsServer()) return;
+            if (Gpnt.MultiplayerManager.SessionState != Session.Lobby) return;
             if (game == null) return;
             
             SelectedGame = game;
@@ -71,7 +74,7 @@ namespace gpnt.scripts.net {
         }
         
         public void SetPlayerReady(bool ready) {
-            if (Gpnt.PlayerManager.LocalPlayer == null) return;
+            if (Gpnt.PlayerManager.LocalPlayer == null || Gpnt.MultiplayerManager.SessionState != Session.Lobby) return;
             
             if (Multiplayer.IsServer()) {
                 ApplyReadyState(Multiplayer.GetUniqueId(), ready);
@@ -81,10 +84,11 @@ namespace gpnt.scripts.net {
         }
         
         public void StartGame() {
-            if (!Multiplayer.IsServer() || Gpnt.MultiplayerManager.SessionState != Session.Lobby || Gpnt.PlayerManager.Players.Values.Any(player => !player.IsReady)) {
-                return;
-            }
-
+            if (!Multiplayer.IsServer()) return;
+            if (Gpnt.MultiplayerManager.SessionState != Session.Lobby) return;
+            if (Gpnt.PlayerManager.Players.Count < MIN_PLAYERS) return;
+            if (Gpnt.PlayerManager.Players.Values.Any(player => !player.IsReady)) return;
+            
             Gpnt.GameManager.StartSession(SelectedGame);
         }
         
@@ -93,19 +97,19 @@ namespace gpnt.scripts.net {
             debug.Logger.Log($"received room size: {roomSize}");
             
             RoomSize = roomSize;
-            Gpnt.PlayerManager.InvokePlayersChanged();
+            SettingsChanged?.Invoke();
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceiveGameSettings(int game, bool delayEnabled, int delayMs) {
-            Game selectedGame = GameModes.GetGameById(game);
+            GameInfo selectedGame = GameModes.GetGameById(game);
             if (selectedGame == null) return;
             
             SelectedGame = selectedGame;
             InputDelayEnabled = delayEnabled;
             InputDelayMs = Math.Max(0, delayMs);
             
-            Gpnt.PlayerManager.InvokePlayersChanged();
+            SettingsChanged?.Invoke();
         }
 
         [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

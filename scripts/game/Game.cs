@@ -1,7 +1,18 @@
-﻿namespace gpnt.scripts.game {
-    public class Game(int id, string name, string path) {
-        public int Id { get; } = id;
-        public string Name { get; } = name;
-        public string ScenePath { get; } = path;
+﻿using Godot;
+
+namespace gpnt.scripts.game {
+    public record GameInfo(int Id, string Name, string ScenePath);
+    
+    public abstract partial class Game: Node2D {
+        public abstract GameInfo Info { get; }
+
+        public abstract void StartGame();
+        
+        public override void _Ready() {
+            Gpnt.AudioManager.StopAllSounds();
+            Gpnt.AudioManager.StopMusic();
+
+            Gpnt.GameManager.NotifyGameLoaded(this);
+        }
     }
 }

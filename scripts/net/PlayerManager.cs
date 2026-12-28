@@ -63,7 +63,7 @@ namespace gpnt.scripts.net {
         }
 
         public PlayerData[] GetPlayersBySlot() {
-            PlayerData[] players = new PlayerData[GetNode<LobbyManager>("/root/LobbyManager").RoomSize];
+            PlayerData[] players = new PlayerData[Gpnt.LobbyManager.RoomSize];
             
             foreach (PlayerData player in Players.Values.Where(player => player.Slot > 0 && player.Slot <= players.Length)) {
                 players[player.Slot - 1] = player;
@@ -76,10 +76,11 @@ namespace gpnt.scripts.net {
             if (!Players.Remove(peerId, out PlayerData player)) return;
             _pendingSetup.Remove(peerId);
             
-            Rpc(MethodName.NotifyPlayerLeft, player.Username);
             debug.Logger.Log($"player gonerd: {peerId} ({player.Username}, slot {player.Slot})");
             
             if (Multiplayer.IsServer()) {
+                Rpc(MethodName.NotifyPlayerLeft, player.Username);
+                
                 foreach (PlayerData other in Players.Values.Where(other => other.Slot > player.Slot)) {
                     other.Slot--;
                     debug.Logger.Log($"scooting {other.Username} to slot {other.Slot}");
@@ -180,6 +181,7 @@ namespace gpnt.scripts.net {
         public void SetUsername(string username) {
             if (LocalPlayer == null) return;
             username = username.Trim();
+            if (username.Length > 32) username = username[..32];
             
             if (Multiplayer.IsServer()) {
                 ApplyUsername(Multiplayer.GetUniqueId(), username);
@@ -212,7 +214,7 @@ namespace gpnt.scripts.net {
 
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
         private void NotifyPlayerJoined(string username, long peerId) {
-            if (LocalPlayer.PeerId != peerId) Gpnt.Notify($"{username} has entered the lobby");
+            if (LocalPlayer?.PeerId != peerId) Gpnt.Notify($"{username} has entered the lobby");
         }
         
         private static Color GetDefaultColor(int slot) {

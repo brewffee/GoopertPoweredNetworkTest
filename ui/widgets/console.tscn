@@ -1,49 +1,67 @@
 [gd_scene format=3 uid="uid://khokj2gx1uk0"]
 
 [ext_resource type="Script" uid="uid://4fk3n4pywxob" path="res://scripts/debug/Console.cs" id="1_ieuql"]
+[ext_resource type="SystemFont" uid="uid://1lbd6vxbkhyt" path="res://ui/fonts/system_font.tres" id="2_ysnp0"]
+
+[sub_resource type="Theme" id="Theme_ysnp0"]
+default_font = ExtResource("2_ysnp0")
+default_font_size = 12
 
 [node name="Console" type="CanvasLayer" unique_id=909162945 node_paths=PackedStringArray("_scrollContainer", "_output", "_closeButton")]
 layer = 256
 script = ExtResource("1_ieuql")
-_scrollContainer = NodePath("PanelContainer/VBoxContainer/MarginContainer/ScrollContainer")
-_output = NodePath("PanelContainer/VBoxContainer/MarginContainer/ScrollContainer/RichTextLabel")
-_closeButton = NodePath("PanelContainer/VBoxContainer/CloseButton")
+_scrollContainer = NodePath("VSplitContainer/PanelContainer/VBoxContainer/MarginContainer/ScrollContainer")
+_output = NodePath("VSplitContainer/PanelContainer/VBoxContainer/MarginContainer/ScrollContainer/RichTextLabel")
+_closeButton = NodePath("VSplitContainer/PanelContainer/VBoxContainer/CloseButton")
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=429985684]
-custom_minimum_size = Vector2(0, 250)
-anchors_preset = 12
-anchor_top = 1.0
+[node name="VSplitContainer" type="VSplitContainer" parent="." unique_id=324509568]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-grow_vertical = 0
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=2051436500]
+[node name="Control" type="Control" parent="VSplitContainer" unique_id=526988575]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="VSplitContainer" unique_id=429985684]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VSplitContainer/PanelContainer" unique_id=2051436500]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="MarginContainer" type="MarginContainer" parent="PanelContainer/VBoxContainer" unique_id=539171221]
+[node name="MarginContainer" type="MarginContainer" parent="VSplitContainer/PanelContainer/VBoxContainer" unique_id=539171221]
 clip_contents = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/margin_left = 8
+theme_override_constants/margin_left = 6
 
-[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/VBoxContainer/MarginContainer" unique_id=1193261399]
+[node name="ScrollContainer" type="ScrollContainer" parent="VSplitContainer/PanelContainer/VBoxContainer/MarginContainer" unique_id=1193261399]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="RichTextLabel" type="RichTextLabel" parent="PanelContainer/VBoxContainer/MarginContainer/ScrollContainer" unique_id=331899189]
+[node name="RichTextLabel" type="RichTextLabel" parent="VSplitContainer/PanelContainer/VBoxContainer/MarginContainer/ScrollContainer" unique_id=331899189]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 focus_mode = 2
+theme = SubResource("Theme_ysnp0")
 fit_content = true
+scroll_following = true
 autowrap_mode = 2
 vertical_alignment = 2
 selection_enabled = true
+visible_characters_behavior = 1
 
-[node name="CloseButton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=591787344]
+[node name="CloseButton" type="Button" parent="VSplitContainer/PanelContainer/VBoxContainer" unique_id=591787344]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 size_flags_horizontal = 8
