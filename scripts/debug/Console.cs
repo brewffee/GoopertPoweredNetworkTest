@@ -7,6 +7,12 @@ namespace gpnt.scripts.debug {
         [Export] private RichTextLabel _output;
         [Export] private Button _closeButton;
         
+        #if DEBUG
+        private TabContainer _debugger;
+        private Func<string> _inspector;
+        private Label _inspectorOutput;
+        #endif
+        
         public static Console Instance { get; private set; }
         
         public override void _Ready() {
@@ -15,6 +21,12 @@ namespace gpnt.scripts.debug {
 
             _scrollContainer.Resized += OnScrollContainerResized;
             _closeButton.Pressed += ToggleConsoleVisibility;
+            
+            #if DEBUG
+            _debugger = GetNode<TabContainer>("Control/Control/VSplitContainer/TabContainer");
+            _debugger.Visible = true;
+            CreateDebugTabs();
+            #endif
         }
         
         public override void _Input(InputEvent @event) {
@@ -27,6 +39,65 @@ namespace gpnt.scripts.debug {
             if (Instance == this) Instance = null;
         }
 
+        #if DEBUG   // todo: too complex, move inspector to a scene
+        private void CreateDebugTabs() {
+            VBoxContainer template = _debugger.GetNode<VBoxContainer>("template");
+            //CreateDebugTab(template, "Gpnt");
+            CreateDebugTab(template, "AudioManager");
+            CreateDebugTab(template, "MultiplayerManager");
+            CreateDebugTab(template, "PlayerManager");
+            CreateDebugTab(template, "LobbyManager");
+            CreateDebugTab(template, "GameManager");
+            CreateDebugTab(template, "Settings");
+            CreateDebugTab(template, "Cursor");
+
+            _debugger.TabChanged += _ => StopInspection();
+        }
+
+        private VBoxContainer CreateDebugTab(VBoxContainer template, string name) {
+            VBoxContainer tab = (VBoxContainer) template.Duplicate();
+            tab.Name = name;
+            tab.Visible = true;
+            
+            Label output = tab.GetNode<Label>("ScrollContainer/output");
+            Button start =  tab.GetNode<Button>("HBoxContainer/Button");
+            Button stop = tab.GetNode<Button>("HBoxContainer/Button2");
+            start.Pressed += () => StartInspection(name, output);
+            stop.Pressed += StopInspection;
+            
+            _debugger.AddChild(tab);
+            return tab;
+        }
+
+        private void StartInspection(string name, Label output) {
+            switch (name) {
+                case "AudioManager": _inspector = () => Gpnt.AudioManager._Inspect(); break;
+                case "MultiplayerManager": _inspector = () => Gpnt.MultiplayerManager._Inspect(); break;
+                case "PlayerManager": _inspector = () => Gpnt.PlayerManager._Inspect(); break;
+                case "LobbyManager": _inspector = () => Gpnt.LobbyManager._Inspect(); break;
+                case "GameManager": _inspector = () => Gpnt.GameManager._Inspect(); break;
+                case "Settings": _inspector = () => Gpnt.Settings._Inspect(); break;
+                case "Cursor": _inspector = () => Gpnt.Cursor._Inspect(); break;
+                default: return;
+            }
+            
+            _inspectorOutput = output;
+            SetProcess(true);
+
+            if (_inspector != null && _inspectorOutput != null) _inspectorOutput.Text = _inspector();
+        }
+
+        private void StopInspection() {
+            _inspector = null;
+            _inspectorOutput = null;
+            SetProcess(false);
+        }
+
+        public override void _Process(double delta) {
+            if (_inspector != null && _inspectorOutput != null) _inspectorOutput.Text = _inspector();
+        }
+        #endif  
+        
         private void ToggleConsoleVisibility() {
             Visible = !Visible;
             GetViewport().SetInputAsHandled();

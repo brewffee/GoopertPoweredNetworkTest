@@ -75,6 +75,8 @@ namespace gpnt.scripts.menu {
             
             if (!Gpnt.AudioManager.IsPlayingMusic()) Gpnt.AudioManager.PlayRandomSongFromSelection("menu");
             Gpnt.Cursor.UpdateColor(Gpnt.MENU_COLOR);
+            
+            debug.Logger.Log($"running release: {(OS.IsDebugBuild() ? "debug" : "release")}");
         }
 
         public override void _ExitTree() {
@@ -123,6 +125,7 @@ namespace gpnt.scripts.menu {
             if (string.IsNullOrWhiteSpace(clipAddress[^1])) clipAddress[^1] = port.ToString();
 
             if (ValidatePort(ref port, clipAddress[^1])) {
+                Gpnt.Notify("Couldn't quick join from clipboard, check if you copied the address properly");
                 debug.Logger.Error("invalid port number");
                 return;
             }
