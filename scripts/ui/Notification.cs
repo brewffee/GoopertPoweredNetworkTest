@@ -25,14 +25,21 @@ namespace gpnt.scripts.ui {
             _content.Text = message;
             _bar.Value = 100;
             _onClick = onClick;
-
+            
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            CustomMinimumSize = _panel.GetCombinedMinimumSize();
-            _panel.ResetSize();
-
+            
+            float width = Mathf.Min(_panel.GetCombinedMinimumSize().X, 256f);
+                
+            _panel.CustomMinimumSize = new Vector2(width, 0);
+            _content.AutowrapMode = TextServer.AutowrapMode.Word;
+            
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            
+            CustomMinimumSize = new Vector2(width, _panel.GetCombinedMinimumSize().Y);
+            
             Vector2 target = new(-32, 0);
-            _panel.Position = new Vector2(_panel.Size.X, 0);
-
+            _panel.Position = new Vector2(_panel.Size.X, target.Y);
+            
             Tween transition = CreateTween();
             transition.TweenProperty(_panel, "position", target, ANIM_TIME).SetTrans(Tween.TransitionType.Cubic)
                 .SetEase(Tween.EaseType.Out);
@@ -42,7 +49,7 @@ namespace gpnt.scripts.ui {
             _tween.TweenCallback(Callable.From(Dismiss));
         }
 
-        private void Dismiss() {
+        private async void Dismiss() {
             if (!IsInstanceValid(this) || _expired) return;
             _expired = true;
 
@@ -51,6 +58,7 @@ namespace gpnt.scripts.ui {
                .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.In);
             
             transition.TweenCallback(Callable.From(QueueFree));
+            await ToSignal(transition, Tween.SignalName.Finished);
         }
 
         private void OnMouseEntered() {

@@ -179,14 +179,15 @@ namespace gpnt.scripts.net {
 
         private void OnServerDisconnected() {
             debug.Logger.Log("host fucked off");
-            
+            Gpnt.Notify("Host disbanded the lobby!");
+
             Multiplayer.MultiplayerPeer = null;
             
             ClearSession();
             Gpnt.PlayerManager.ClearPlayers(false);
             Gpnt.GameManager.ResetGameSession();
             
-            Disconnected?.Invoke();
+            Disconnected?.Invoke(); 
         }
     }
 }

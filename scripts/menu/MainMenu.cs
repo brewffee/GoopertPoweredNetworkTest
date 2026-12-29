@@ -36,6 +36,8 @@ namespace gpnt.scripts.menu {
             Gpnt.LobbyManager.JoinedLobby += OnJoinedLobby;
             Gpnt.LobbyManager.JoinRejected += OnJoinRejected;
             Gpnt.MultiplayerManager.ConnectionFailed += OnConnectionFailed;
+
+            _usernameField.Text = Gpnt.Settings.Username;
             
             _showJoinButton.Pressed += () => {
                 _showJoinButton.Disabled = true;
@@ -95,6 +97,8 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnHostButtonPressed() {
+            Gpnt.Settings.Username = _usernameField.Text;
+            
             int playerCount = (int) _playerCountField.Value;
             ushort port = MultiplayerManager.DEFAULT_PORT;
             if (ValidatePort(ref port, _hostPortField.Text)) {
@@ -104,7 +108,7 @@ namespace gpnt.scripts.menu {
             }
             
             if (Gpnt.MultiplayerManager.Host(playerCount, port) != Error.Ok) return;
-
+            
             Gpnt.PlayerManager.SetUsername(_usernameField.Text);
 
             SetUiConnectionStatus(true);
@@ -115,6 +119,7 @@ namespace gpnt.scripts.menu {
 
         // todo: detect <ip>(:<port>)? pattern instead of blind fgaith
         private void OnQuickJoinButtonPressed() {
+            Gpnt.Settings.Username = _usernameField.Text;
             ushort port = MultiplayerManager.DEFAULT_PORT;
             
             string clipboard = DisplayServer.ClipboardGet().Trim();
@@ -137,6 +142,7 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnJoinButtonPressed() {
+            Gpnt.Settings.Username = _usernameField.Text;
             ushort port = MultiplayerManager.DEFAULT_PORT;
             if (ValidatePort(ref port, _connectPortField.Text)) {
                 debug.Logger.Error("invalid port number");

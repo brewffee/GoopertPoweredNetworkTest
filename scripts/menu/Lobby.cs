@@ -112,6 +112,7 @@ namespace gpnt.scripts.menu {
                 DisplayServer.ClipboardSet($"{Gpnt.MultiplayerManager.PublicIp}:{Gpnt.MultiplayerManager.Port}");
                 _copyIpButton.Text = "Copied";  
                 _copyIpButton.Disabled = true;
+                Gpnt.Notify("Copied server IP to clipboard!");
                 await Task.Delay(3000);
                 
                 if (!IsInstanceValid(_copyIpButton)) return; 

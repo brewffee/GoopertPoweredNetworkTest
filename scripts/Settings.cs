@@ -6,6 +6,8 @@ using static Godot.AudioServer;
 namespace gpnt.scripts {
     // todo: resolution, menu, unfocused audio prefs
     public partial class Settings: Node {
+        private string _username;
+        
         private int _masterVolume = 50;
         private int _musicVolume = 50;
         private int _sfxVolume = 50;
@@ -14,6 +16,15 @@ namespace gpnt.scripts {
         
         private ConfigFile _config = new();
         private bool _loaded;
+
+        public string Username {
+            get => _username;
+            set {
+                _username = value.Trim();
+                if (_username.Length > 32) _username = _username[..32];
+                SaveSettings(false);
+            }
+        }
 
         public int MasterVolume {
             get => _masterVolume;
@@ -44,6 +55,7 @@ namespace gpnt.scripts {
             set {
                 _fullscreen = value;
                 WindowSetMode(_fullscreen ? WindowMode.Fullscreen : WindowMode.Windowed);
+                SaveSettings(false);
             }
         }
         
@@ -52,6 +64,7 @@ namespace gpnt.scripts {
             debug.Logger.Log($"reading settings from {ProjectSettings.GlobalizePath("user://settings.cfg")}");
             
             if (error == Error.Ok) {
+                _username = (string) _config.GetValue("User", "Username", "");
                 _masterVolume = (int) _config.GetValue("Audio", "MasterVolume", 50);
                 _musicVolume = (int) _config.GetValue("Audio", "MusicVolume", 50);
                 _sfxVolume = (int) _config.GetValue("Audio", "SfxVolume", 50);
@@ -66,31 +79,31 @@ namespace gpnt.scripts {
         }
         
         public override void _UnhandledKeyInput(InputEvent _) {
-            if (Input.IsActionJustPressed("fullscreen")) {
-                Fullscreen = !Fullscreen;
-                SaveSettings();
-            }
+            if (Input.IsActionJustPressed("fullscreen")) Fullscreen = !Fullscreen; 
             if (Input.IsActionJustPressed("purgeconfig")) DeleteConfig();
         }
         
         private void ApplySettings() {
+            Username = _username;
             MasterVolume = _masterVolume;
             MusicVolume = _musicVolume;
             SfxVolume = _sfxVolume;
             Fullscreen = _fullscreen;
         }
         
-        public void SaveSettings() {
+        public void SaveSettings(bool notify = true) {
             if (!_loaded) return;
             
+            _config.SetValue("User", "Username", _username);
             _config.SetValue("Audio", "MasterVolume", _masterVolume);
             _config.SetValue("Audio", "MusicVolume", _musicVolume);
             _config.SetValue("Audio", "SfxVolume", _sfxVolume);
             _config.SetValue("Graphics", "Fullscreen", _fullscreen);
             
             Error error = _config.Save("user://settings.cfg");
-            if (error != Error.Ok) debug.Logger.Error($"cant save to settings for some reason: {error}");
-            else {
+            if (error != Error.Ok) {
+                debug.Logger.Error($"cant save to settings for some reason: {error}");
+            } else if (notify) {
                 debug.Logger.Log($"saved new settings");
                 Gpnt.Notify("Settings have been saved");
             }
