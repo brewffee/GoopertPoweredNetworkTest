@@ -5,6 +5,11 @@ namespace gpnt.scripts.ui {
     public partial class NotificationManager: CanvasLayer {
         [Export] private PackedScene _notificationPanel;
         [Export] private VBoxContainer _container;
+        [Export] private Label _buildInfo;
+
+        public override void _Ready() {
+            _buildInfo.Text = Gpnt.GetReleaseString();
+        }
 
         public void Notify(string message, int duration, Func<bool> onClick) {
             Notification notif = _notificationPanel.Instantiate<Notification>();

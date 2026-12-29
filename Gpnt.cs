@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading.Tasks;
 using Godot;
 using gpnt.scripts;
@@ -31,6 +32,11 @@ namespace gpnt {
 
         public static readonly Color MENU_COLOR = new(0.77f, 0.51f, 0.33f);
 
+        public static readonly string BUILD = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
+        public static readonly string PLATFORM = OS.GetName().ToLower();
+        public static readonly string RELEASE = OS.IsDebugBuild() ? "debug" : "release";
+        public static readonly string ARCH = OS.HasFeature("64") ? "x64" : OS.HasFeature("32") ? "x86" : "unknown-arch";
+
         public static bool Fucking { get; set; }
         
         private static Gpnt Instance => (Gpnt) Engine.GetMainLoop();
@@ -38,6 +44,7 @@ namespace gpnt {
         private static readonly HashSet<string> _pendingTransitions = [];
 
         public override void _Initialize() {
+            GD.Print(BUILD, PLATFORM, RELEASE, ARCH);
             GD.Print("we up we up!");
         }
         
@@ -45,6 +52,7 @@ namespace gpnt {
             return Instance.Root.GetNode<T>(name);
         }
 
+        public static string GetReleaseString() => $"{BUILD} {PLATFORM}-{RELEASE}-{ARCH}";
         public static async Task<Error> TransitionToScene(string scenePath) {
             if (Instance.CurrentScene?.SceneFilePath == scenePath || !_pendingTransitions.Add(scenePath)) {
                 Log("already there bucko");

@@ -3,11 +3,18 @@
 [ext_resource type="Script" uid="uid://cckcchpq5lmgv" path="res://scripts/ui/NotificationManager.cs" id="1_3b7oo"]
 [ext_resource type="PackedScene" uid="uid://cq525mudihfwt" path="res://ui/widgets/notification.tscn" id="2_85vr7"]
 
-[node name="NotificationOverlay" type="CanvasLayer" unique_id=670926773 node_paths=PackedStringArray("_container")]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dt4b3"]
+bg_color = Color(0, 0, 0, 0.3137255)
+
+[sub_resource type="LabelSettings" id="LabelSettings_dt4b3"]
+font_size = 12
+
+[node name="NotificationOverlay" type="CanvasLayer" unique_id=670926773 node_paths=PackedStringArray("_container", "_buildInfo")]
 layer = 32
 script = ExtResource("1_3b7oo")
 _notificationPanel = ExtResource("2_85vr7")
 _container = NodePath("Control2/VBoxContainer")
+_buildInfo = NodePath("BuildInfo")
 
 [node name="Control2" type="Control" parent="." unique_id=144807839]
 clip_contents = true
@@ -31,3 +38,15 @@ grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 alignment = 2
+
+[node name="BuildInfo" type="Label" parent="." unique_id=1489140645]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -17.0
+offset_right = 40.0
+grow_vertical = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_dt4b3")
+text = "unknown"
+label_settings = SubResource("LabelSettings_dt4b3")
+vertical_alignment = 1
