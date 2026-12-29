@@ -2,5 +2,30 @@
 
 [ext_resource type="Script" uid="uid://bhlmkqfle6u4j" path="res://scripts/game/testgame/TestGane.cs" id="1_0sr1o"]
 
-[node name="Game" type="Node2D" unique_id=1194903972]
+[node name="Game" type="Node2D" unique_id=1194903972 node_paths=PackedStringArray("_winButton", "_winTitle")]
 script = ExtResource("1_0sr1o")
+_winButton = NodePath("win")
+_winTitle = NodePath("wintitle")
+
+[node name="win" type="Button" parent="." unique_id=873488720]
+offset_left = 505.0
+offset_top = 186.0
+offset_right = 582.0
+offset_bottom = 230.0
+flat = true
+
+[node name="wintitle" type="Control" parent="." unique_id=545864969]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="win2" type="Label" parent="wintitle" unique_id=1613536373]
+layout_mode = 0
+offset_left = 723.0
+offset_top = 202.0
+offset_right = 825.0
+offset_bottom = 267.0
+theme_override_font_sizes/font_size = 64
+text = "yay"

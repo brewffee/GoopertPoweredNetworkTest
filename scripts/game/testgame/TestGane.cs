@@ -1,14 +1,31 @@
 ﻿using System.Threading.Tasks;
+using Godot;
 
 namespace gpnt.scripts.game.testgame {
     public partial class TestGane: Game {
         public static readonly GameInfo GAME_INFO = new(0, "TestGame", "res://scenes/game/game.tscn");
         public override GameInfo Info => GAME_INFO;
 
+        [Export] private Button _winButton;
+        [Export] private Control _winTitle;
+
+        private bool _win;
+
         public async override void StartGame() {
             debug.Logger.Log("i hope you like smithereens");
+            
             await Task.Delay(3000);
-            Gpnt.GameManager.NotifyGameFinished();
+            _winButton.Disabled = false;
+            _winButton.Pressed += async () => {
+                if (_win) return;
+                _win = true;
+                _winTitle.Visible = true;
+                Gpnt.AudioManager.PlaySound("hello");
+
+                await Task.Delay(1000);                
+                Gpnt.AudioManager.PlaySound("byebye");
+                Gpnt.GameManager.NotifyGameFinished();
+            };
         }
     }
 }

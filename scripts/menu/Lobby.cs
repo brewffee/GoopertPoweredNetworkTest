@@ -290,8 +290,6 @@ namespace gpnt.scripts.menu {
         
         private void OnStartHovered() {
             _startButton.SetTooltipText(Gpnt.PlayerManager.Players.Count <= 1 ? "Not enough players!" : "");
-
-            Gpnt.LobbyManager.StartGame();
         }
 
         private void OnDisconnected() {
