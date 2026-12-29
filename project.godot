@@ -19,6 +19,7 @@ config/use_custom_user_dir=true
 config/custom_user_dir_name="GPNT"
 run/main_loop_type="Gpnt"
 config/features=PackedStringArray("4.6", "C#", "GL Compatibility")
+boot_splash/bg_color=Color(1, 1, 1, 1)
 boot_splash/image="uid://cnwdm613juoqm"
 config/icon="uid://dt3ji2bv77fp1"
 boot_splash/minimum_display_time=120

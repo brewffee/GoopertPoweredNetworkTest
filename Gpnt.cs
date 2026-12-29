@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Godot;
 using gpnt.scripts;
@@ -61,8 +62,8 @@ namespace gpnt {
             }
         }
 
-        public static void Notify(/*todo: type*/ string message, int duration = 3000) {
-            NotificationManager.Notify(message, duration);
+        public static void Notify(/*todo: type*/ string message, int duration = 3000, Func<bool> onClick = null) {
+            NotificationManager.Notify(message, duration, onClick);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Godot;
 
 namespace gpnt.scripts.ui {
@@ -12,15 +13,18 @@ namespace gpnt.scripts.ui {
         private Tween _tween;
         private bool _expired;
 
+        private Func<bool> _onClick;
+
         public override void _Ready() {
             _panel.MouseEntered += OnMouseEntered;
             _panel.MouseExited += OnMouseExited;
             _panel.GuiInput += OnGuiInput;
         }
 
-        public async Task Create(string message, int duration) {
+        public async Task Create(string message, int duration, Func<bool> onClick) {
             _content.Text = message;
             _bar.Value = 100;
+            _onClick = onClick;
 
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             CustomMinimumSize = _panel.GetCombinedMinimumSize();
@@ -61,6 +65,10 @@ namespace gpnt.scripts.ui {
 
         private void OnGuiInput(InputEvent @event) {
             if (@event is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
+            if (_onClick != null) {
+                debug.Logger.Log("clling onClick for notification");
+                _onClick();
+            }
 
             Dismiss();
             AcceptEvent();

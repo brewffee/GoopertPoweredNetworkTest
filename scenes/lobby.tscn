@@ -2538,15 +2538,18 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="HatPicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer2/MarginContainer/PanelContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=734925370]
+custom_minimum_size = Vector2(0, 25)
 layout_mode = 2
 size_flags_horizontal = 3
 allow_reselect = true
 
 [node name="FacePicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer2/MarginContainer/PanelContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1348359209]
+custom_minimum_size = Vector2(0, 25)
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="BodyPicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer2/MarginContainer/PanelContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1331562000]
+custom_minimum_size = Vector2(0, 25)
 layout_mode = 2
 size_flags_horizontal = 3
 
@@ -2587,6 +2590,7 @@ text = "Game Selection"
 layout_mode = 2
 
 [node name="GamePicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer2/MarginContainer2/PanelContainer/VBoxContainer/VBoxContainer" unique_id=24903789]
+custom_minimum_size = Vector2(0, 25)
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer2/MarginContainer2/PanelContainer/VBoxContainer/VBoxContainer" unique_id=802185643]

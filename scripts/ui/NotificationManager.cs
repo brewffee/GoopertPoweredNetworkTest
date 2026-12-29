@@ -1,11 +1,12 @@
-﻿using Godot;
+﻿using System;
+using Godot;
 
 namespace gpnt.scripts.ui {
     public partial class NotificationManager: CanvasLayer {
         [Export] private PackedScene _notificationPanel;
         [Export] private VBoxContainer _container;
 
-        public void Notify(string message, int duration) {
+        public void Notify(string message, int duration, Func<bool> onClick) {
             Notification notif = _notificationPanel.Instantiate<Notification>();
             
             if (GetTree().CurrentScene is Control scene) {
@@ -13,7 +14,7 @@ namespace gpnt.scripts.ui {
             }
             
             _container.AddChild(notif);
-            notif.Create(message, duration);
+            notif.Create(message, duration, onClick);
         }
     }
 }

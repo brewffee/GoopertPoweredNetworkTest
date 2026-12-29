@@ -191,13 +191,20 @@ namespace gpnt.scripts.menu {
                 
                 _soundTestButton.Text = "Stop Sound Test";
                 _soundTest = true;
-                Gpnt.Notify("Hi markiplier");
+                Gpnt.Notify("Hi markiplier", 3000, () => {
+                   Gpnt.AudioManager.PlaySound("hello");
+                   return true;
+                });
             } else {
                 Gpnt.AudioManager.StopAllSounds();
                 
                 _soundTestButton.Text = "Play Sound Test";
                 _soundTest = false;
-                Gpnt.Notify("bye Markiplier");
+                Gpnt.Notify("bye Markiplier", 3000, () => {
+                    debug.Logger.Log("bya");
+                    Gpnt.AudioManager.PlaySound("byebye");
+                    return true;
+                });
             }
         }
 

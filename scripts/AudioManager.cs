@@ -5,18 +5,17 @@ using Godot;
 namespace gpnt.scripts {
     public partial class AudioManager: Node {
         private AudioStreamPlayer _musicPlayer;
-        private AudioStreamPlayer _sfxPlayer;
+        private List<AudioStreamPlayer> _sfxPlayers = [];
 
         public override void _Ready() {
-            _musicPlayer = new AudioStreamPlayer();
-            _sfxPlayer = new AudioStreamPlayer();
-            
-            _musicPlayer.Bus = "music";
-            _sfxPlayer.Bus = "sfx";
-            _sfxPlayer.MaxPolyphony = 32;
-            
+            _musicPlayer = new AudioStreamPlayer { Bus = "music" };
             AddChild(_musicPlayer);
-            AddChild(_sfxPlayer);
+
+            for (int i = 0; i < 32; ++i) {
+                AudioStreamPlayer sfxPlayer = new() { Bus = "music" }; 
+                AddChild(sfxPlayer);
+                _sfxPlayers.Add(sfxPlayer);
+            }
         }
 
         public void PlayMusic(AudioStream stream) {
@@ -59,12 +58,20 @@ namespace gpnt.scripts {
                 return;
             }
             
-            _sfxPlayer.Stream = stream;
-            _sfxPlayer.Play();
+            AudioStreamPlayer sfxPlayer = _sfxPlayers.FirstOrDefault(p => !p.IsPlaying());
+            if (sfxPlayer == null) {
+                debug.Logger.Error("cant find someone willing to play that");
+                return;
+            }
+            
+            sfxPlayer.Stream = stream;
+            sfxPlayer.Play();
         }
 
         public void StopAllSounds() {
-            _sfxPlayer.Stop();
+            foreach (AudioStreamPlayer sfxPlayer in _sfxPlayers) {
+                sfxPlayer.Stop();
+            }
         }
         
         public void PlayRandomSongFromSelection(string selection) {
