@@ -2,20 +2,27 @@
 using System.Linq;
 using Godot;
 
+using static Godot.AudioServer;
+
 namespace gpnt.scripts {
     public partial class AudioManager: Node {
         private AudioStreamPlayer _musicPlayer;
-        private List<AudioStreamPlayer> _sfxPlayers = [];
+        private readonly List<AudioStreamPlayer> _sfxPlayers = [];
+        
+        private Tween _unfocusedTween;
 
         public override void _Ready() {
             _musicPlayer = new AudioStreamPlayer { Bus = "music" };
             AddChild(_musicPlayer);
 
             for (int i = 0; i < 32; ++i) {
-                AudioStreamPlayer sfxPlayer = new() { Bus = "music" }; 
+                AudioStreamPlayer sfxPlayer = new() { Bus = "sfx" }; 
                 AddChild(sfxPlayer);
                 _sfxPlayers.Add(sfxPlayer);
             }
+
+            GetWindow().FocusExited += OnWindowUnfocused;
+            GetWindow().FocusEntered += OnWindowFocused;
         }
 
         public void PlayMusic(AudioStream stream) {
@@ -93,6 +100,26 @@ namespace gpnt.scripts {
             }
             
             PlayMusic(stream);
+        }
+        
+        // todo: i dont know what else to call this i just dont like this name 
+        private void TransitionVolume(float mult) {
+            _unfocusedTween?.Kill();
+
+            float vol = Gpnt.Settings.MasterVolume / 100f * mult;
+            float db = vol > 0 ? Mathf.LinearToDb(vol) : -80f;
+            int master = GetBusIndex("Master");
+
+            _unfocusedTween = CreateTween();
+            _unfocusedTween.TweenMethod(Callable.From<float>(v => SetBusVolumeDb(master, v)), GetBusVolumeDb(master), db, 0.5f);
+        }
+
+        private void OnWindowUnfocused() {
+            TransitionVolume(0.3f);
+        }
+        
+        private  void OnWindowFocused() {
+            TransitionVolume(1);
         }
     }
 }

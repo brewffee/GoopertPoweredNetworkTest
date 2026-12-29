@@ -4,7 +4,7 @@ using static Godot.DisplayServer;
 using static Godot.AudioServer;
 
 namespace gpnt.scripts {
-    // todo: resolution, menu
+    // todo: resolution, menu, unfocused audio prefs
     public partial class Settings: Node {
         private int _masterVolume = 50;
         private int _musicVolume = 50;

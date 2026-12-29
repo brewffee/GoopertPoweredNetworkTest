@@ -41,6 +41,7 @@ theme_override_constants/margin_bottom = -11
 
 [node name="ProgressBar" type="ProgressBar" parent="PanelContainer/VBoxContainer/MarginContainer" unique_id=317247290]
 layout_mode = 2
+mouse_filter = 2
 value = 12.0
 allow_lesser = true
 show_percentage = false
