@@ -78,7 +78,7 @@ namespace gpnt.scripts.menu {
             _colorPicker.GetPopup().PopupHide += OnColorPickerClosed;
             _colorPicker.ColorChanged += OnColorChanged;
             _readyButton.Pressed += OnReadyPressed;
-
+            
             if (Multiplayer.IsServer()) {
                 _startButton.Pressed += OnStartPressed;
                 _startButton.MouseEntered += OnStartHovered;
@@ -88,10 +88,8 @@ namespace gpnt.scripts.menu {
                 _gamePicker.ItemSelected += OnGameSelected;
                 _enableDelay.Toggled += OnDelayToggled;
                 _delayBox.ValueChanged += OnDelayChanged;
-                Gpnt.Notify("Lobby created!");
             } else {
                 _slotButtons.Visible = false;
-                Gpnt.Notify("Entered the lobby!");
             }
 
             _disconnectButton.Pressed += OnDisconnectButtonPressed;
@@ -226,7 +224,7 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnDisconnectButtonPressed() {
-            debug.Logger.Log("gettin outta here");
+            Gpnt.Logger.Log("gettin outta here");
             Gpnt.MultiplayerManager.Disconnect();
         }
 

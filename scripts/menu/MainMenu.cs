@@ -78,7 +78,7 @@ namespace gpnt.scripts.menu {
             if (!Gpnt.AudioManager.IsPlayingMusic()) Gpnt.AudioManager.PlayRandomSongFromSelection("menu");
             Gpnt.Cursor.UpdateColor(Gpnt.MENU_COLOR);
             
-            debug.Logger.Log($"running release: {(OS.IsDebugBuild() ? "debug" : "release")}");
+            Gpnt.Logger.Log($"running release: {(OS.IsDebugBuild() ? "debug" : "release")}");
         }
 
         public override void _ExitTree() {
@@ -96,13 +96,13 @@ namespace gpnt.scripts.menu {
             _connectPortField.Text = text.Split(':')[1];
         }
 
-        private void OnHostButtonPressed() {
+        private async void OnHostButtonPressed() {
             Gpnt.Settings.Username = _usernameField.Text;
             
             int playerCount = (int) _playerCountField.Value;
             ushort port = MultiplayerManager.DEFAULT_PORT;
             if (ValidatePort(ref port, _hostPortField.Text)) {
-                debug.Logger.Error("invalid port number");
+                Gpnt.Logger.Error("invalid port number");
                 Gpnt.Notify("Invalid port number!");
                 return;
             }
@@ -114,7 +114,7 @@ namespace gpnt.scripts.menu {
             SetUiConnectionStatus(true);
             _statusLabel.SetText("Creating server...");
 
-            Gpnt.TransitionToScene(Gpnt.LOBBY_SCENE);
+            await Gpnt.TransitionToScene(Gpnt.LOBBY_SCENE, () => Gpnt.Notify("Lobby created!"));
         }
 
         // todo: detect <ip>(:<port>)? pattern instead of blind fgaith
@@ -125,13 +125,13 @@ namespace gpnt.scripts.menu {
             string clipboard = DisplayServer.ClipboardGet().Trim();
             string[] clipAddress = (string.IsNullOrEmpty(clipboard) ? $"localhost:{port}" : clipboard).Split(':');
             
-            debug.Logger.Log($"attempting to quickjoin via clipboard contents: {clipboard}");
+            Gpnt.Logger.Log($"attempting to quickjoin via clipboard contents: {clipboard}");
 
             if (string.IsNullOrWhiteSpace(clipAddress[^1])) clipAddress[^1] = port.ToString();
 
             if (ValidatePort(ref port, clipAddress[^1])) {
                 Gpnt.Notify("Couldn't quick join from clipboard, check if you copied the address properly");
-                debug.Logger.Error("invalid port number");
+                Gpnt.Logger.Error("invalid port number");
                 return;
             }
 
@@ -145,7 +145,7 @@ namespace gpnt.scripts.menu {
             Gpnt.Settings.Username = _usernameField.Text;
             ushort port = MultiplayerManager.DEFAULT_PORT;
             if (ValidatePort(ref port, _connectPortField.Text)) {
-                debug.Logger.Error("invalid port number");
+                Gpnt.Logger.Error("invalid port number");
                 Gpnt.Notify("Invalid port number!");
                 return;
             }
@@ -164,11 +164,11 @@ namespace gpnt.scripts.menu {
             _statusLabel.SetText("Connection established");
         }
 
-        private void OnJoinedLobby() {
+        private async void OnJoinedLobby() {
             Gpnt.PlayerManager.SetUsername(_usernameField.Text);
             _statusLabel.SetText("Entering lobby...");
             Gpnt.Notify("Entering lobby...");
-            Gpnt.TransitionToScene(Gpnt.LOBBY_SCENE);
+            await Gpnt.TransitionToScene(Gpnt.LOBBY_SCENE, () => Gpnt.Notify("Entered the lobby!"));
         }
         
         private void OnJoinRejected(string reason) {
@@ -200,20 +200,13 @@ namespace gpnt.scripts.menu {
                 
                 _soundTestButton.Text = "Stop Sound Test";
                 _soundTest = true;
-                Gpnt.Notify("Hi markiplier", 3000, () => {
-                   Gpnt.AudioManager.PlaySound("hello");
-                   return true;
-                });
+                Gpnt.Notify("Hi markiplier", 3000, () => Gpnt.AudioManager.PlaySound("hello"));
             } else {
-                Gpnt.AudioManager.StopAllSounds();
+                Gpnt.AudioManager.StopAllSounds(); // todo: stop specific sound
                 
                 _soundTestButton.Text = "Play Sound Test";
                 _soundTest = false;
-                Gpnt.Notify("bye Markiplier", 3000, () => {
-                    debug.Logger.Log("bya");
-                    Gpnt.AudioManager.PlaySound("byebye");
-                    return true;
-                });
+                Gpnt.Notify("bye Markiplier", 3000, () => Gpnt.AudioManager.PlaySound("byebye"));
             }
         }
 

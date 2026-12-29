@@ -27,7 +27,7 @@ namespace gpnt.scripts.net {
             if (!Multiplayer.IsServer()) return;
             
             if (Gpnt.PlayerManager.Players.Count >= RoomSize) {
-                debug.Logger.Log($"sorry {id}, but the room's full. cya");
+                Gpnt.Logger.Log($"sorry {id}, but the room's full. cya");
                 RpcId(id, MethodName.RejectJoin, $"that lobby's too big and round for the {RoomSize + 1} of yous");
                 return;
             }
@@ -42,7 +42,7 @@ namespace gpnt.scripts.net {
             
             RpcId(id, MethodName.AcceptJoin);
             
-            debug.Logger.Log($"letting {id} into the looby ({Gpnt.PlayerManager.Players.Count}/{RoomSize})");
+            Gpnt.Logger.Log($"letting {id} into the looby ({Gpnt.PlayerManager.Players.Count}/{RoomSize})");
         }
         
         public void HandlePeerDisconnected(long id) {
@@ -94,7 +94,7 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceiveRoomSize(int roomSize) {
-            debug.Logger.Log($"received room size: {roomSize}");
+            Gpnt.Logger.Log($"received room size: {roomSize}");
             
             RoomSize = roomSize;
             SettingsChanged?.Invoke();
@@ -114,7 +114,7 @@ namespace gpnt.scripts.net {
 
         [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void RejectJoin(string reason) {
-            debug.Logger.Error($"cant join, {reason}");
+            Gpnt.Logger.Error($"cant join, {reason}");
             
             JoinRejected?.Invoke(reason);
             RpcId(1, MethodName.AcknowledgeRejection);
@@ -125,7 +125,7 @@ namespace gpnt.scripts.net {
             if (!Multiplayer.IsServer()) return;
             
             int senderId = Multiplayer.GetRemoteSenderId();
-            debug.Logger.Log($"disconnecting rejected {senderId}");
+            Gpnt.Logger.Log($"disconnecting rejected {senderId}");
             
             if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) {
                 peer.DisconnectPeer(senderId);
@@ -134,8 +134,7 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void AcceptJoin() {
-            debug.Logger.Log("host is happy to let you in");
-            
+            Gpnt.Logger.Log("host is happy to let you in");
             JoinedLobby?.Invoke();
         }
         
@@ -144,7 +143,7 @@ namespace gpnt.scripts.net {
             if (!Multiplayer.IsServer()) return;
             
             long senderId = Multiplayer.GetRemoteSenderId();
-            debug.Logger.Log($"received ready from {senderId}: {ready}");
+            Gpnt.Logger.Log($"received ready from {senderId}: {ready}");
             
             if (!Gpnt.PlayerManager.Players.ContainsKey(senderId)) return;
             

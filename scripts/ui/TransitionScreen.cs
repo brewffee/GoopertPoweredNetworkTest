@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Godot;
 
 namespace gpnt.scripts.ui {
@@ -63,11 +64,11 @@ namespace gpnt.scripts.ui {
             _background.Visible = false;
         }
 
-        public async Task<Error> ChangeScene(string scenePath, Direction dir = Direction.Left) {
-            debug.Logger.Log($"going from {GetTree().CurrentScene.SceneFilePath} to {scenePath}");
+        public async Task<Error> ChangeScene(string scenePath, Action onFinish = null, Direction dir = Direction.Left) {
+            Gpnt.Logger.Log($"going from {GetTree().CurrentScene.SceneFilePath} to {scenePath}");
 
             if (scenePath == GetTree().CurrentScene.SceneFilePath) {
-                debug.Logger.Log($"already there bucko");
+                Gpnt.Logger.Log($"already there bucko");
                 return Error.AlreadyInUse;
             }
             
@@ -76,7 +77,7 @@ namespace gpnt.scripts.ui {
 
             Error error = GetTree().ChangeSceneToFile(scenePath);
             if (error != Error.Ok) {
-                debug.Logger.Error($"unable to change to scene {scenePath}: {error}");
+                Gpnt.Logger.Error($"unable to change to scene {scenePath}: {error}");
             }
             
             ulong elapsed = Time.GetTicksMsec() - start;
@@ -85,7 +86,8 @@ namespace gpnt.scripts.ui {
             if (remaining > 0) {
                 await Task.Delay((int) remaining);
             }
-            
+
+            onFinish?.Invoke();
             await FadeOut(dir);
 
             return error;

@@ -27,7 +27,7 @@ namespace gpnt.scripts {
 
         public void PlayMusic(AudioStream stream) {
             if (stream == null) {
-                debug.Logger.Error($"reveived a null stream, couldnt put that shit on");
+                Gpnt.Logger.Error($"reveived a null stream, couldnt put that shit on");
                 return;
             }
             
@@ -52,7 +52,7 @@ namespace gpnt.scripts {
         public void PlaySound(string filename) {
             AudioStream stream = GD.Load<AudioStream>($"res://sound/{filename}.wav");
             if (stream == null) {
-                debug.Logger.Error($"could not load sound {filename}.wav");
+                Gpnt.Logger.Error($"could not load sound {filename}.wav");
                 return;
             }
             
@@ -61,13 +61,13 @@ namespace gpnt.scripts {
 
         public void PlaySound(AudioStream stream) {
             if (stream == null) {
-                debug.Logger.Error($"reveived a null stream, cant play that shit");
+                Gpnt.Logger.Error($"reveived a null stream, cant play that shit");
                 return;
             }
             
             AudioStreamPlayer sfxPlayer = _sfxPlayers.FirstOrDefault(p => !p.IsPlaying());
             if (sfxPlayer == null) {
-                debug.Logger.Error("cant find someone willing to play that");
+                Gpnt.Logger.Error("cant find someone willing to play that");
                 return;
             }
             
@@ -88,14 +88,14 @@ namespace gpnt.scripts {
             List<string> songs = [.. from fileName in files where !fileName.EndsWith('/') select path + fileName];
             
             if (songs.Count == 0) {
-                debug.Logger.Error($"{path} got nothing to play");
+                Gpnt.Logger.Error($"{path} got nothing to play");
                 return;
             }
             
             string selected = songs[GD.RandRange(0, songs.Count - 1)];
             AudioStream stream = GD.Load<AudioStream>(selected);
             if (stream == null) {
-                debug.Logger.Error($"tried playing {selected} but couldnt load the stream");
+                Gpnt.Logger.Error($"tried playing {selected} but couldnt load the stream");
                 return;
             }
             

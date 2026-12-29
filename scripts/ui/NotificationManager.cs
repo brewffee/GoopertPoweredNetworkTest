@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading.Tasks;
 using Godot;
 
 namespace gpnt.scripts.ui {
@@ -11,7 +12,7 @@ namespace gpnt.scripts.ui {
             _buildInfo.Text = Gpnt.GetReleaseString();
         }
 
-        public void Notify(string message, int duration, Func<bool> onClick) {
+        public async Task Notify(string message, int duration, Action onClick) {
             Notification notif = _notificationPanel.Instantiate<Notification>();
             
             if (GetTree().CurrentScene is Control scene) {
@@ -19,7 +20,7 @@ namespace gpnt.scripts.ui {
             }
             
             _container.AddChild(notif);
-            notif.Create(message, duration, onClick);
+            await notif.Create(message, duration, onClick);
         }
     }
 }

@@ -18,7 +18,7 @@ namespace gpnt.scripts.player {
         private Area2D _clickArea;
         
         private bool _canTouch = true;
-        private bool _canFuck = true;
+        private bool _canFuck;
         private bool _atHappyPos;
         private bool _touched;
         

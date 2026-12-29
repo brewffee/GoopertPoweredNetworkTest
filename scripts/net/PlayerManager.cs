@@ -46,7 +46,7 @@ namespace gpnt.scripts.net {
             Players[peerId] = CreatePlayer(peerId, slot);
             _pendingSetup.Add(peerId);
             
-            debug.Logger.Log($"player joined lobby: {peerId} slot {slot}");
+            Gpnt.Logger.Log($"player joined lobby: {peerId} slot {slot}");
             PlayerConnected?.Invoke(peerId);
             PlayersChanged?.Invoke();
         }
@@ -76,14 +76,14 @@ namespace gpnt.scripts.net {
             if (!Players.Remove(peerId, out PlayerData player)) return;
             _pendingSetup.Remove(peerId);
             
-            debug.Logger.Log($"player gonerd: {peerId} ({player.Username}, slot {player.Slot})");
+            Gpnt.Logger.Log($"player gonerd: {peerId} ({player.Username}, slot {player.Slot})");
             
             if (Multiplayer.IsServer()) {
                 Rpc(MethodName.NotifyPlayerLeft, player.Username);
                 
                 foreach (PlayerData other in Players.Values.Where(other => other.Slot > player.Slot)) {
                     other.Slot--;
-                    debug.Logger.Log($"scooting {other.Username} to slot {other.Slot}");
+                    Gpnt.Logger.Log($"scooting {other.Username} to slot {other.Slot}");
                 }
             }
 
@@ -113,7 +113,7 @@ namespace gpnt.scripts.net {
         public void KickPlayer(long peerId) {
             if (!Multiplayer.IsServer() || peerId == 1 || !Players.ContainsKey(peerId)) return;
             
-            debug.Logger.Log($"making {peerId} walk thee plank");
+            Gpnt.Logger.Log($"making {peerId} walk thee plank");
             Multiplayer.MultiplayerPeer.DisconnectPeer((int) peerId);
         }
 
@@ -165,7 +165,7 @@ namespace gpnt.scripts.net {
                     Players[peerId] = PlayerData.Deserialize(data);
 
                     if (!_receivedInitialPlayerList) continue;
-                    debug.Logger.Log($"player joined lobby: {peerId}");
+                    Gpnt.Logger.Log($"player joined lobby: {peerId}");
                     PlayerConnected?.Invoke(peerId);
                 }
             }

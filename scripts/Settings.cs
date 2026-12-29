@@ -61,7 +61,7 @@ namespace gpnt.scripts {
         
         public override void _Ready() {
             Error error = _config.Load("user://settings.cfg");
-            debug.Logger.Log($"reading settings from {ProjectSettings.GlobalizePath("user://settings.cfg")}");
+            Gpnt.Logger.Log($"reading settings from {ProjectSettings.GlobalizePath("user://settings.cfg")}");
             
             if (error == Error.Ok) {
                 _username = (string) _config.GetValue("User", "Username", "");
@@ -102,22 +102,22 @@ namespace gpnt.scripts {
             
             Error error = _config.Save("user://settings.cfg");
             if (error != Error.Ok) {
-                debug.Logger.Error($"cant save to settings for some reason: {error}");
-            } else if (notify) {
-                debug.Logger.Log($"saved new settings");
-                Gpnt.Notify("Settings have been saved");
+                Gpnt.Logger.Error($"cant save to settings for some reason: {error}");
+                if (notify) Gpnt.Notify($"Couldn't save settings: {error}");
+            } else  {
+                Gpnt.Logger.Log($"saved new settings");
+                if (notify) Gpnt.Notify("Settings have been saved");
             }
         }
         
         private static void DeleteConfig() {
-            debug.Logger.Log("forget everything you know");
+            Gpnt.Logger.Log("forget everything you know");
             Gpnt.Notify("Deleting config file");
             Error error = DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath("user://settings.cfg"));
-            if (error != Error.Ok) debug.Logger.Error($"nevermind i'm super smart: {error}");
+            if (error != Error.Ok) Gpnt.Logger.Error($"nevermind i'm super smart: {error}");
         }
 
         private void OnVewportResized() {
-            debug.Logger.Log($"resizing settings {GetTree().Root.Size}");
             RenderingServer.GlobalShaderParameterSet("viewport_size", GetTree().Root.Size);
         }
     }

@@ -13,7 +13,7 @@ namespace gpnt.scripts.ui {
         private Tween _tween;
         private bool _expired;
 
-        private Func<bool> _onClick;
+        private Action _onClick;
 
         public override void _Ready() {
             _panel.MouseEntered += OnMouseEntered;
@@ -21,7 +21,7 @@ namespace gpnt.scripts.ui {
             _panel.GuiInput += OnGuiInput;
         }
 
-        public async Task Create(string message, int duration, Func<bool> onClick) {
+        public async Task Create(string message, int duration, Action onClick) {
             _content.Text = message;
             _bar.Value = 100;
             _onClick = onClick;
@@ -74,7 +74,7 @@ namespace gpnt.scripts.ui {
         private void OnGuiInput(InputEvent @event) {
             if (@event is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
             if (_onClick != null) {
-                debug.Logger.Log("clling onClick for notification");
+                Gpnt.Logger.Log("clling onClick for notification");
                 _onClick();
             }
 

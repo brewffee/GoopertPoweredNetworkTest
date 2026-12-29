@@ -7,12 +7,14 @@ using gpnt.scripts;
 using gpnt.scripts.net;
 using gpnt.scripts.ui;
 
-using static gpnt.scripts.debug.Logger;
+using Logger = gpnt.scripts.debug.Logger;
 
 namespace gpnt {
     
     [GlobalClass]
     public partial class Gpnt: SceneTree {
+        public static Logger Logger { get; } = new();
+        
         private static NotificationManager NotificationManager => GetAutoload<NotificationManager>("NotificationManager");
         
         public static AudioManager AudioManager => GetAutoload<AudioManager>("AudioManager");
@@ -43,9 +45,8 @@ namespace gpnt {
         
         private static readonly HashSet<string> _pendingTransitions = [];
 
-        public override void _Initialize() {
-            GD.Print(BUILD, PLATFORM, RELEASE, ARCH);
-            GD.Print("we up we up!");
+        public override void _Initialize() { 
+            Logger.Log("we up we up!");
         }
         
         private static T GetAutoload<T>(string name) where T : Node {
@@ -53,24 +54,24 @@ namespace gpnt {
         }
 
         public static string GetReleaseString() => $"{BUILD} {PLATFORM}-{RELEASE}-{ARCH}";
-        public static async Task<Error> TransitionToScene(string scenePath) {
+        public static async Task<Error> TransitionToScene(string scenePath, Action onFinish = null) {
             if (Instance.CurrentScene?.SceneFilePath == scenePath || !_pendingTransitions.Add(scenePath)) {
-                Log("already there bucko");
-                return Godot.Error.AlreadyInUse;
+                Logger.Log("already there bucko");
+                return Error.AlreadyInUse;
             }
             
             TransitionScreen screen = GD.Load<PackedScene>(TRANSITION_SCENE).Instantiate<TransitionScreen>();
             Instance.Root.AddChild(screen);
             
             try {
-                return await screen.ChangeScene(scenePath);
+                return await screen.ChangeScene(scenePath, onFinish);
             } finally {
                 if (IsInstanceValid(screen)) screen.QueueFree();
                 _pendingTransitions.Remove(scenePath);
             }
         }
 
-        public static void Notify(/*todo: type*/ string message, int duration = 3000, Func<bool> onClick = null) {
+        public static void Notify(/*todo: type*/ string message, int duration = 3000, Action onClick = null) {
             NotificationManager.Notify(message, duration, onClick);
         }
     }

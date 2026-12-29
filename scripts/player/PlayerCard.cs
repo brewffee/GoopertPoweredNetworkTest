@@ -133,7 +133,7 @@ namespace gpnt.scripts.player {
                     Gpnt.PlayerManager.KickPlayer(_player.PeerId);
                     break;
                 case 1:
-                    debug.Logger.Log("action 2");
+                    Gpnt.Logger.Log("action 2");
                     break;
             }
         }

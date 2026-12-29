@@ -11,8 +11,8 @@ namespace gpnt.scripts.game.testgame {
 
         private bool _win;
 
-        public async override void StartGame() {
-            debug.Logger.Log("i hope you like smithereens");
+        public override async void StartGame() {
+            Gpnt.Logger.Log("i hope you like smithereens");
             
             await Task.Delay(3000);
             _winButton.Disabled = false;

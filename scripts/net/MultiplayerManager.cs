@@ -9,7 +9,7 @@ namespace gpnt.scripts.net {
         public int Port { get; private set; } = DEFAULT_PORT;
         public Session SessionState { get; private set; } = Session.None;
         
-        private HttpRequest _httpRequest;
+        private HttpRequest _httpRequest = new();
         
         public event Action<Session> SessionChanged;
         public event Action Connected;
@@ -17,7 +17,6 @@ namespace gpnt.scripts.net {
         public event Action ConnectionFailed;
         
         public override void _Ready() {
-            _httpRequest = new HttpRequest();
             AddChild(_httpRequest);
             
             Multiplayer.PeerConnected += OnPeerConnected;
@@ -28,7 +27,7 @@ namespace gpnt.scripts.net {
             
             _httpRequest.RequestCompleted += OnPublicIpReceived;
             
-            debug.Logger.Log("megaman is ready");
+            Gpnt.Logger.Log("megaman is ready");
         }
         
         public override void _ExitTree() {
@@ -41,24 +40,23 @@ namespace gpnt.scripts.net {
                 return Error.InvalidParameter;
             }
             
-            debug.Logger.Log($"creating server on port {port}...");
-            Gpnt.Notify($"Creating multiplayer lobby...");
+            Gpnt.Logger.Log($"creating server on port {port}...");
+            Gpnt.Notify("Creating multiplayer lobby...");
             
             ENetMultiplayerPeer peer = new();
             Error error = peer.CreateServer(port, LobbyManager.MAX_PLAYERS);
             if (error != Error.Ok) {
-                debug.Logger.Error($"failed to create server: {error}");
+                Gpnt.Logger.Error($"failed to create server: {error}");
                 Gpnt.Notify($"Unable to create server: {error}");
                 return error;
             }
             
             Error reqError = _httpRequest.Request("https://icanhazip.com/");
             if (reqError != Error.Ok) {
-                debug.Logger.Error($"couldnt request public ip: {reqError}");
+                Gpnt.Logger.Error($"couldnt request public ip: {reqError}");
             }
             
-            Gpnt.GameManager.ResetGameSession();
-            Gpnt.PlayerManager.ClearPlayers(false);
+            ClearSession(false);
             
             Port = port;
             Multiplayer.MultiplayerPeer = peer;
@@ -66,42 +64,35 @@ namespace gpnt.scripts.net {
             Gpnt.PlayerManager.CreateHostPlayer();
             Gpnt.LobbyManager.InitializeHost(playerCount);
             
-            debug.Logger.Log($"hosting {playerCount} size lobby on {port}, uid {Multiplayer.GetUniqueId()}");
+            Gpnt.Logger.Log($"hosting {playerCount} size lobby on {port}, uid {Multiplayer.GetUniqueId()}");
             return Error.Ok;
         }
         
         public Error Join(string address, ushort port) {
-            debug.Logger.Log($"connectang to {address}:{port}");
+            Gpnt.Logger.Log($"connectang to {address}:{port}");
             
             ENetMultiplayerPeer peer = new();
             Error error = peer.CreateClient(address, port);
             if (error != Error.Ok) {
-                debug.Logger.Error($"failed to join server: {error}");
+                Gpnt.Logger.Error($"failed to join server: {error}");
                 return error;
             }
             
-            PublicIp = address;
-            Port = port;
-            
-            Gpnt.PlayerManager.ClearPlayers();
-            Gpnt.GameManager.ResetGameSession();
             ClearSession();
             
+            Port = port;
+            PublicIp = address;
             Multiplayer.MultiplayerPeer = peer;
             
-            debug.Logger.Log($"created peer {Multiplayer.GetUniqueId()}");
+            Gpnt.Logger.Log($"created peer {Multiplayer.GetUniqueId()}");
             return Error.Ok;
         }
         
         public void Disconnect() {
             if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) peer.Close();
-            Multiplayer.MultiplayerPeer = null;
+            ClearSession(false);
             
-            Gpnt.GameManager.ResetGameSession();
-            ClearSession();
-            Gpnt.PlayerManager.ClearPlayers(false);
-            
-            debug.Logger.Log("okay bye");
+            Gpnt.Logger.Log("okay bye");
             Disconnected?.Invoke();
         }
         
@@ -119,9 +110,15 @@ namespace gpnt.scripts.net {
             if (!Multiplayer.IsServer()) return;
             RpcId(peerId, MethodName.ReceiveSessionState, (int) SessionState);
         }
-        
-        public void ClearSession() {
+
+        private void ClearSession(bool notifyClearPlayers = true) {
+            Multiplayer.MultiplayerPeer = null;
+            
+            PublicIp = null;
             ApplySessionState(Session.None);
+            
+            Gpnt.PlayerManager.ClearPlayers(notifyClearPlayers);
+            Gpnt.GameManager.ResetGameSession();
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -133,7 +130,7 @@ namespace gpnt.scripts.net {
         private void ApplySessionState(Session state) {
             if (SessionState == state) return;
             
-            debug.Logger.Log($"updated session state {SessionState} -> {state}");
+            Gpnt.Logger.Log($"updated session state {SessionState} -> {state}");
             
             SessionState = state;
             SessionChanged?.Invoke(state);
@@ -141,12 +138,12 @@ namespace gpnt.scripts.net {
         
         private void OnPublicIpReceived(long result, long code, string[] headers, byte[] body) {
             if (code != 200) {
-                debug.Logger.Error($"couldnt get ip addr, http error: {code}\n{body}");
+                Gpnt.Logger.Error($"couldnt get ip addr, http error: {code}\n{body}");
                 return;
             }
             
             PublicIp = System.Text.Encoding.UTF8.GetString(body).Trim();
-            debug.Logger.Log($"got publix ip: {PublicIp}");
+            Gpnt.Logger.Log($"got publix ip: {PublicIp}");
         }
 
         private void OnPeerConnected(long id) {
@@ -164,28 +161,23 @@ namespace gpnt.scripts.net {
         }
 
         private void OnConnectedToServer() {
-            debug.Logger.Log("connected to server");
+            Gpnt.Logger.Log("connected to server");
             Connected?.Invoke();
         }
 
         private void OnConnectionFailed() {
-            debug.Logger.Error("connection failed");
+            Gpnt.Logger.Error("connection failed");
             
             ClearSession();
-            Gpnt.PlayerManager.ClearPlayers();
             
             ConnectionFailed?.Invoke();
         }
 
         private void OnServerDisconnected() {
-            debug.Logger.Log("host fucked off");
+            Gpnt.Logger.Log("host fucked off");
             Gpnt.Notify("Host disbanded the lobby!");
-
-            Multiplayer.MultiplayerPeer = null;
             
-            ClearSession();
-            Gpnt.PlayerManager.ClearPlayers(false);
-            Gpnt.GameManager.ResetGameSession();
+            ClearSession(false);
             
             Disconnected?.Invoke(); 
         }

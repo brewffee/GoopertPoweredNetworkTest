@@ -18,6 +18,12 @@ namespace gpnt.scripts.debug {
         public override void _Ready() {
             Instance = this;
             Visible = false;
+            
+            foreach (Logger.LogEntry entry in Gpnt.Logger.Queue) {
+                Write(entry.Type, entry.Message, entry.Color);
+            }
+            
+            Gpnt.Logger.Queue.Clear();
 
             _scrollContainer.Resized += OnScrollContainerResized;
             _closeButton.Pressed += ToggleConsoleVisibility;
