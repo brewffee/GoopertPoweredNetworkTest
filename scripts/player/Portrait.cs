@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using Godot.Collections;
@@ -15,8 +16,14 @@ namespace gpnt.scripts.player {
         private Node2D _faceAccessories;
         private Node2D _bodyAccessories;
         
-        private Area2D _clickArea;
+        private Sprite2D _eyesL;
+        private Sprite2D _eyesR;
         
+        private Area2D _clickArea;
+
+        public PlayerData Player;
+        public PlayerCard[] Others;
+
         private bool _canTouch = true;
         private bool _canFuck;
         private bool _atHappyPos;
@@ -29,6 +36,9 @@ namespace gpnt.scripts.player {
             _hatAccessories = _accessories.GetNode<Node2D>("HatAccessories");
             _faceAccessories = _accessories.GetNode<Node2D>("FaceAccessories");
             _bodyAccessories = _accessories.GetNode<Node2D>("BodyAccessories");
+            
+            _eyesL = _accessories.GetNode<Sprite2D>("EyesL");
+            _eyesR = _accessories.GetNode<Sprite2D>("EyesR");
 
             _body = GetNode<Sprite2D>("Node2D/Body");
             _head = GetNode<Sprite2D>("Node2D/Head");
@@ -74,7 +84,7 @@ namespace gpnt.scripts.player {
         
         private async void Touch() {
             bool triggerFuck = _canFuck && GD.Randf() < 0.1f;
-            int delay = triggerFuck ? 1500 : 400;
+            int delay = triggerFuck ? 1800 : 400;
             
             if (triggerFuck) {
                 Fuck();
@@ -105,9 +115,30 @@ namespace gpnt.scripts.player {
             Gpnt.Fucking = fucking;
             Gpnt.AudioManager.PauseMusic(fucking);
             
+            foreach (PlayerCard other in Others) {
+                Gpnt.Logger.Log(other?.ToString() ?? "null other");
+                Gpnt.Logger.Log(other?.GetPortrait()?.ToString() ?? "null other portrait");
+                Gpnt.Logger.Log(Player?.ToString() ?? "null player");
+                other.GetPortrait().SetEyes(fucking, Player.Slot);
+            }
+            
             if (!fucking) return;
             _canFuck = false;
             Gpnt.AudioManager.PlaySound("fuck");
+        }
+        
+        public void SetEyes(bool eyes, int slot) {
+            if (Player == null) return;
+            
+            if (eyes) {
+                if (slot < Player.Slot) {
+                    _eyesL.Visible = true;
+                }
+                else _eyesR.Visible = true;
+            } else {
+                _eyesL.Visible = false;
+                _eyesR.Visible = false;
+            }
         }
 
         public void SetHappy(bool happy) {

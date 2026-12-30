@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using Godot;
 
 namespace gpnt.scripts.player {
@@ -32,11 +33,15 @@ namespace gpnt.scripts.player {
             _cardStyle = (StyleBoxFlat) GetThemeStylebox("panel").Duplicate();
             _nameplateStyle = (StyleBoxFlat) _playerNameplate.GetThemeStylebox("panel").Duplicate();
             
+            _playerPortrait.Others = GetParent().GetChildren().OfType<PlayerCard>().Where(n => n != this).ToArray();
+            
+            if (Multiplayer.MultiplayerPeer is not ENetMultiplayerPeer) return;
+            
             if (Gpnt.PlayerManager.LocalPlayer.PeerId != 1) {
                 _playerMenu.MouseFilter = MouseFilterEnum.Ignore;
                 return;
             }
-
+            
             PopupMenu menu = _playerMenu.GetPopup();
             menu.AboutToPopup += PopulateMenu;
             menu.IdPressed += OnPlayerActionSelected;
@@ -57,8 +62,13 @@ namespace gpnt.scripts.player {
             };
         }
 
+        public Portrait GetPortrait() {
+            return _playerPortrait;
+        }
+
         public void Update(PlayerData player) {
             _player = player;
+            _playerPortrait.Player = _player;
             
             bool occupied = player != null;
             SetHost(player is { PeerId: 1 });

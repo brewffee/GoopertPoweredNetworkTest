@@ -77,10 +77,15 @@ namespace gpnt.scripts {
             _loaded = true;
             ApplySettings();
         }
-        
+
+        public override void _Process(double delta) {
+            ProcessMode = ProcessModeEnum.Always;
+        }
+
         public override void _UnhandledKeyInput(InputEvent _) {
             if (Input.IsActionJustPressed("fullscreen")) Fullscreen = !Fullscreen; 
             if (Input.IsActionJustPressed("purgeconfig")) DeleteConfig();
+            if (Input.IsActionJustPressed("freeze")) Gpnt.Freeze();
         }
         
         private void ApplySettings() {

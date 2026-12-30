@@ -40,6 +40,7 @@ namespace gpnt {
         public static readonly string ARCH = OS.HasFeature("64") ? "x64" : OS.HasFeature("32") ? "x86" : "unknown-arch";
 
         public static bool Fucking { get; set; }
+        public static bool Frozen { get; set; }
         
         private static Gpnt Instance => (Gpnt) Engine.GetMainLoop();
         
@@ -48,7 +49,14 @@ namespace gpnt {
         public override void _Initialize() { 
             Logger.Log("we up we up!");
         }
-        
+
+        public static void Freeze() {
+            Frozen = !Frozen;
+            Logger.Log($"freeze called, {Frozen}");
+            Instance.Paused = Frozen;
+            Instance.SetMultiplayerPollEnabled(!Frozen);
+        }
+
         private static T GetAutoload<T>(string name) where T : Node {
             return Instance.Root.GetNode<T>(name);
         }

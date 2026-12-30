@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://vp8wucjjfd4e" path="res://scripts/player/Portrait.cs" id="1_4xego"]
 [ext_resource type="Texture2D" uid="uid://bpv084i24wubw" path="res://sprites/goopert/goopy guy.png" id="2_ehpa2"]
+[ext_resource type="Texture2D" uid="uid://ce5ej4djqyi27" path="res://sprites/goopert/eyes.png" id="2_icuqr"]
 [ext_resource type="Texture2D" uid="uid://b6vu34824fkoy" path="res://sprites/goopert/goopyhead.png" id="3_6mpsh"]
 [ext_resource type="Texture2D" uid="uid://n3uuamlnechk" path="res://sprites/goopert/happycamper.png" id="4_57oji"]
 [ext_resource type="Texture2D" uid="uid://1xwsmuhniomy" path="res://sprites/goopert/guyhat.png" id="5_jr88d"]
@@ -101,6 +102,19 @@ visible = false
 position = Vector2(2, 23)
 scale = Vector2(0.14, 0.14)
 texture = ExtResource("13_clx6t")
+
+[node name="EyesL" type="Sprite2D" parent="Node2D/Accessories" unique_id=129769802]
+visible = false
+z_index = 32
+position = Vector2(414, 485)
+texture = ExtResource("2_icuqr")
+
+[node name="EyesR" type="Sprite2D" parent="Node2D/Accessories" unique_id=1024590492]
+visible = false
+z_index = 32
+position = Vector2(414, 485)
+texture = ExtResource("2_icuqr")
+flip_h = true
 
 [node name="ClickArea" type="Area2D" parent="Node2D" unique_id=1319579775]
 z_index = 3

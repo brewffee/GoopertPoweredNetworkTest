@@ -40,8 +40,14 @@ namespace gpnt.scripts.menu {
         private bool _isCustomizing;
         private bool _showIp;
         
-        public override void _Ready() {
+        public override async void _Ready() {
+            if (Multiplayer.MultiplayerPeer is not ENetMultiplayerPeer) {
+                await Gpnt.TransitionToScene(Gpnt.MENU_SCENE, () => Gpnt.Notify("An error occured while transporting you to the lobby"));
+                return;
+            }
+            
             _colorPicker.GetPicker().PresetsVisible = false;
+            
             _colorPicker.GetPicker().ColorModesVisible = false;
             _colorPicker.GetPicker().SamplerVisible = false;
             _colorPicker.GetPicker().SlidersVisible = false;
