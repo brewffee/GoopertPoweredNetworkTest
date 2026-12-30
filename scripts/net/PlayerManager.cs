@@ -96,7 +96,7 @@ namespace gpnt.scripts.net {
 
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
         private void NotifyPlayerLeft(string username) {
-            Gpnt.Notify($"{username} has left the lobby");
+            Gpnt.Notify($"{username} has left the lobby", 8000);
         }
 
         public void ClearPlayers(bool notifyChange = true) {
@@ -214,7 +214,7 @@ namespace gpnt.scripts.net {
 
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
         private void NotifyPlayerJoined(string username, long peerId) {
-            if (LocalPlayer?.PeerId != peerId) Gpnt.Notify($"{username} has entered the lobby");
+            if (LocalPlayer?.PeerId != peerId) Gpnt.Notify($"{username} has entered the lobby", 8000);
         }
         
         private static Color GetDefaultColor(int slot) {

@@ -42,7 +42,7 @@ namespace gpnt.scripts.menu {
         
         public override async void _Ready() {
             if (Multiplayer.MultiplayerPeer is not ENetMultiplayerPeer) {
-                await Gpnt.TransitionToScene(Gpnt.MENU_SCENE, () => Gpnt.Notify("An error occured while transporting you to the lobby"));
+                await Gpnt.TransitionToScene(Gpnt.MENU_SCENE, () => Gpnt.Notify("An error occured while transporting you to the lobby", 8000));
                 return;
             }
             
@@ -146,7 +146,6 @@ namespace gpnt.scripts.menu {
 
         // todo: way too big
         private void RefreshLobby() {
-            if (Multiplayer.MultiplayerPeer == null) return;
             bool isHost = Multiplayer.IsServer();
 
             _gamePicker.Disabled = !isHost;

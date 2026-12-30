@@ -113,7 +113,8 @@ namespace gpnt.scripts.net {
 
         private void ClearSession(bool notifyClearPlayers = true) {
             Multiplayer.MultiplayerPeer = null;
-            
+
+            Port = 0;
             PublicIp = null;
             ApplySessionState(Session.None);
             
@@ -175,7 +176,7 @@ namespace gpnt.scripts.net {
 
         private void OnServerDisconnected() {
             Gpnt.Logger.Log("host fucked off");
-            Gpnt.Notify("Host disbanded the lobby!");
+            Gpnt.Notify("Host disbanded the lobby!", 8000);
             
             ClearSession(false);
             

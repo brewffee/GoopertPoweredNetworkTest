@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 
 using static Godot.AudioServer;
@@ -21,8 +22,8 @@ namespace gpnt.scripts {
                 _sfxPlayers.Add(sfxPlayer);
             }
 
-            GetWindow().FocusExited += OnWindowUnfocused;
-            GetWindow().FocusEntered += OnWindowFocused;
+            GetWindow().FocusExited += OnWindowFocusChanged;
+            GetWindow().FocusEntered += OnWindowFocusChanged;
         }
 
         public void PlayMusic(AudioStream stream) {
@@ -113,13 +114,14 @@ namespace gpnt.scripts {
             _unfocusedTween = CreateTween();
             _unfocusedTween.TweenMethod(Callable.From<float>(v => SetBusVolumeDb(master, v)), GetBusVolumeDb(master), db, 0.5f);
         }
-
-        private void OnWindowUnfocused() {
-            TransitionVolume(0.3f);
-        }
         
-        private  void OnWindowFocused() {
-            TransitionVolume(1);
+        private async void OnWindowFocusChanged() {
+            await Task.Delay(100);
+
+            bool minimized = GetWindow().Mode == Window.ModeEnum.Minimized;
+            bool unfocused = !GetWindow().HasFocus() || minimized;
+
+            TransitionVolume(unfocused ? 0.3f : 1f);
         }
     }
 }
