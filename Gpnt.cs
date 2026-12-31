@@ -33,6 +33,7 @@ namespace gpnt {
         private const string TRANSITION_SCENE = "res://ui/screens/transition.tscn";
 
         public static readonly Color MENU_COLOR = new(0.77f, 0.51f, 0.33f);
+        public static readonly Color LOBBY_COLOR = new(0.52f, 0.57f, 0.72f);
 
         public static readonly string BUILD = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown";
         public static readonly string PLATFORM = OS.GetName().ToLower();

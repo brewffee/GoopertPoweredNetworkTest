@@ -39,6 +39,16 @@ namespace gpnt.scripts.player {
         public Color Color { get; set; } = Colors.White;
         public bool InLobby { get; set; }
         public bool IsReady { get; set; }
+        
+        public static Color GetDefaultColor(int slot) {
+            return slot switch {
+                1 => Colors.IndianRed,
+                2 => Colors.RoyalBlue,
+                3 => Colors.Goldenrod,
+                4 => Colors.MediumSeaGreen,
+                _ => Colors.White
+            };
+        }
 
         public Dictionary Serialize() {
             return new Dictionary {

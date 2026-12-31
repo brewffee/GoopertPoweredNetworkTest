@@ -21,6 +21,9 @@ namespace gpnt.scripts.menu {
         [Export] private Container _slotButtons;
         [Export] private Button _addSlotButton;
         [Export] private Button _removeSlotButton;
+        
+        [Export] private LineEdit _usernameField;
+        [Export] private Button _setUsernameButton;
 
         [Export] private Button _randomizeButton;
         [Export] private OptionButton _headPicker;
@@ -38,6 +41,8 @@ namespace gpnt.scripts.menu {
         private readonly Dictionary<string, StyleBoxFlat> _colorPickerStyles = new();
         
         private bool _isCustomizing;
+        private bool _shownIpWarning;
+        private bool _dismissIpWarning;
         private bool _showIp;
         
         public override async void _Ready() {
@@ -45,6 +50,8 @@ namespace gpnt.scripts.menu {
                 await Gpnt.TransitionToScene(Gpnt.MENU_SCENE, () => Gpnt.Notify("An error occured while transporting you to the lobby", 8000));
                 return;
             }
+
+            _usernameField.Text = Gpnt.PlayerManager.LocalPlayer.Username;
             
             _colorPicker.GetPicker().PresetsVisible = false;
             
@@ -76,6 +83,18 @@ namespace gpnt.scripts.menu {
                 }
             }
             
+            _setUsernameButton.Pressed += async () => {
+                string username = _usernameField.Text;
+                string previousName = Gpnt.PlayerManager.LocalPlayer.Username;
+                Gpnt.PlayerManager.SetUsername(username);
+                Gpnt.Settings.Username = username;
+                
+                await Task.Delay(80); // todo: should get feedback immediately
+                if (Gpnt.PlayerManager.LocalPlayer.Username != previousName) {
+                    Gpnt.Notify($"Changed name to {username}");
+                }
+            };
+            
             _randomizeButton.Pressed += OnRandomizePressed;
             _headPicker.ItemSelected += index => OnAccessoryChanged(index, Accessory.Slot.Hat, _headPicker);
             _facePicker.ItemSelected += index => OnAccessoryChanged(index, Accessory.Slot.Face, _facePicker);
@@ -100,7 +119,25 @@ namespace gpnt.scripts.menu {
 
             _disconnectButton.Pressed += OnDisconnectButtonPressed;
 
-            _showIpButton.Pressed += () => {
+            _showIpButton.Pressed += async () => {
+                switch (_shownIpWarning) {
+                    case true when !_dismissIpWarning:
+                        _dismissIpWarning = true;
+                        break;
+                    case false: {
+                        _ipLabel.Text = "IP: Are you really sure?";
+                        _shownIpWarning = true;
+
+                        await Task.Delay(3000);
+                        if (!_dismissIpWarning) {
+                            _ipLabel.Text = "IP: ****************";
+                            _shownIpWarning = false;
+                            return;
+                        }
+                        break;
+                    }
+                }
+
                 _showIp = !_showIp;
                 
                 if (_showIp) {
@@ -178,11 +215,14 @@ namespace gpnt.scripts.menu {
             if (Gpnt.PlayerManager.LocalPlayer == null) return;
 
             bool isReady = Gpnt.PlayerManager.LocalPlayer.IsReady;
+            _usernameField.Editable = !isReady;
+            _setUsernameButton.Disabled = isReady;
             _randomizeButton.Disabled = isReady;
             _headPicker.Disabled = isReady;
             _facePicker.Disabled = isReady;
             _bodyPicker.Disabled = isReady;
             _colorPicker.Disabled = isReady;
+            UpdateSlotButtons();
 
             if (_isCustomizing) return;
             
@@ -277,10 +317,10 @@ namespace gpnt.scripts.menu {
             UpdateSlotButtons();
             RefreshLobby();
         }
-        
+
         private void UpdateSlotButtons() {
             _addSlotButton.Disabled = Gpnt.LobbyManager.RoomSize >= LobbyManager.MAX_PLAYERS;
-            _removeSlotButton.Disabled = Gpnt.LobbyManager.RoomSize <= LobbyManager.MIN_PLAYERS;
+            _removeSlotButton.Disabled = Gpnt.LobbyManager.RoomSize <= LobbyManager.MIN_PLAYERS || Gpnt.PlayerManager.Players.Count == Gpnt.LobbyManager.RoomSize;
         }
 
         private void OnReadyPressed() {

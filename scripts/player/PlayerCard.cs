@@ -3,17 +3,22 @@ using System.Linq;
 using Godot;
 
 namespace gpnt.scripts.player {
-    [Tool]
     public partial class PlayerCard: PanelContainer {
         [Export] private PanelContainer _playerNameplate;
         [Export] private Label _playerName;
         [Export] private MenuButton _playerMenu;
         [Export] private Portrait _playerPortrait;
-        [Export] private Label _playerReady;
-
-        [Export] private PanelContainer _playerWaitingContainer;
+        [Export] private PanelContainer _playerReady;
         [Export] private Label _playerWaiting;
-
+        
+        private PopupMenu _menu;
+        
+        private StyleBoxFlat _cardStyle;
+        private StyleBoxFlat _readyStyle;
+        private StyleBoxFlat _nameplateStyle;
+        private StyleBoxFlat _playerMenuStyle;
+        private StyleBoxFlat _playerMenuHoverStyle;
+        
         private bool _host;
         private int _ping = -1;
         private bool _pingHovered;
@@ -21,33 +26,27 @@ namespace gpnt.scripts.player {
 
         private PlayerData _player;
         
-        private StyleBoxFlat _cardStyle;
-        private StyleBoxFlat _nameplateStyle;
+        private bool _menuInitialized;
 
         public override void _Ready() {
-            Theme = ThemeDB.GetDefaultTheme();
-            if (Engine.IsEditorHint()) return;
-            
             Visible = false;
 
             _cardStyle = (StyleBoxFlat) GetThemeStylebox("panel").Duplicate();
+            _readyStyle = (StyleBoxFlat) _playerReady.GetThemeStylebox("panel").Duplicate();
             _nameplateStyle = (StyleBoxFlat) _playerNameplate.GetThemeStylebox("panel").Duplicate();
+            _playerMenuStyle = (StyleBoxFlat) _playerMenu.GetPopup().GetThemeStylebox("panel").Duplicate();
+            _playerMenuHoverStyle = (StyleBoxFlat) _playerMenu.GetPopup().GetThemeStylebox("hover").Duplicate();
             
             _playerPortrait.Others = [.. GetParent().GetChildren().OfType<PlayerCard>().Where(n => n != this)];
             
             if (Multiplayer.MultiplayerPeer is not ENetMultiplayerPeer) return;
             
-            if (Gpnt.PlayerManager.LocalPlayer.PeerId != 1) {
-                _playerMenu.MouseFilter = MouseFilterEnum.Ignore;
-                return;
-            }
+            _menu = _playerMenu.GetPopup();
             
-            PopupMenu menu = _playerMenu.GetPopup();
-            menu.AboutToPopup += PopulateMenu;
-            menu.IdPressed += OnPlayerActionSelected;
+            _menu.IdPressed += OnPlayerActionSelected;
 
-            menu.VisibilityChanged += () => {
-                _menuOpen = menu.Visible;
+            _menu.VisibilityChanged += () => {
+                _menuOpen = _menu.Visible;
                 RefreshPingDisplay();
             };
 
@@ -69,52 +68,66 @@ namespace gpnt.scripts.player {
         public void Update(PlayerData player) {
             _player = player;
             _playerPortrait.Player = _player;
+            if (!_menuInitialized) PopulateMenu();
             
             bool occupied = player != null;
             SetHost(player is { PeerId: 1 });
 
             _playerNameplate.Visible = occupied;
             _playerMenu.Visible = occupied;
-            _playerWaitingContainer.Visible = occupied;
             _playerWaiting.Visible = !occupied;
             _playerPortrait.Visible = occupied;
-            _playerReady.Visible = occupied;
 
             if (!occupied) {
                 _playerName.Text = "";
-                _playerReady.Text = "";
+                _playerReady.Visible = false;
 
                 _cardStyle.BgColor = new Color(0.1f, 0.1f, 0.1f, 0.6f);
+                _cardStyle.BorderColor = Gpnt.LOBBY_COLOR;
                 AddThemeStyleboxOverride("panel", _cardStyle);
 
                 UpdatePing(-1);
                 return;
             }
 
-            Color color = player.Color.Darkened(0.8f);
-            _cardStyle.BgColor = new Color(color.R, color.G, color.B, 0.6f);
+            Color darkened = player.Color.Darkened(0.8f);
+            _cardStyle.BgColor = new Color(darkened.R, darkened.G, darkened.B, 0.6f);
+            _cardStyle.BorderColor = player.Color.Darkened(0.2f);
             AddThemeStyleboxOverride("panel", _cardStyle);
             
+            _readyStyle.BgColor = new Color(darkened.R, darkened.G, darkened.B, 0.6f);
+            _playerReady.AddThemeStyleboxOverride("panel", _readyStyle);
+            
+            _playerMenuStyle.BorderColor = player.Color;
+            _playerMenuHoverStyle.BgColor = player.Color;
+            _playerMenu.GetPopup().AddThemeStyleboxOverride("panel", _playerMenuStyle);
+            _playerMenu.GetPopup().AddThemeStyleboxOverride("hover", _playerMenuHoverStyle);
             
             // fucking sucks ass
             float luminance = 0.2126f * player.Color.R + 0.7152f * player.Color.G + 0.0722f * player.Color.B;
-            Color textColor = luminance > 0.45f ? Colors.Black : Colors.White;
+            Color textColor = luminance > 0.58f ? player.Color.Darkened(0.72f) : Colors.White;
             
             _nameplateStyle.BgColor = player.Color;
+            _nameplateStyle.BorderColor = player.Color.Darkened(0.3f);
             _playerNameplate.AddThemeStyleboxOverride("panel", _nameplateStyle);
 
             _playerName.Text = player.Username;
             _playerName.AddThemeColorOverride("font_color", textColor);
+            _playerMenu.AddThemeColorOverride("font_color", textColor);
+            _playerMenu.AddThemeColorOverride("font_hover_color", textColor);
+            _playerMenu.AddThemeColorOverride("font_pressed_color", textColor);
+            _playerMenu.AddThemeColorOverride("font_hover_pressed_color", textColor);
+            
+            _playerMenu.GetPopup().AddThemeColorOverride("font_hover_color", textColor);
 
-            _playerReady.Text = player.IsReady ? "READY" : "NOT READY";
+            _playerReady.Visible = player.IsReady;
+            
             _playerPortrait.SetAccessories(player.AccessoryIds, player.Color);
             _playerPortrait.SetHappy(player.IsReady);
         }
 
         private void SetHost(bool isHost) {
             _host = isHost;
-            _playerMenu.AddThemeColorOverride("font_color", isHost ? Colors.Gold : Colors.White);
-            
             RefreshPingDisplay();
         }
         
@@ -124,17 +137,26 @@ namespace gpnt.scripts.player {
         }
 
         private void RefreshPingDisplay() {
-            _playerMenu.Text = _pingHovered || _menuOpen ? "⋅⋅⋅" : _host ? "Host" : $"{Math.Max(0, _ping)}ms";
+            _playerMenu.Text = _pingHovered || _menuOpen ? "  ⋅⋅⋅  " : _host ? "Host" : $"{Math.Max(0, _ping)}ms";
         }
         
         private void PopulateMenu() {
-            PopupMenu menu = _playerMenu.GetPopup();
-            menu.Clear();
-            
             if (_player == null) return;
             
-            if (_player.PeerId != Gpnt.PlayerManager.LocalPlayer.PeerId) menu.AddItem("Kick Player", 0); // is self
-            menu.AddItem("action 2", 1);
+            if (_player != Gpnt.PlayerManager.LocalPlayer && Gpnt.PlayerManager.LocalPlayer.PeerId == 1) {
+                _menu.AddItem("Kick Player", 0); // !is self
+            }
+            
+            if (_player == Gpnt.PlayerManager.LocalPlayer) {
+                _menu.AddItem("Edit Name", 1);
+                _menu.AddItem("Reset Color", 2);
+            }
+            
+            if (_menu.ItemCount == 0) {
+                _playerMenu.MouseFilter = MouseFilterEnum.Ignore;
+            }
+
+            _menuInitialized = true;
         }
         
         private void OnPlayerActionSelected(long id) {
@@ -143,7 +165,10 @@ namespace gpnt.scripts.player {
                     Gpnt.PlayerManager.KickPlayer(_player.PeerId);
                     break;
                 case 1:
-                    Gpnt.Logger.Log("action 2");
+                    Gpnt.Logger.Log("edit name");
+                    break;
+                case 2: 
+                    Gpnt.PlayerManager.SetAccessoryColor(PlayerData.GetDefaultColor(_player.Slot));
                     break;
             }
         }

@@ -57,7 +57,7 @@ namespace gpnt.scripts.net {
                 Slot = slot,
                 Username = $"Player{slot}",
                 InLobby = true,
-                Color = GetDefaultColor(slot),
+                Color = PlayerData.GetDefaultColor(slot),
                 AccessoryIds = PlayerData.Accessory.Randomize()
             };
         }
@@ -179,6 +179,7 @@ namespace gpnt.scripts.net {
         }
 
         public void SetUsername(string username) {
+            // todo: reject same name
             if (LocalPlayer == null) return;
             username = username.Trim();
             if (username.Length > 32) username = username[..32];
@@ -227,16 +228,6 @@ namespace gpnt.scripts.net {
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
         private void NotifyPlayerJoined(string username, long peerId) {
             if (LocalPlayer?.PeerId != peerId) Gpnt.Notify($"{username} has entered the lobby", 8000);
-        }
-        
-        private static Color GetDefaultColor(int slot) {
-            return slot switch {
-                1 => Colors.IndianRed,
-                2 => Colors.RoyalBlue,
-                3 => Colors.Goldenrod,
-                4 => Colors.MediumSeaGreen,
-                _ => Colors.White
-            };
         }
 
         public void SetAccessory(PlayerData.Accessory.Slot slot, int accessoryId) {

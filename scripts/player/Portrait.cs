@@ -5,7 +5,6 @@ using Godot;
 using Godot.Collections;
 
 namespace gpnt.scripts.player {
-    [Tool] // todo: temporary
     public partial class Portrait: Control {
         private Sprite2D _body;
         private Sprite2D _head;
@@ -30,7 +29,6 @@ namespace gpnt.scripts.player {
         private bool _touched;
         
         public override void _Ready() {
-            if (Engine.IsEditorHint()) return;
             _accessories = GetNode<Node2D>("Node2D/Accessories");
             
             _hatAccessories = _accessories.GetNode<Node2D>("HatAccessories");
@@ -69,6 +67,12 @@ namespace gpnt.scripts.player {
             SetAccessory(_hatAccessories, accessoryIds[0], color);
             SetAccessory(_faceAccessories, accessoryIds[1], color);
             SetAccessory(_bodyAccessories, accessoryIds[2], color);
+
+            //_body.Modulate = color.Lightened(0.9f);
+            //_head.Modulate = color.Lightened(0.9f);
+            //_headHappy.Modulate = color.Lightened(0.9f);
+            //_eyesL.Modulate = color.Lightened(0.9f);
+            //_eyesR.Modulate = color.Lightened(0.9f);
         }
         
         private static void SetAccessory(Node2D container, int accessoryId, Color color) {
