@@ -116,9 +116,6 @@ namespace gpnt.scripts.player {
             Gpnt.AudioManager.PauseMusic(fucking);
             
             foreach (PlayerCard other in Others) {
-                Gpnt.Logger.Log(other?.ToString() ?? "null other");
-                Gpnt.Logger.Log(other?.GetPortrait()?.ToString() ?? "null other portrait");
-                Gpnt.Logger.Log(Player?.ToString() ?? "null player");
                 other.GetPortrait().SetEyes(fucking, Player.Slot);
             }
             
@@ -131,10 +128,7 @@ namespace gpnt.scripts.player {
             if (Player == null) return;
             
             if (eyes) {
-                if (slot < Player.Slot) {
-                    _eyesL.Visible = true;
-                }
-                else _eyesR.Visible = true;
+                (slot < Player.Slot ? _eyesL : _eyesR).Visible = true;
             } else {
                 _eyesL.Visible = false;
                 _eyesR.Visible = false;
