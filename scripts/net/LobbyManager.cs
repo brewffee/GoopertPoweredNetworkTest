@@ -24,6 +24,7 @@ namespace gpnt.scripts.net {
         public event Action SettingsChanged;
         
         public override void _Process(double delta) {
+            if (Multiplayer.MultiplayerPeer == null || !Multiplayer.HasMultiplayerPeer()) return;
             if (!Multiplayer.IsServer()) return;
             
             long now = (long) Time.GetTicksUsec();

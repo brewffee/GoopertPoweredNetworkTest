@@ -381,9 +381,10 @@ namespace gpnt.scripts.net {
             if (!_finishedPlayers.Add(id)) return;
             
             Gpnt.Logger.Log($"player {id} has finished playing");
-
+            
             if (_finishedPlayers.Count < Gpnt.PlayerManager.Players.Count) return;
             
+            // todo: set game end state before leaving, require player ready to leave W TIMEOUT!!!
             Gpnt.Logger.Log($"alright time to pack it up");
             Rpc(MethodName.ReturnToLobby);
         }

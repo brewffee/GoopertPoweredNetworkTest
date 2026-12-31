@@ -33,7 +33,7 @@ namespace gpnt.scripts.player {
             _cardStyle = (StyleBoxFlat) GetThemeStylebox("panel").Duplicate();
             _nameplateStyle = (StyleBoxFlat) _playerNameplate.GetThemeStylebox("panel").Duplicate();
             
-            _playerPortrait.Others = GetParent().GetChildren().OfType<PlayerCard>().Where(n => n != this).ToArray();
+            _playerPortrait.Others = [.. GetParent().GetChildren().OfType<PlayerCard>().Where(n => n != this)];
             
             if (Multiplayer.MultiplayerPeer is not ENetMultiplayerPeer) return;
             

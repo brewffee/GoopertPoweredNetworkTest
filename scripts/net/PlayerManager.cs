@@ -203,9 +203,20 @@ namespace gpnt.scripts.net {
         private void ApplyUsername(long peerId, string username) {
             if (!Players.TryGetValue(peerId, out PlayerData player)) return;
             username = username.Trim();
-            if (username.Length > 32) username = username[..32];
-
-            player.Username = string.IsNullOrEmpty(username) ? $"Player{player.Slot}" : username;
+            if (string.IsNullOrEmpty(username)) username = $"Player{player.Slot}";
+            username = username[..Math.Min(username.Length, 32)];
+            
+            string basename = username;
+            int dupe = 1;
+            
+            while (Players.Any(e => e.Key != peerId && e.Value.Username == username)) {
+                dupe++;
+                string suffix = $" {dupe}";
+                int maxLength = 32 - suffix.Length;
+                username = basename[..Math.Min(basename.Length, maxLength)] + suffix;
+            }
+            
+            player.Username = username;
 
             if (_pendingSetup.Remove(peerId)) Rpc(MethodName.NotifyPlayerJoined, player.Username, player.PeerId);
             

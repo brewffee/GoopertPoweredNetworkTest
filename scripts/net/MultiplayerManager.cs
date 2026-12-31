@@ -176,6 +176,7 @@ namespace gpnt.scripts.net {
 
         private void OnServerDisconnected() {
             Gpnt.Logger.Log("host fucked off");
+            // todo: real disconnect reson
             Gpnt.Notify("Host disbanded the lobby!", 8000);
             
             ClearSession(false);
