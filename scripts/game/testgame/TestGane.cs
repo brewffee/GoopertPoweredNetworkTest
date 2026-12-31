@@ -3,7 +3,7 @@ using Godot;
 
 namespace gpnt.scripts.game.testgame {
     public partial class TestGane: Game {
-        public static readonly GameInfo GAME_INFO = new(0, "TestGame", "res://scenes/game/game.tscn");
+        public static readonly GameInfo GAME_INFO = new(0, "TestGame", "do shit", "res://scenes/game/game.tscn");
         public override GameInfo Info => GAME_INFO;
 
         [Export] private Button _winButton;

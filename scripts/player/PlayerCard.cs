@@ -89,26 +89,31 @@ namespace gpnt.scripts.player {
                 UpdatePing(-1);
                 return;
             }
+            
+            // todo: restrict color globally
+            Color textColor = player.Color.Luminance > 0.58f ? player.Color.Darkened(0.72f) : Colors.White;
 
+            float adjusted = 0.25f - 0.08f * (1f - Mathf.Exp((player.Color.Luminance - 0.25f) / 0.08f));
+            float l = adjusted - player.Color.Luminance;
+            
+            Gpnt.Logger.Log($"lum {player.Color.Luminance} < 0.25f = {player.Color.Luminance < 0.25f}, adjusted = {adjusted}, l = {l}");
+            Color themeColor = player.Color.Luminance < 0.25f ? player.Color.Lightened(l) : player.Color;
             Color darkened = player.Color.Darkened(0.8f);
+            
             _cardStyle.BgColor = new Color(darkened.R, darkened.G, darkened.B, 0.6f);
-            _cardStyle.BorderColor = player.Color.Darkened(0.2f);
+            _cardStyle.BorderColor = themeColor.Darkened(0.2f);
             AddThemeStyleboxOverride("panel", _cardStyle);
             
             _readyStyle.BgColor = new Color(darkened.R, darkened.G, darkened.B, 0.6f);
             _playerReady.AddThemeStyleboxOverride("panel", _readyStyle);
             
-            _playerMenuStyle.BorderColor = player.Color;
-            _playerMenuHoverStyle.BgColor = player.Color;
+            _playerMenuStyle.BorderColor = themeColor;
+            _playerMenuHoverStyle.BgColor = themeColor;
             _playerMenu.GetPopup().AddThemeStyleboxOverride("panel", _playerMenuStyle);
             _playerMenu.GetPopup().AddThemeStyleboxOverride("hover", _playerMenuHoverStyle);
             
-            // fucking sucks ass
-            float luminance = 0.2126f * player.Color.R + 0.7152f * player.Color.G + 0.0722f * player.Color.B;
-            Color textColor = luminance > 0.58f ? player.Color.Darkened(0.72f) : Colors.White;
-            
-            _nameplateStyle.BgColor = player.Color;
-            _nameplateStyle.BorderColor = player.Color.Darkened(0.3f);
+            _nameplateStyle.BgColor = themeColor;
+            _nameplateStyle.BorderColor = themeColor.Darkened(0.3f);
             _playerNameplate.AddThemeStyleboxOverride("panel", _nameplateStyle);
 
             _playerName.Text = player.Username;

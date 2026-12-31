@@ -33,6 +33,7 @@ namespace gpnt.scripts.menu {
         [Export] private Button _readyButton;
 
         [Export] private OptionButton _gamePicker;
+        [Export] private Label _gameDescription;
         [Export] private CheckBox _enableDelay;
         [Export] private SpinBox _delayBox;
 
@@ -65,9 +66,12 @@ namespace gpnt.scripts.menu {
                 _colorPicker.AddThemeStyleboxOverride(state, style);
             }
 
-            foreach (GameInfo gameInfo in GameModes.ALL) {
-                _gamePicker.AddItem(gameInfo.Name, gameInfo.Id);
+            foreach ((int id, string name, _, _, int minPlayers, int maxPlayers) in GameModes.ALL) {
+                string playerInfo = minPlayers != maxPlayers ? $"{minPlayers}-{maxPlayers}" : $"{minPlayers}";
+                _gamePicker.AddItem($"{name} ({playerInfo} Players)", id);
             }
+
+            _gameDescription.Text = GameModes.GetGameById(_gamePicker.Selected).Description;
             
             foreach (Accessory.Slot slot in new[] { Accessory.Slot.Hat, Accessory.Slot.Face, Accessory.Slot.Body }) {
                 OptionButton picker = slot switch {
@@ -91,7 +95,7 @@ namespace gpnt.scripts.menu {
                 
                 await Task.Delay(80); // todo: should get feedback immediately
                 if (Gpnt.PlayerManager.LocalPlayer.Username != previousName) {
-                    Gpnt.Notify($"Changed name to {username}");
+                    Gpnt.Notify($"Changed name to {Gpnt.PlayerManager.LocalPlayer.Username}");
                 }
             };
             
@@ -255,6 +259,7 @@ namespace gpnt.scripts.menu {
             if (game == null) return;
             
             Gpnt.LobbyManager.SetGameSettings(game, _enableDelay.ButtonPressed, (int) _delayBox.Value);
+            _gameDescription.Text = game.Description;
         }
 
         private void OnDelayToggled(bool enabled) {
@@ -280,7 +285,7 @@ namespace gpnt.scripts.menu {
                 (float) GD.RandRange(0.3, 1)
             );
             
-            Gpnt.PlayerManager.SetCustomization(PlayerData.Accessory.Randomize(), randomCOlor);
+            Gpnt.PlayerManager.SetCustomization(Accessory.Randomize(), randomCOlor);
             OnColorChanged(randomCOlor);
         }
 
@@ -301,7 +306,7 @@ namespace gpnt.scripts.menu {
             Gpnt.Cursor.UpdateColor(color);
         }
 
-        private void OnAccessoryChanged(long index, PlayerData.Accessory.Slot slot, OptionButton picker) {
+        private void OnAccessoryChanged(long index, Accessory.Slot slot, OptionButton picker) {
             int accessoryId = picker.GetItemId((int) index);
             Gpnt.PlayerManager.SetAccessory(slot, accessoryId);
         }

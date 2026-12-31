@@ -78,11 +78,13 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_iylfj")
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer2/PlayerNameplate" unique_id=1341081543]
 layout_mode = 2
-theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_bottom = 4
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer2/PlayerNameplate/MarginContainer" unique_id=1014616202]
+layout_mode = 2
+
+[node name="HostIcon" type="TextureRect" parent="MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer" unique_id=1337050457]
 layout_mode = 2
 
 [node name="PlayerName" type="Label" parent="MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer" unique_id=16498907]
@@ -94,7 +96,7 @@ text_overrun_behavior = 3
 
 [node name="Spacer" type="MarginContainer" parent="MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer" unique_id=1931535479]
 layout_mode = 2
-theme_override_constants/margin_left = 14
+theme_override_constants/margin_left = 10
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer" unique_id=1089915777]
 layout_mode = 2
