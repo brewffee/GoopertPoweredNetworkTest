@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
@@ -32,10 +33,10 @@ namespace gpnt.scripts {
                 return;
             }
             
-            if (_musicPlayer.Stream == stream && _musicPlayer.Playing) return;
-
             _musicPlayer.Stream = stream;
             _musicPlayer.Play();
+            Gpnt.Logger.Log($"now playing: {Path.GetFileNameWithoutExtension(stream.ResourcePath)}");
+            Gpnt.NotifySong(Path.GetFileNameWithoutExtension(stream.ResourcePath));
         }
         
         public void PauseMusic(bool pause) {
@@ -93,6 +94,10 @@ namespace gpnt.scripts {
                 return;
             }
             
+            if (songs.Count > 1 && _musicPlayer.Stream != null) {
+                songs.Remove(_musicPlayer.Stream.ResourcePath);
+            }
+
             string selected = songs[GD.RandRange(0, songs.Count - 1)];
             AudioStream stream = GD.Load<AudioStream>(selected);
             if (stream == null) {

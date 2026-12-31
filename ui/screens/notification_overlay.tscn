@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cckcchpq5lmgv" path="res://scripts/ui/NotificationManager.cs" id="1_3b7oo"]
 [ext_resource type="PackedScene" uid="uid://cq525mudihfwt" path="res://ui/widgets/notification.tscn" id="2_85vr7"]
+[ext_resource type="Theme" uid="uid://brqp4cyccn41u" path="res://ui/themes/lobby/lobby.theme" id="3_0mjwt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dt4b3"]
 bg_color = Color(0, 0, 0, 0.3137255)
@@ -9,12 +10,41 @@ bg_color = Color(0, 0, 0, 0.3137255)
 [sub_resource type="LabelSettings" id="LabelSettings_dt4b3"]
 font_size = 12
 
-[node name="NotificationOverlay" type="CanvasLayer" unique_id=670926773 node_paths=PackedStringArray("_container", "_buildInfo")]
+[node name="NotificationOverlay" type="CanvasLayer" unique_id=670926773 node_paths=PackedStringArray("_container", "_songInfoContainer", "_songInfo", "_buildInfo")]
 layer = 32
 script = ExtResource("1_3b7oo")
 _notificationPanel = ExtResource("2_85vr7")
 _container = NodePath("Control2/VBoxContainer")
+_songInfoContainer = NodePath("SongInfoAnchor")
+_songInfo = NodePath("SongInfoAnchor/PanelContainer/MarginContainer/SongInfo")
 _buildInfo = NodePath("BuildInfo")
+
+[node name="SongInfoAnchor" type="BoxContainer" parent="." unique_id=1364229599]
+custom_minimum_size = Vector2(0, 110)
+offset_right = 103.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme = ExtResource("3_0mjwt")
+alignment = 2
+vertical = true
+
+[node name="PanelContainer" type="PanelContainer" parent="SongInfoAnchor" unique_id=446349738]
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="SongInfoAnchor/PanelContainer" unique_id=896594515]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = -7
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = -7
+
+[node name="SongInfo" type="Label" parent="SongInfoAnchor/PanelContainer/MarginContainer" unique_id=1025111352]
+layout_mode = 2
+text = "$ Wii U System - Mii Maker - Editor (TV & GamePad)"
+vertical_alignment = 1
 
 [node name="Control2" type="Control" parent="." unique_id=144807839]
 clip_contents = true

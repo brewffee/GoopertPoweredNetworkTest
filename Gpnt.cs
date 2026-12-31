@@ -82,5 +82,9 @@ namespace gpnt {
         public static void Notify(/*todo: type*/ string message, int duration = 3000, Action onClick = null) {
             NotificationManager.Notify(message, duration, onClick);
         }
+
+        public static void NotifySong(string song) {
+            NotificationManager.NotifySong(song);
+        }
     }
 }
