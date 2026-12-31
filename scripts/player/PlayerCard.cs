@@ -3,7 +3,7 @@ using System.Linq;
 using Godot;
 
 namespace gpnt.scripts.player {
-    [Tool] // todo: eyes emoji
+    [Tool]
     public partial class PlayerCard: PanelContainer {
         [Export] private PanelContainer _playerNameplate;
         [Export] private Label _playerName;

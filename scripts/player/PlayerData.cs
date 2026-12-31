@@ -12,7 +12,7 @@ namespace gpnt.scripts.player {
             
             public static readonly string[] HATS = ["None", "Top Hat", "Little Man", "Alien"];
             public static readonly string[] FACES = ["None", "Shades", "Shutters", "Blindfold"];
-            public static readonly string[] BODIES = ["None", "Scarf", "Tie", "Medal"];
+            public static readonly string[] BODIES = ["None", "Tie", "Scarf", "Medal"];
             
             public static string[] GetAccessories(Slot slot) {
                 return slot switch {

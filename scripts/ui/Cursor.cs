@@ -1,5 +1,4 @@
 ﻿using Godot;
-using gpnt.scripts.player;
 
 namespace gpnt.scripts.ui {
     public partial class Cursor: Node {
