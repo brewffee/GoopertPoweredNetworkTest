@@ -11,7 +11,7 @@ namespace gpnt.scripts {
         private int _masterVolume = 50;
         private int _musicVolume = 50;
         private int _sfxVolume = 50;
-        
+
         private bool _fullscreen;
         
         private ConfigFile _config = new();
@@ -50,6 +50,8 @@ namespace gpnt.scripts {
             }
         }
         
+        public bool ReduceUnfocusedVolume { get; set; } = true;
+
         public bool Fullscreen {
             get => _fullscreen;
             set {
@@ -68,6 +70,7 @@ namespace gpnt.scripts {
                 _masterVolume = (int) _config.GetValue("Audio", "MasterVolume", 50);
                 _musicVolume = (int) _config.GetValue("Audio", "MusicVolume", 50);
                 _sfxVolume = (int) _config.GetValue("Audio", "SfxVolume", 50);
+                ReduceUnfocusedVolume = (bool) _config.GetValue("Audio", "ReduceUnfocusedVolume", false);
                 _fullscreen = (bool) _config.GetValue("Graphics", "Fullscreen", false);
             }
             
@@ -103,6 +106,7 @@ namespace gpnt.scripts {
             _config.SetValue("Audio", "MasterVolume", _masterVolume);
             _config.SetValue("Audio", "MusicVolume", _musicVolume);
             _config.SetValue("Audio", "SfxVolume", _sfxVolume);
+            _config.SetValue("Audio", "ReduceUnfocusedVolume", ReduceUnfocusedVolume);
             _config.SetValue("Graphics", "Fullscreen", _fullscreen);
             
             Error error = _config.Save("user://settings.cfg");

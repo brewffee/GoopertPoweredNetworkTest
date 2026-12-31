@@ -108,8 +108,7 @@ namespace gpnt.scripts {
             PlayMusic(stream);
         }
         
-        // todo: i dont know what else to call this i just dont like this name 
-        private void TransitionVolume(float mult) {
+        private void ReduceVolume(float mult) {
             _unfocusedTween?.Kill();
 
             float vol = Gpnt.Settings.MasterVolume / 100f * mult;
@@ -126,7 +125,7 @@ namespace gpnt.scripts {
             bool minimized = GetWindow().Mode == Window.ModeEnum.Minimized;
             bool unfocused = !GetWindow().HasFocus() || minimized;
 
-            TransitionVolume(unfocused ? 0.3f : 1f);
+            ReduceVolume(unfocused && Gpnt.Settings.ReduceUnfocusedVolume ? 0.3f : 1f);
         }
     }
 }

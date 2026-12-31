@@ -26,6 +26,8 @@ namespace gpnt.scripts.menu {
         [Export] private HSlider _musicSlider;
         [Export] private HSlider _soundSlider;
 
+        [Export] private CheckBox _reduceVol;
+
         [Export] private Button _saveButton;
         [Export] private Button _soundTestButton;
         
@@ -63,6 +65,9 @@ namespace gpnt.scripts.menu {
             _masterSlider.ValueChanged += value => Gpnt.Settings.MasterVolume = (int) value;
             _musicSlider.ValueChanged += value => Gpnt.Settings.MusicVolume = (int) value;
             _soundSlider.ValueChanged += value => Gpnt.Settings.SfxVolume = (int) value;
+
+            _reduceVol.Toggled += OnReducedVolButtonPressed;
+            
             _saveButton.Pressed += OnSaveButtonPressed;
             _soundTestButton.Pressed += OnSoundTestButtonPressed;
 
@@ -74,6 +79,8 @@ namespace gpnt.scripts.menu {
             _masterSlider.Value = Gpnt.Settings.MasterVolume;
             _musicSlider.Value = Gpnt.Settings.MusicVolume;
             _soundSlider.Value = Gpnt.Settings.SfxVolume;
+
+            _reduceVol.SetPressedNoSignal(Gpnt.Settings.ReduceUnfocusedVolume);
             
             if (!Gpnt.AudioManager.IsPlayingMusic()) Gpnt.AudioManager.PlayRandomSongFromSelection("menu");
             Gpnt.Cursor.UpdateColor(Gpnt.MENU_COLOR);
@@ -188,6 +195,10 @@ namespace gpnt.scripts.menu {
             SetUiConnectionStatus(false);
             _statusLabel.SetText("Ready");
             Gpnt.Notify("Connection canceled");
+        }
+        
+        private void OnReducedVolButtonPressed(bool reduced) {
+            Gpnt.Settings.ReduceUnfocusedVolume = reduced;
         }
         
         private void OnSaveButtonPressed() {

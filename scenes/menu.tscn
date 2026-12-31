@@ -28,7 +28,7 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 corner_detail = 1
 
-[node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_usernameField", "_showJoinButton", "_showHostButton", "_joinContainer", "_hostContainer", "_addressField", "_connectPortField", "_connectButton", "_quickJoinButton", "_playerCountField", "_hostPortField", "_hostButton", "_disconnectButton", "_statusLabel", "_masterSlider", "_musicSlider", "_soundSlider", "_saveButton", "_soundTestButton")]
+[node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_usernameField", "_showJoinButton", "_showHostButton", "_joinContainer", "_hostContainer", "_addressField", "_connectPortField", "_connectButton", "_quickJoinButton", "_playerCountField", "_hostPortField", "_hostButton", "_disconnectButton", "_statusLabel", "_masterSlider", "_musicSlider", "_soundSlider", "_reduceVol", "_saveButton", "_soundTestButton")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -54,6 +54,7 @@ _statusLabel = NodePath("MarginContainer/VBoxContainer/PanelContainer/VBoxContai
 _masterSlider = NodePath("MarginContainer/VBoxContainer/PanelContainer2/VBoxContainer/MasterVolumeSlider")
 _musicSlider = NodePath("MarginContainer/VBoxContainer/PanelContainer2/VBoxContainer/MusicSlider")
 _soundSlider = NodePath("MarginContainer/VBoxContainer/PanelContainer2/VBoxContainer/SoundSlider")
+_reduceVol = NodePath("MarginContainer/VBoxContainer/PanelContainer2/VBoxContainer/CheckBox")
 _saveButton = NodePath("MarginContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer/SaveButton")
 _soundTestButton = NodePath("MarginContainer/VBoxContainer/PanelContainer2/VBoxContainer/HBoxContainer/SoundTestButton")
 
@@ -284,8 +285,13 @@ value = 50.0
 rounded = true
 scrollable = false
 
+[node name="CheckBox" type="CheckBox" parent="MarginContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=811063868]
+layout_mode = 2
+text = "Reduce vol when unfocused"
+flat = true
+
 [node name="Control" type="Control" parent="MarginContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=1441177692]
-custom_minimum_size = Vector2(0, 6)
+custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/PanelContainer2/VBoxContainer" unique_id=1999519585]
