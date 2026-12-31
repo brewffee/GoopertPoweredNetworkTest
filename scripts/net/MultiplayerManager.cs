@@ -44,7 +44,7 @@ namespace gpnt.scripts.net {
             Gpnt.Notify("Creating multiplayer lobby...");
             
             ENetMultiplayerPeer peer = new();
-            Error error = peer.CreateServer(port, LobbyManager.MAX_PLAYERS);
+            Error error = peer.CreateServer(port, LobbyManager.MAX_PLAYERS * 2);
             if (error != Error.Ok) {
                 Gpnt.Logger.Error($"failed to create server: {error}");
                 Gpnt.Notify($"Unable to create server: {error}");

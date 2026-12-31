@@ -202,8 +202,9 @@ namespace gpnt.scripts.net {
 
         private void ApplyUsername(long peerId, string username) {
             if (!Players.TryGetValue(peerId, out PlayerData player)) return;
-            
             username = username.Trim();
+            if (username.Length > 32) username = username[..32];
+
             player.Username = string.IsNullOrEmpty(username) ? $"Player{player.Slot}" : username;
 
             if (_pendingSetup.Remove(peerId)) Rpc(MethodName.NotifyPlayerJoined, player.Username, player.PeerId);

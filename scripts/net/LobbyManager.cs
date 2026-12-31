@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Linq;
 using Godot;
+using Godot.Collections;
 using gpnt.scripts.game;
 using gpnt.scripts.player;
 
 namespace gpnt.scripts.net {
     public partial class LobbyManager: Node {
+        private const long REJEC_TIMEOUT_USEC = 1_000_000;
+
         public const int MIN_PLAYERS = 2;
         public const int MAX_PLAYERS = 4;
         
@@ -14,9 +17,24 @@ namespace gpnt.scripts.net {
         public bool InputDelayEnabled { get; private set; }
         public int InputDelayMs { get; private set; } // todo: min game + per player addition
         
+        private readonly Dictionary<long, long> _rejectedPeers = new();
+        
         public event Action JoinedLobby;
         public event Action<string> JoinRejected;
         public event Action SettingsChanged;
+        
+        public override void _Process(double delta) {
+            if (!Multiplayer.IsServer()) return;
+            
+            long now = (long) Time.GetTicksUsec();
+            
+            foreach (long peerId in _rejectedPeers.Where(entry => now >= entry.Value).Select(entry => entry.Key).ToArray()) {
+                _rejectedPeers.Remove(peerId);
+                if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) {
+                    peer.DisconnectPeer((int) peerId, true);
+                }
+            }
+        }
         
         public void InitializeHost(int playerCount) {
             RoomSize = playerCount;
@@ -29,6 +47,14 @@ namespace gpnt.scripts.net {
             if (Gpnt.PlayerManager.Players.Count >= RoomSize) {
                 Gpnt.Logger.Log($"sorry {id}, but the room's full. cya");
                 RpcId(id, MethodName.RejectJoin, $"that lobby's too big and round for the {RoomSize + 1} of yous");
+                _rejectedPeers[id] = (long) Time.GetTicksUsec() + REJEC_TIMEOUT_USEC;
+                return;
+            }
+
+            if (Gpnt.MultiplayerManager.SessionState != Session.Lobby) {
+                Gpnt.Logger.Log("looks like they're partying without you");
+                RpcId(id, MethodName.RejectJoin, $"a game is already in progress!");
+                _rejectedPeers[id] = (long) Time.GetTicksUsec() + REJEC_TIMEOUT_USEC;
                 return;
             }
             
@@ -47,6 +73,7 @@ namespace gpnt.scripts.net {
         
         public void HandlePeerDisconnected(long id) {
             if (!Multiplayer.IsServer()) return;
+            _rejectedPeers.Remove(id);
             Gpnt.GameManager.HandlePeerDisconnected(id);
         }
         
@@ -125,6 +152,7 @@ namespace gpnt.scripts.net {
             if (!Multiplayer.IsServer()) return;
             
             int senderId = Multiplayer.GetRemoteSenderId();
+            if (!_rejectedPeers.ContainsKey(senderId)) return;
             Gpnt.Logger.Log($"disconnecting rejected {senderId}");
             
             if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) {
@@ -140,7 +168,7 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
         private void RequestReadyState(bool ready) {
-            if (!Multiplayer.IsServer()) return;
+            if (!Multiplayer.IsServer() || Gpnt.MultiplayerManager.SessionState != Session.Lobby) return;
             
             long senderId = Multiplayer.GetRemoteSenderId();
             Gpnt.Logger.Log($"received ready from {senderId}: {ready}");
