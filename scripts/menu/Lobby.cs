@@ -68,9 +68,8 @@ namespace gpnt.scripts.menu {
                 _colorPicker.AddThemeStyleboxOverride(state, style);
             }
 
-            foreach ((int id, string name, _, _, int minPlayers, int maxPlayers) in GameModes.ALL) {
-                string playerInfo = minPlayers != maxPlayers ? $"{minPlayers}-{maxPlayers}" : $"{minPlayers}";
-                _gamePicker.AddItem($"{name} ({playerInfo} Players)", id);
+            foreach (GameInfo info in GameModes.ALL) {
+                _gamePicker.AddItem($"{info.Name} ({info.GetPlayerCountString()})", info.Id);
             }
 
             _gameDescription.Text = GameModes.GetGameById(_gamePicker.Selected).Description;
