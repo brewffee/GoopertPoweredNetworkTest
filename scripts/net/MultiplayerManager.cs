@@ -10,7 +10,8 @@ namespace gpnt.scripts.net {
             HostLeft,
             Kicked,
             ConnectionLost,
-            JoinRejected
+            JoinRejected,
+            Canceled
         }
         
         public const ushort DEFAULT_PORT = 7778;
@@ -109,6 +110,7 @@ namespace gpnt.scripts.net {
         public void Disconnect() {
             bool wasHost = Multiplayer.HasMultiplayerPeer() && Multiplayer.IsServer();
             DisconnectReason reason = wasHost ? DisconnectReason.HostLeft : DisconnectReason.Local;
+            if (SessionState == Session.None) reason = DisconnectReason.Canceled;
             
             if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) peer.Close();
             

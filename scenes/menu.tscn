@@ -28,7 +28,7 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 corner_detail = 1
 
-[node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_usernameField", "_showJoinButton", "_showHostButton", "_joinContainer", "_hostContainer", "_addressField", "_connectPortField", "_connectButton", "_quickJoinButton", "_playerCountField", "_hostPortField", "_hostButton", "_disconnectButton", "_statusLabel", "_masterSlider", "_musicSlider", "_soundSlider", "_reduceVol", "_saveButton", "_soundTestButton")]
+[node name="Menu" type="Control" unique_id=1631065705 node_paths=PackedStringArray("_usernameField", "_showJoinButton", "_showHostButton", "_joinContainer", "_hostContainer", "_addressField", "_connectPortField", "_connectButton", "_quickJoinButton", "_playerCountField", "_hostPortField", "_hostButton", "_cancelButton", "_statusLabel", "_masterSlider", "_musicSlider", "_soundSlider", "_reduceVol", "_saveButton", "_soundTestButton")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -49,7 +49,7 @@ _quickJoinButton = NodePath("MarginContainer/VBoxContainer/PanelContainer/VBoxCo
 _playerCountField = NodePath("MarginContainer/VBoxContainer/PanelContainer/VBoxContainer/HostContainer/HBoxContainer/PlayerCount")
 _hostPortField = NodePath("MarginContainer/VBoxContainer/PanelContainer/VBoxContainer/HostContainer/HBoxContainer2/PortEntry")
 _hostButton = NodePath("MarginContainer/VBoxContainer/PanelContainer/VBoxContainer/HostContainer/HostButton")
-_disconnectButton = NodePath("MarginContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer/MarginContainer/DisconnectButton")
+_cancelButton = NodePath("MarginContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer/MarginContainer/CancelButton")
 _statusLabel = NodePath("MarginContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer/Status")
 _masterSlider = NodePath("MarginContainer/VBoxContainer/PanelContainer2/VBoxContainer/MasterVolumeSlider")
 _musicSlider = NodePath("MarginContainer/VBoxContainer/PanelContainer2/VBoxContainer/MusicSlider")
@@ -234,14 +234,15 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Offline"
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=876341022]
 layout_mode = 2
 theme_override_constants/margin_top = -6
 theme_override_constants/margin_bottom = -4
 
-[node name="DisconnectButton" type="Button" parent="MarginContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer/MarginContainer" unique_id=1134274395]
-visible = false
+[node name="CancelButton" type="Button" parent="MarginContainer/VBoxContainer/PanelContainer/VBoxContainer/HBoxContainer/MarginContainer" unique_id=1134274395]
 custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
 disabled = true

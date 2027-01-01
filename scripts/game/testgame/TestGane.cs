@@ -10,12 +10,17 @@ namespace gpnt.scripts.game.testgame {
         [Export] private Control _winTitle;
 
         private bool _win;
+        
+        public override void _Ready() {
+            base._Ready();
+            _winButton.Visible = false;
+        }
 
         public override async void StartGame() {
             Gpnt.Logger.Log("i hope you like smithereens");
             
-            await Task.Delay(3000);
             _winButton.Disabled = false;
+            _winButton.Visible = true;
             _winButton.Pressed += async () => {
                 if (_win) return;
                 _win = true;

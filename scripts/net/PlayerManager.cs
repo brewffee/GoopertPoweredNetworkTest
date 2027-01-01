@@ -105,10 +105,8 @@ namespace gpnt.scripts.net {
             
             if (!Multiplayer.IsServer()) return;
             
-            foreach (int otherId in Multiplayer.GetPeers().Where(id => id != peerId)) {
-                this.SendRpcId(otherId, MethodName.ReceivePlayerDisconnected, peerId);
-                this.SendRpcId(otherId, MethodName.NotifyPlayerLeft, player.Username);
-            }
+            this.SendRpc(MethodName.ReceivePlayerDisconnected, peerId);
+            this.SendRpc(MethodName.NotifyPlayerLeft, player.Username);
             
             foreach (PlayerData other in Players.Values.Where(other => other.Slot > player.Slot)) {
                 other.Slot--;

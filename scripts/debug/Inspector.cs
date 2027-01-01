@@ -9,7 +9,8 @@ namespace gpnt.scripts.debug {
             if (obj == null) return "null";
             
             Type type = obj.GetType();
-            StringBuilder output = new(type.FullName);
+            StringBuilder output = new();
+            output.AppendLine(type.FullName);
             
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             foreach (FieldInfo field in type.GetFields(flags)) {

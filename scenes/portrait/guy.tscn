@@ -15,13 +15,23 @@
 [ext_resource type="Texture2D" uid="uid://bbuo2covpiyfh" path="res://sprites/goopert/scarf.png" id="8_ehpa2"]
 [ext_resource type="Texture2D" uid="uid://d3xfgko3b24ei" path="res://sprites/goopert/medal.png" id="13_clx6t"]
 
-[node name="guy" type="Control" unique_id=392868926]
+[node name="guy" type="Control" unique_id=392868926 node_paths=PackedStringArray("_body", "_head", "_headHappy", "_accessories", "_hatAccessories", "_faceAccessories", "_bodyAccessories", "_eyesL", "_eyesR", "_clickArea")]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_4xego")
+_body = NodePath("Node2D/Body")
+_head = NodePath("Node2D/Head")
+_headHappy = NodePath("Node2D/Happy")
+_accessories = NodePath("Node2D/Accessories")
+_hatAccessories = NodePath("Node2D/Accessories/HatAccessories")
+_faceAccessories = NodePath("Node2D/Accessories/FaceAccessories")
+_bodyAccessories = NodePath("Node2D/Accessories/BodyAccessories")
+_eyesL = NodePath("Node2D/Accessories/EyesL")
+_eyesR = NodePath("Node2D/Accessories/EyesR")
+_clickArea = NodePath("Node2D/ClickArea")
 
 [node name="Node2D" type="Node2D" parent="." unique_id=897145684]
-position = Vector2(-55, -84)
+position = Vector2(-54, -77)
 scale = Vector2(0.14, 0.14)
 
 [node name="Body" type="Sprite2D" parent="Node2D" unique_id=1304960161]

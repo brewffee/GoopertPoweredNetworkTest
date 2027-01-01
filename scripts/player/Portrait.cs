@@ -6,19 +6,19 @@ using Godot.Collections;
 
 namespace gpnt.scripts.player {
     public partial class Portrait: Control {
-        private Sprite2D _body;
-        private Sprite2D _head;
-        private Sprite2D _headHappy;
+        [Export] private Sprite2D _body;
+        [Export] private Sprite2D _head;
+        [Export] private Sprite2D _headHappy;
         
-        private Node2D _accessories;
-        private Node2D _hatAccessories;
-        private Node2D _faceAccessories;
-        private Node2D _bodyAccessories;
+        [Export] private Node2D _accessories;
+        [Export] private Node2D _hatAccessories;
+        [Export] private Node2D _faceAccessories;
+        [Export] private Node2D _bodyAccessories;
         
-        private Sprite2D _eyesL;
-        private Sprite2D _eyesR;
+        [Export] private Sprite2D _eyesL;
+        [Export] private Sprite2D _eyesR;
         
-        private Area2D _clickArea;
+        [Export]  private Area2D _clickArea;
 
         public PlayerData Player;
         public PlayerCard[] Others;
@@ -29,21 +29,6 @@ namespace gpnt.scripts.player {
         private bool _touched;
         
         public override void _Ready() {
-            _accessories = GetNode<Node2D>("Node2D/Accessories");
-            
-            _hatAccessories = _accessories.GetNode<Node2D>("HatAccessories");
-            _faceAccessories = _accessories.GetNode<Node2D>("FaceAccessories");
-            _bodyAccessories = _accessories.GetNode<Node2D>("BodyAccessories");
-            
-            _eyesL = _accessories.GetNode<Sprite2D>("EyesL");
-            _eyesR = _accessories.GetNode<Sprite2D>("EyesR");
-
-            _body = GetNode<Sprite2D>("Node2D/Body");
-            _head = GetNode<Sprite2D>("Node2D/Head");
-            _headHappy = GetNode<Sprite2D>("Node2D/Happy");
-            
-            _clickArea = GetNode<Area2D>("Node2D/ClickArea");
-            
             SetAccessories([0, 0, 0], Colors.White);
         }
         

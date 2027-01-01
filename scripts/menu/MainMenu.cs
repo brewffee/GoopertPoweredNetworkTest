@@ -19,7 +19,7 @@ namespace gpnt.scripts.menu {
         [Export] private LineEdit _hostPortField;
         [Export] private Button _hostButton;
         
-        [Export] private Button _disconnectButton;
+        [Export] private Button _cancelButton;
         [Export] private Label _statusLabel;
         
         [Export] private HSlider _masterSlider;
@@ -60,7 +60,7 @@ namespace gpnt.scripts.menu {
             _hostButton.Pressed += OnHostButtonPressed;
             _connectButton.Pressed += OnJoinButtonPressed;
             _quickJoinButton.Pressed += OnQuickJoinButtonPressed;
-            _disconnectButton.Pressed += OnDisconnectButtonPressed;
+            _cancelButton.Pressed += OnCancelButtonPressed;
 
             _masterSlider.ValueChanged += value => Gpnt.Settings.MasterVolume = (int) value;
             _musicSlider.ValueChanged += value => Gpnt.Settings.MusicVolume = (int) value;
@@ -190,7 +190,7 @@ namespace gpnt.scripts.menu {
             Gpnt.Notify("Could not connect to server!");
         }
 
-        private void OnDisconnectButtonPressed() {
+        private void OnCancelButtonPressed() {
             Gpnt.MultiplayerManager.Disconnect();
             SetUiConnectionStatus(false);
             _statusLabel.SetText("Ready");
@@ -229,8 +229,8 @@ namespace gpnt.scripts.menu {
             _connectButton.Disabled = connecting;
             _quickJoinButton.Disabled = connecting;
 
-            _disconnectButton.Visible = connecting;
-            _disconnectButton.Disabled = !connecting;
+            _cancelButton.Visible = connecting;
+            _cancelButton.Disabled = !connecting;
         }
     }
 }

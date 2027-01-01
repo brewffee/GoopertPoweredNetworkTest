@@ -10,10 +10,10 @@ namespace gpnt.scripts.ui {
         [Export] private Control _songInfoContainer;
         [Export] private Label _songInfo;
         
+        [Export] private Label _buildInfo;
+        
         private Tween _songInfoTween;
         private Vector2 _songInfoPosition;
-        
-        [Export] private Label _buildInfo;
 
         public override void _Ready() {
             _songInfoPosition = _songInfoContainer.Position;
