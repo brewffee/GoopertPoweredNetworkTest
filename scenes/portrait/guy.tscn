@@ -96,13 +96,13 @@ texture = ExtResource("13_clx6t")
 
 [node name="EyesL" type="Sprite2D" parent="Node2D/Accessories" unique_id=129769802]
 visible = false
-z_index = 32
+z_index = 3
 position = Vector2(414, 485)
 texture = ExtResource("2_icuqr")
 
 [node name="EyesR" type="Sprite2D" parent="Node2D/Accessories" unique_id=1024590492]
 visible = false
-z_index = 32
+z_index = 3
 position = Vector2(414, 485)
 texture = ExtResource("2_icuqr")
 flip_h = true

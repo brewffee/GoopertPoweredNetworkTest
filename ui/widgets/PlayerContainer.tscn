@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" uid="uid://5cvx2wp1wnsl" path="res://scripts/player/PlayerCard.cs" id="1_bub5l"]
 [ext_resource type="PackedScene" uid="uid://dbfwerc8tgiuj" path="res://scenes/portrait/guy.tscn" id="1_u51re"]
+[ext_resource type="Texture2D" uid="uid://d4d82qjdw85ay" path="res://icons/crown.png" id="2_5jf8f"]
+[ext_resource type="Texture2D" uid="uid://bjcqhbjolukkl" path="res://icons/net-ok.png" id="4_x36nx"]
+[ext_resource type="Texture2D" uid="uid://beye1dm4opbor" path="res://icons/net-mid.png" id="5_bgc7u"]
+[ext_resource type="Texture2D" uid="uid://bv5od8p3pu2pv" path="res://icons/net-bad.png" id="6_dk5i6"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x36nx"]
 bg_color = Color(0, 0, 0, 0.6)
@@ -49,18 +53,26 @@ corner_detail = 1
 [sub_resource type="LabelSettings" id="LabelSettings_5jf8f"]
 font_size = 32
 
-[node name="P1Container" type="PanelContainer" unique_id=676435851 node_paths=PackedStringArray("_playerNameplate", "_playerName", "_playerMenu", "_playerPortrait", "_playerReady", "_playerWaiting")]
+[sub_resource type="LabelSettings" id="LabelSettings_iylfj"]
+font_size = 12
+
+[node name="P1Container" type="PanelContainer" unique_id=676435851 node_paths=PackedStringArray("_hostCrown", "_hostSpacer", "_playerNameplate", "_playerName", "_pmSpacer", "_playerMenu", "_playerPortrait", "_playerReady", "_playerWaiting", "_pingContainer", "_pingDisplay")]
 custom_minimum_size = Vector2(196, 240)
 size_flags_horizontal = 4
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBoxFlat_x36nx")
 script = ExtResource("1_bub5l")
+_hostCrown = NodePath("MarginContainer2/PlayerNameplate/HostCrown")
+_hostSpacer = NodePath("MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer/HostSpacing")
 _playerNameplate = NodePath("MarginContainer2/PlayerNameplate")
 _playerName = NodePath("MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer/PlayerName")
+_pmSpacer = NodePath("MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer/Spacer")
 _playerMenu = NodePath("MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer/MarginContainer/PlayerMenu")
 _playerPortrait = NodePath("PortraitContainer/guy")
 _playerReady = NodePath("PortraitContainer/ReadyContainer")
 _playerWaiting = NodePath("PortraitContainer/WaitingLabel")
+_pingContainer = NodePath("MarginContainer/HBoxContainer/MarginContainer2/HBoxContainer/PingIconContainer")
+_pingDisplay = NodePath("MarginContainer/HBoxContainer/MarginContainer2/HBoxContainer/PingLabel")
 
 [node name="MarginContainer2" type="MarginContainer" parent="." unique_id=802836412]
 z_index = 48
@@ -84,7 +96,8 @@ theme_override_constants/margin_bottom = 4
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer2/PlayerNameplate/MarginContainer" unique_id=1014616202]
 layout_mode = 2
 
-[node name="HostIcon" type="TextureRect" parent="MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer" unique_id=1337050457]
+[node name="HostSpacing" type="Control" parent="MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer" unique_id=1878609343]
+visible = false
 layout_mode = 2
 
 [node name="PlayerName" type="Label" parent="MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer" unique_id=16498907]
@@ -96,12 +109,12 @@ text_overrun_behavior = 3
 
 [node name="Spacer" type="MarginContainer" parent="MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer" unique_id=1931535479]
 layout_mode = 2
-theme_override_constants/margin_left = 10
+theme_override_constants/margin_left = 8
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer2/PlayerNameplate/MarginContainer/HBoxContainer" unique_id=1089915777]
 layout_mode = 2
-theme_override_constants/margin_left = -20
-theme_override_constants/margin_top = -6
+theme_override_constants/margin_left = -24
+theme_override_constants/margin_top = -2
 theme_override_constants/margin_right = -10
 theme_override_constants/margin_bottom = -6
 
@@ -111,8 +124,22 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_emly4")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_emly4")
 theme_override_styles/hover = SubResource("StyleBoxFlat_emly4")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_emly4")
-text = "E"
-flat = false
+text = " +"
+
+[node name="HostCrown" type="MarginContainer" parent="MarginContainer2/PlayerNameplate" unique_id=666035080]
+visible = false
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/margin_left = -26
+theme_override_constants/margin_top = -14
+theme_override_constants/margin_bottom = 10
+
+[node name="TextureRect" type="TextureRect" parent="MarginContainer2/PlayerNameplate/HostCrown" unique_id=1367027523]
+layout_mode = 2
+texture = ExtResource("2_5jf8f")
+expand_mode = 2
+stretch_mode = 4
 
 [node name="PortraitContainer" type="CenterContainer" parent="." unique_id=1901836137]
 layout_mode = 2
@@ -144,15 +171,71 @@ text = "Waiting..."
 layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1433023383]
-visible = false
 z_index = 48
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 8
-theme_override_constants/margin_left = 2
+theme_override_constants/margin_left = 4
 theme_override_constants/margin_right = 2
 theme_override_constants/margin_bottom = 2
 
-[node name="Button" type="Button" parent="MarginContainer" unique_id=1252942813]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=672276819]
 layout_mode = 2
-text = "Customize"
+
+[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer/HBoxContainer" unique_id=2060908205]
+custom_minimum_size = Vector2(0, 25)
+layout_mode = 2
+theme_override_constants/margin_right = -2
+theme_override_constants/margin_bottom = -4
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer/MarginContainer2" unique_id=1015073903]
+layout_mode = 2
+
+[node name="PingIconContainer" type="MarginContainer" parent="MarginContainer/HBoxContainer/MarginContainer2/HBoxContainer" unique_id=2017835789]
+layout_mode = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = -2
+theme_override_constants/margin_bottom = 2
+
+[node name="PingIcon" type="TextureRect" parent="MarginContainer/HBoxContainer/MarginContainer2/HBoxContainer/PingIconContainer" unique_id=1589811588]
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+texture = ExtResource("4_x36nx")
+expand_mode = 4
+stretch_mode = 5
+
+[node name="PingIcon2" type="TextureRect" parent="MarginContainer/HBoxContainer/MarginContainer2/HBoxContainer/PingIconContainer" unique_id=722655746]
+visible = false
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+texture = ExtResource("5_bgc7u")
+expand_mode = 4
+stretch_mode = 5
+
+[node name="PingIcon3" type="TextureRect" parent="MarginContainer/HBoxContainer/MarginContainer2/HBoxContainer/PingIconContainer" unique_id=1978242751]
+visible = false
+custom_minimum_size = Vector2(12, 0)
+layout_mode = 2
+texture = ExtResource("6_dk5i6")
+expand_mode = 4
+stretch_mode = 5
+
+[node name="PingLabel" type="Label" parent="MarginContainer/HBoxContainer/MarginContainer2/HBoxContainer" unique_id=909918777]
+layout_mode = 2
+size_flags_vertical = 1
+text = "0ms"
+label_settings = SubResource("LabelSettings_iylfj")
+vertical_alignment = 1
+
+[node name="Button" type="Button" parent="MarginContainer/HBoxContainer" unique_id=1252942813]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Color"
+
+[node name="Button2" type="Button" parent="MarginContainer/HBoxContainer" unique_id=1568773259]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Fit"
