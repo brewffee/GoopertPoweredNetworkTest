@@ -1,10 +1,10 @@
 ﻿using Godot;
-
+using gpnt.scripts.player;
 using static Godot.DisplayServer;
 using static Godot.AudioServer;
 
 namespace gpnt.scripts {
-    // todo: resolution, menu, unfocused audio prefs
+    // todo: resolution, menu
     public partial class Settings: Node {
         private string _username;
         
@@ -20,8 +20,7 @@ namespace gpnt.scripts {
         public string Username {
             get => _username;
             set {
-                _username = value.Trim();
-                if (_username.Length > 32) _username = _username[..32];
+                _username = PlayerData.NormalizeUsername(value);
                 SaveSettings(false);
             }
         }

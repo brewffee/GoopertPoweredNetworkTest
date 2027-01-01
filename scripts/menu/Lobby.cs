@@ -90,14 +90,8 @@ namespace gpnt.scripts.menu {
             
             _setUsernameButton.Pressed += async () => {
                 string username = _usernameField.Text;
-                string previousName = Gpnt.PlayerManager.LocalPlayer.Username;
                 Gpnt.PlayerManager.SetUsername(username);
                 Gpnt.Settings.Username = username;
-                
-                await Task.Delay(80); // todo: should get feedback immediately
-                if (Gpnt.PlayerManager.LocalPlayer.Username != previousName) {
-                    Gpnt.Notify($"Changed name to {Gpnt.PlayerManager.LocalPlayer.Username}");
-                }
             };
             
             _randomizeButton.Pressed += OnRandomizePressed;

@@ -49,6 +49,7 @@ namespace gpnt {
         private static readonly HashSet<string> _pendingTransitions = [];
 
         public override void _Initialize() { 
+            Logger.Log($"running release: {(OS.IsDebugBuild() ? "debug" : "release")}");
             Logger.Log("we up we up!");
         }
 

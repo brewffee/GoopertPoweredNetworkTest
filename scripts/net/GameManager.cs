@@ -10,7 +10,7 @@ namespace gpnt.scripts.net {
         private const int CLOCK_SYNC_SAMPLES = 4;
         private const long CLOCK_SYNC_INTERVAL = 100_000;
         private const long START_DELAY_USEC = 3_000_000; 
-        private const int TIMEOUT_WAIT = 30; // todo
+        private const long TIMEOUT_WAIT_USEC = 30_000_000;
         
         private Game _activeGame;
         private long _loadTimer;
@@ -74,7 +74,7 @@ namespace gpnt.scripts.net {
             Gpnt.Logger.Log($"starting game {selectedGame.Name} ({selectedGame.Id})");
             
             _loadedPlayers.Clear();
-            _loadTimer = (long) Time.GetTicksUsec() + TIMEOUT_WAIT * 1000000L;
+            _loadTimer = (long) Time.GetTicksUsec() + TIMEOUT_WAIT_USEC;
             
             Gpnt.MultiplayerManager.SetSessionState(Session.Loading);
             this.SendRpc(MethodName.BeginGameLoad, selectedGame.Id);
@@ -180,7 +180,7 @@ namespace gpnt.scripts.net {
             
             long[] missing = [.. Gpnt.PlayerManager.Players.Keys.Where(peerId => !_loadedPlayers.Contains(peerId))];
             
-            Gpnt.Logger.Log($"loading timed out after {TIMEOUT_WAIT}, kicking the chuds");
+            Gpnt.Logger.Log($"loading timed out after {TIMEOUT_WAIT_USEC / 1_000_000}s, kicking the chuds");
             Gpnt.Logger.Log($"safe: [{string.Join(", ", _loadedPlayers)}], chuds: [{string.Join(", ", missing)}]");
             
             foreach (long peerId in missing) DisconnectUnloadedPlayer(peerId);

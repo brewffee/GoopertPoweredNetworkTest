@@ -110,7 +110,6 @@ namespace gpnt.scripts.player {
             _player = player;
             _playerPortrait.Player = player;
 
-            // todo: restrict color globally
             Color textColor = player.Color.Luminance > 0.58f ? player.Color.Darkened(0.72f) : Colors.White;
             Color darkened = player.Color.Darkened(0.8f);
             Color border = player.Color.Darkened(0.3f);
@@ -150,6 +149,7 @@ namespace gpnt.scripts.player {
             _player = player;
             _playerReady.Visible = player.IsReady;
             _playerPortrait.SetHappy(player.IsReady);
+            _playerMenu.Visible = !player.IsReady;
         }
 
         private void SetHost(bool isHost) {

@@ -229,7 +229,7 @@ layout_mode = 2
 text = "Game:"
 
 [node name="GamePicker" type="OptionButton" parent="MarginContainer2/VBoxContainer/HBoxContainer2/VBoxContainer/MarginContainer/PanelContainer/HBoxContainer" unique_id=24903789]
-custom_minimum_size = Vector2(160, 25)
+custom_minimum_size = Vector2(180, 25)
 layout_mode = 2
 
 [node name="GameInfoPanel" type="PanelContainer" parent="MarginContainer2/VBoxContainer/HBoxContainer2/VBoxContainer" unique_id=2057516058]

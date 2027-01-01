@@ -196,7 +196,7 @@ namespace gpnt.scripts.net {
             PlayerChanged?.Invoke(player, PlayerChange.Slot);
         }
 
-        public void SetUsername(string username) {
+        public void SetUsername(string username, bool initial = false) {
             username = PlayerData.NormalizeUsername(username);
             
             if (!Multiplayer.HasMultiplayerPeer()) return;
@@ -205,35 +205,41 @@ namespace gpnt.scripts.net {
                 long peerId = Multiplayer.GetUniqueId();
                 if (!Players.ContainsKey(peerId)) return;
                 
-                ApplyUsername(peerId, username);
+                ApplyUsername(peerId, username, initial);
             } else {
-                this.SendRpcId(1, MethodName.RequestUsername, username);
+                this.SendRpcId(1, MethodName.RequestUsername, username, initial);
             }
         }
 
         [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
-        private void RequestUsername(string username) {
-            this.LogRpcReceived(MethodName.RequestUsername, username);
+        private void RequestUsername(string username, bool initial) {
+            this.LogRpcReceived(MethodName.RequestUsername, username, initial);
             if (!Multiplayer.IsServer()) return;
             
             long senderId = Multiplayer.GetRemoteSenderId();
             if (!Players.ContainsKey(senderId)) return;
             
-            ApplyUsername(senderId, username);
+            ApplyUsername(senderId, username, initial);
         }
 
-        private void ApplyUsername(long peerId, string username) {
+        private void ApplyUsername(long peerId, string username, bool initial) {
             if (!Players.TryGetValue(peerId, out PlayerData player)) return;
             if (username.Length > 32) {
                 Gpnt.Logger.Log($"{peerId} is looking big and round today, lets maybe not do that...");
                 return;
             }
-            
+
+            string previous = player.Username;
             player.Username = username; // setter automatically validates username
             username = player.Username;
             
             string basename = username;
             int dupe = 1;
+
+            // host changed own name
+            if (!initial && peerId == LocalPlayer.PeerId && previous != username) {
+                Gpnt.Notify($"Changed name to {Gpnt.PlayerManager.LocalPlayer.Username}");
+            }
             
             while (Players.Any(e => e.Key != peerId && e.Value.Username == username)) {
                 dupe++;
@@ -244,7 +250,7 @@ namespace gpnt.scripts.net {
             
             player.Username = username;
             
-            this.SendRpc(MethodName.ReceiveUsername, peerId, username);
+            this.SendRpc(MethodName.ReceiveUsername, peerId, previous, username, initial);
             PlayerChanged?.Invoke(player, PlayerChange.Username);
             
             if (!_pendingSetup.Remove(peerId)) return;
@@ -261,9 +267,14 @@ namespace gpnt.scripts.net {
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority)]
-        private void ReceiveUsername(long peerId, string username) {
-            this.LogRpcReceived(MethodName.ReceiveUsername, peerId, username);
+        private void ReceiveUsername(long peerId, string previous, string username, bool initial) {
+            this.LogRpcReceived(MethodName.ReceiveUsername, peerId, username, initial);
             if (!Players.TryGetValue(peerId, out PlayerData player)) return;
+            
+            // client changed own name
+            if (!initial && peerId == LocalPlayer.PeerId && previous != username) {
+                Gpnt.Notify($"Changed name to {Gpnt.PlayerManager.LocalPlayer.Username}");
+            }
             
             player.Username = username;
             PlayerChanged?.Invoke(player, PlayerChange.Username);

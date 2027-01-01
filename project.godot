@@ -42,6 +42,7 @@ Cursor="*uid://bjpcpypswidl1"
 
 [display]
 
+window/size/resizable=false
 window/stretch/mode="canvas_items"
 window/vsync/vsync_mode=0
 mouse_cursor/custom_image="uid://dgwwve8xffmk3"

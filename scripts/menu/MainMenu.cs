@@ -32,6 +32,7 @@ namespace gpnt.scripts.menu {
         [Export] private Button _soundTestButton;
         
         private bool _soundTest;
+        private AudioStreamPlayer _soundTestPlayer;
 
         public override void _Ready() {
             Gpnt.MultiplayerManager.Connected += OnConnectedToServer;
@@ -84,8 +85,6 @@ namespace gpnt.scripts.menu {
             
             if (!Gpnt.AudioManager.IsPlayingMusic()) Gpnt.AudioManager.PlayRandomSongFromSelection("menu");
             Gpnt.Cursor.UpdateColor(Gpnt.MENU_COLOR);
-            
-            Gpnt.Logger.Log($"running release: {(OS.IsDebugBuild() ? "debug" : "release")}");
         }
 
         public override void _ExitTree() {
@@ -116,7 +115,7 @@ namespace gpnt.scripts.menu {
             
             if (Gpnt.MultiplayerManager.Host(playerCount, port) != Error.Ok) return;
             
-            Gpnt.PlayerManager.SetUsername(_usernameField.Text);
+            Gpnt.PlayerManager.SetUsername(_usernameField.Text, true);
 
             SetUiConnectionStatus(true);
             _statusLabel.SetText("Creating server...");
@@ -168,7 +167,7 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnConnectedToServer() {
-            Gpnt.PlayerManager.SetUsername(_usernameField.Text);
+            Gpnt.PlayerManager.SetUsername(_usernameField.Text, true);
             _statusLabel.SetText("Connection established");
         }
 
@@ -207,13 +206,13 @@ namespace gpnt.scripts.menu {
 
         private void OnSoundTestButtonPressed() {
             if (!_soundTest) {
-                Gpnt.AudioManager.PlaySound("soundtest");
+                _soundTestPlayer = Gpnt.AudioManager.PlaySound("soundtest");
                 
                 _soundTestButton.Text = "Stop Sound Test";
                 _soundTest = true;
                 Gpnt.Notify("Hi markiplier", 3000, () => Gpnt.AudioManager.PlaySound("hello"));
             } else {
-                Gpnt.AudioManager.StopAllSounds(); // todo: stop specific sound
+                Gpnt.AudioManager.StopSound(_soundTestPlayer);
                 
                 _soundTestButton.Text = "Play Sound Test";
                 _soundTest = false;

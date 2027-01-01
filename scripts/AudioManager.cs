@@ -51,30 +51,36 @@ namespace gpnt.scripts {
             _musicPlayer.Stop();
         }
         
-        public void PlaySound(string filename) {
+        public AudioStreamPlayer PlaySound(string filename) {
             AudioStream stream = GD.Load<AudioStream>($"res://sound/{filename}.wav");
             if (stream == null) {
                 Gpnt.Logger.Error($"could not load sound {filename}.wav");
-                return;
+                return null;
             }
             
-            PlaySound(stream);
+            return PlaySound(stream);
         }
 
-        public void PlaySound(AudioStream stream) {
+        public AudioStreamPlayer PlaySound(AudioStream stream) {
             if (stream == null) {
                 Gpnt.Logger.Error($"reveived a null stream, cant play that shit");
-                return;
+                return null;
             }
             
             AudioStreamPlayer sfxPlayer = _sfxPlayers.FirstOrDefault(p => !p.IsPlaying());
             if (sfxPlayer == null) {
                 Gpnt.Logger.Error("cant find someone willing to play that");
-                return;
+                return null;
             }
             
             sfxPlayer.Stream = stream;
             sfxPlayer.Play();
+
+            return sfxPlayer;
+        }
+
+        public void StopSound(AudioStreamPlayer sfxPlayer) {
+            sfxPlayer?.Stop();
         }
 
         public void StopAllSounds() {
