@@ -2,6 +2,7 @@
 using System.Linq;
 using Godot;
 using Godot.Collections;
+using gpnt.scripts.debug;
 using gpnt.scripts.game;
 
 namespace gpnt.scripts.net {
@@ -47,14 +48,14 @@ namespace gpnt.scripts.net {
             
             if (Gpnt.PlayerManager.Players.Count >= RoomSize) {
                 Gpnt.Logger.Log($"sorry {id}, but the room's full. cya");
-                RpcId(id, MethodName.RejectJoin, $"that lobby's too big and round for the {RoomSize + 1} of yous");
+                this.SendRpcId(id, MethodName.RejectJoin, $"that lobby's too big and round for the {RoomSize + 1} of yous");
                 _rejectedPeers[id] = (long) Time.GetTicksUsec() + REJEC_TIMEOUT_USEC;
                 return;
             }
 
             if (Gpnt.MultiplayerManager.SessionState != Session.Lobby) {
                 Gpnt.Logger.Log("looks like they're partying without you");
-                RpcId(id, MethodName.RejectJoin, $"a game is already in progress!");
+                this.SendRpcId(id, MethodName.RejectJoin, $"a game is already in progress!");
                 _rejectedPeers[id] = (long) Time.GetTicksUsec() + REJEC_TIMEOUT_USEC;
                 return;
             }
@@ -64,9 +65,9 @@ namespace gpnt.scripts.net {
             Gpnt.MultiplayerManager.SendSessionState(id);
             Gpnt.PlayerManager.SendInitialPlayerList(id);
 
-            RpcId(id, MethodName.AcceptJoin);
-            RpcId(id, MethodName.ReceiveRoomSize, RoomSize);
-            RpcId(id, MethodName.ReceiveGameSettings, SelectedGame.Id, InputDelayEnabled, InputDelayMs);
+            this.SendRpcId(id, MethodName.AcceptJoin);
+            this.SendRpcId(id, MethodName.ReceiveRoomSize, RoomSize);
+            this.SendRpcId(id, MethodName.ReceiveGameSettings, SelectedGame.Id, InputDelayEnabled, InputDelayMs);
             
             Gpnt.Logger.Log($"letting {id} into the looby ({Gpnt.PlayerManager.Players.Count}/{RoomSize})");
         }
@@ -85,7 +86,7 @@ namespace gpnt.scripts.net {
             
             RoomSize = size;
             RoomSizeChanged?.Invoke();
-            Rpc(MethodName.ReceiveRoomSize, size);
+            this.SendRpc(MethodName.ReceiveRoomSize, size);
         }
         
         public void SetGameSettings(GameInfo game, bool delayEnabled, int delayMs) {
@@ -98,7 +99,7 @@ namespace gpnt.scripts.net {
             InputDelayMs = Math.Max(0, delayMs);
             
             SettingsChanged?.Invoke();
-            Rpc(MethodName.ReceiveGameSettings, SelectedGame.Id, InputDelayEnabled, InputDelayMs);
+            this.SendRpc(MethodName.ReceiveGameSettings, SelectedGame.Id, InputDelayEnabled, InputDelayMs);
         }
         
         public void SetPlayerReady(bool ready) {
@@ -107,7 +108,7 @@ namespace gpnt.scripts.net {
             if (Multiplayer.IsServer()) {
                 ApplyReadyState(Multiplayer.GetUniqueId(), ready);
             } else {
-                RpcId(1, MethodName.RequestReadyState, ready);
+                this.SendRpcId(1, MethodName.RequestReadyState, ready);
             }
         }
         
@@ -122,6 +123,7 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceiveRoomSize(int roomSize) {
+            this.LogRpcReceived(MethodName.ReceiveRoomSize);
             Gpnt.Logger.Log($"received room size: {roomSize}");
             
             RoomSize = roomSize;
@@ -130,6 +132,7 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceiveGameSettings(int game, bool delayEnabled, int delayMs) {
+            this.LogRpcReceived(MethodName.ReceiveGameSettings, game, delayEnabled, delayMs);
             GameInfo selectedGame = GameModes.GetGameById(game);
             if (selectedGame == null) return;
             
@@ -142,16 +145,18 @@ namespace gpnt.scripts.net {
 
         [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void RejectJoin(string reason) {
+            this.LogRpcReceived(MethodName.RejectJoin, reason);
             Gpnt.Logger.Error($"cant join, {reason}");
             
             Gpnt.MultiplayerManager.SetDisconnectReason(MultiplayerManager.DisconnectReason.JoinRejected, reason);
             JoinRejected?.Invoke(reason);
             
-            RpcId(1, MethodName.AcknowledgeRejection);
+            this.SendRpcId(1, MethodName.AcknowledgeRejection);
         }
 
         [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void AcknowledgeRejection() {
+            this.LogRpcReceived(MethodName.AcknowledgeRejection);
             if (!Multiplayer.IsServer()) return;
             
             int senderId = Multiplayer.GetRemoteSenderId();
@@ -165,12 +170,14 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void AcceptJoin() {
+            this.LogRpcReceived(MethodName.AcceptJoin);
             Gpnt.Logger.Log("host is happy to let you in");
             JoinedLobby?.Invoke();
         }
         
         [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
         private void RequestReadyState(bool ready) {
+            this.LogRpcReceived(MethodName.RequestReadyState, ready);
             if (!Multiplayer.IsServer() || Gpnt.MultiplayerManager.SessionState != Session.Lobby) return;
             
             long senderId = Multiplayer.GetRemoteSenderId();

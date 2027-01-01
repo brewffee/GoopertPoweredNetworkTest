@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using gpnt.scripts.debug;
 using gpnt.scripts.game;
 
 namespace gpnt.scripts.net {
@@ -76,7 +77,7 @@ namespace gpnt.scripts.net {
             _loadTimer = (long) Time.GetTicksUsec() + TIMEOUT_WAIT * 1000000L;
             
             Gpnt.MultiplayerManager.SetSessionState(Session.Loading);
-            Rpc(MethodName.BeginGameLoad, selectedGame.Id);
+            this.SendRpc(MethodName.BeginGameLoad, selectedGame.Id);
         }
         
         public void NotifyGameLoaded(Game instance) {
@@ -87,12 +88,14 @@ namespace gpnt.scripts.net {
             if (Multiplayer.IsServer()) {
                 RegisterLoadedPlayer(1);
             } else {
-                RpcId(1, MethodName.RequestGameLoaded);
+                this.SendRpcId(1, MethodName.RequestGameLoaded);
             }
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private async void BeginGameLoad(int gameId) {
+            this.LogRpcReceived(MethodName.BeginGameLoad, gameId);
+
             GameInfo gameInfo = GameModes.GetGameById(gameId);
             if (gameInfo == null) {
                 Gpnt.Logger.Error($"received a weeird game id, that's not right: {gameId}");
@@ -109,12 +112,13 @@ namespace gpnt.scripts.net {
             if (Multiplayer.IsServer()) {
                 AbortGameStart();
             } else {
-                RpcId(1, MethodName.ReportGameLoadFailure, (int) error);
+                this.SendRpcId(1, MethodName.ReportGameLoadFailure, (int) error);
             }
         }
         
         [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void RequestGameLoaded() {
+            this.LogRpcReceived(MethodName.RequestGameLoaded);
             if (!Multiplayer.IsServer() || Gpnt.MultiplayerManager.SessionState != Session.Loading) return;
             RegisterLoadedPlayer(Multiplayer.GetRemoteSenderId());
         }
@@ -130,6 +134,7 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReportGameLoadFailure(int error) {
+            this.LogRpcReceived(MethodName.ReportGameLoadFailure, error);
             if (!Multiplayer.IsServer() || Gpnt.MultiplayerManager.SessionState != Session.Loading) return;
             
             long sender = Multiplayer.GetRemoteSenderId();
@@ -200,7 +205,7 @@ namespace gpnt.scripts.net {
             
             Gpnt.Logger.Log("game start aborted");
             SendPlayerData();
-            Rpc(MethodName.ReturnToLobby);
+            this.SendRpc(MethodName.ReturnToLobby);
         }
 
         private void SendPlayerData() {
@@ -244,22 +249,24 @@ namespace gpnt.scripts.net {
                 peer.HostTimestampUsec = now;
                 peer.NextRequestUsec = now + CLOCK_SYNC_INTERVAL;
                 
-                RpcId(peerId, MethodName.ReceiveClockSyncRequest, sampleId);
+                this.SendRpcId(peerId, MethodName.ReceiveClockSyncRequest, sampleId);
             }
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReceiveClockSyncRequest(int sampleId) {
+            this.LogRpcReceived(MethodName.ReceiveClockSyncRequest, sampleId);
             if (Multiplayer.IsServer()) return;
             
             long t2 = (long) Time.GetTicksUsec();
             long t3 = (long) Time.GetTicksUsec();
             
-            RpcId(1, MethodName.ReceiveClockSyncResponse, sampleId, t2, t3);
+            this.SendRpcId(1, MethodName.ReceiveClockSyncResponse, sampleId, t2, t3);
         }
         
         [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReceiveClockSyncResponse(int sampleId, long t2, long t3) {
+            this.LogRpcReceived(MethodName.ReceiveClockSyncResponse, sampleId, t2, t3);
             if (!Multiplayer.IsServer()) return;
             
             long peerId = Multiplayer.GetRemoteSenderId();
@@ -311,7 +318,7 @@ namespace gpnt.scripts.net {
             foreach (KeyValuePair<long,ClockSyncPeer> entry in _clockSyncPeers) {
                 Gpnt.Logger.Log($"peer {entry.Key}: offset {entry.Value.BestOffsetUsec / 1000:f2}ms");
                 
-                RpcId(entry.Key, MethodName.ReceiveClockSyncComplete, entry.Value.BestOffsetUsec, entry.Value.BestRttUsec);
+                this.SendRpcId(entry.Key, MethodName.ReceiveClockSyncComplete, entry.Value.BestOffsetUsec, entry.Value.BestRttUsec);
             }
             
             ScheduleGameStart();
@@ -319,6 +326,7 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReceiveClockSyncComplete(long offsetUsec, long rttUsec) {
+            this.LogRpcReceived(MethodName.ReceiveClockSyncComplete, offsetUsec, rttUsec);
             if (Multiplayer.IsServer()) return;
             
             Gpnt.Logger.Log($"clock synced with host: offset {offsetUsec / 1000:f2}ms, best rtt {rttUsec / 1000:f2}ms");
@@ -333,7 +341,7 @@ namespace gpnt.scripts.net {
             
             foreach ((long peerId, ClockSyncPeer peer) in _clockSyncPeers) {
                 long clientStartUsec = _scheduledStartUsec + peer.BestOffsetUsec;
-                RpcId(peerId, MethodName.ReceiveScheduledStart, clientStartUsec);
+                this.SendRpcId(peerId, MethodName.ReceiveScheduledStart, clientStartUsec);
             }
             
             StartAtScheduledTime(_scheduledStartUsec);
@@ -341,6 +349,7 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReceiveScheduledStart(long startTimeUsec) {
+            this.LogRpcReceived(MethodName.ReceiveScheduledStart, startTimeUsec);
             if (Multiplayer.IsServer()) return;
             
             StartAtScheduledTime(startTimeUsec);
@@ -373,12 +382,13 @@ namespace gpnt.scripts.net {
             if (Multiplayer.IsServer()) {
                 RegisterFinishedPlayer(Multiplayer.GetUniqueId());
             } else {
-                RpcId(1, MethodName.ReceiveGameFinished);
+                this.SendRpcId(1, MethodName.ReceiveGameFinished);
             }
         }
         
         [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReceiveGameFinished() {
+            this.LogRpcReceived(MethodName.ReceiveGameFinished);
             long id = Multiplayer.GetRemoteSenderId();
             RegisterFinishedPlayer(id);
         }
@@ -395,11 +405,12 @@ namespace gpnt.scripts.net {
             // todo: set game end state before leaving, require player ready to leave W TIMEOUT!!!
             Gpnt.Logger.Log($"alright time to pack it up");
             SendPlayerData();
-            Rpc(MethodName.ReturnToLobby);
+            this.SendRpc(MethodName.ReturnToLobby);
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReturnToLobby() {
+            this.LogRpcReceived(MethodName.ReturnToLobby);
             ResetGameSession();
             Gpnt.Logger.Log("return to sender");
             

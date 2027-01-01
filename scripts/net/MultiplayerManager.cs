@@ -1,5 +1,6 @@
 ﻿using System;
 using Godot;
+using gpnt.scripts.debug;
 
 namespace gpnt.scripts.net {
     public partial class MultiplayerManager: Node {
@@ -129,12 +130,12 @@ namespace gpnt.scripts.net {
             }
             
             if (!Multiplayer.IsServer()) return;
-            Rpc(MethodName.ReceiveSessionState, (int) state);
+            this.SendRpc(MethodName.ReceiveSessionState, (int) state);
         }
         
         public void SendSessionState(long peerId) {
             if (!Multiplayer.IsServer()) return;
-            RpcId(peerId, MethodName.ReceiveSessionState, (int) SessionState);
+            this.SendRpcId(peerId, MethodName.ReceiveSessionState, (int) SessionState);
         }
 
         private void ClearSession() {
@@ -150,11 +151,13 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReceiveDisconnectReason(int reason) {
+            this.LogRpcReceived(MethodName.ReceiveDisconnectReason, reason);
             SetDisconnectReason((DisconnectReason) reason);
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReceiveSessionState(int state) {
+            this.LogRpcReceived(MethodName.ReceiveSessionState, state);
             if (!Enum.IsDefined(typeof(Session), state)) return;
             ApplySessionState((Session) state);
         }

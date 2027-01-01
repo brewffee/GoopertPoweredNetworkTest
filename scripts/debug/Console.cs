@@ -20,7 +20,7 @@ namespace gpnt.scripts.debug {
             Visible = false;
             
             foreach (Logger.LogEntry entry in Gpnt.Logger.Queue) {
-                Write(entry.Type, entry.Message, entry.Color);
+                Write(entry.Type, entry.Message, entry.SubType);
             }
             
             Gpnt.Logger.Queue.Clear();
@@ -110,10 +110,23 @@ namespace gpnt.scripts.debug {
             CallDeferred(MethodName.ScrollToBottom);
         }
         
-        public string Write(string type, string message, Color color) {
+        public string Write(Logger.LogType type, string message, Logger.LogType? subType = null) {
+            (string name, Color color) = Logger.GetLogStyle(type);
+            
             string now = $"[{DateTime.Now:HH:mm:ss}] ";
-            string formatted = $"[color=gray]{now}[/color][b][color={color.ToHtml()}][{type}][/color][/b]: {message}\n";
-            string raw = now + $"[{type}]: {message}";
+            string formatted = $"[color=gray]{now}[/color]";
+            string raw = now;
+            formatted += $"[b][color={color.ToHtml()}][{name}][/color][/b]";
+            raw += $"[{name}]";
+            
+            if (subType.HasValue) {
+                (string subName, Color subColor) = Logger.GetLogStyle(subType.Value);
+                formatted += $" [b][color={subColor.ToHtml()}][{subName}][/color][/b]";
+                raw += $" [{subName}]";
+            }
+            
+            formatted += $": {message}\n";
+            raw += $": {message}";
             
             _output.AppendText(formatted);
             if (Visible) CallDeferred(MethodName.ScrollToBottom);

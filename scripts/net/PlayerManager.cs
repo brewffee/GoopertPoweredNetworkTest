@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 using Godot.Collections;
+using gpnt.scripts.debug;
 using gpnt.scripts.player;
 
 namespace gpnt.scripts.net {
@@ -70,6 +71,7 @@ namespace gpnt.scripts.net {
         
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceivePlayerConnected(Dictionary data) {
+            this.LogRpcReceived(MethodName.ReceivePlayerConnected, data);
             PlayerData player = PlayerData.Deserialize(data);
             if (!Players.TryAdd(player.PeerId, player)) return;
             
@@ -106,20 +108,21 @@ namespace gpnt.scripts.net {
             
             if (!Multiplayer.IsServer()) return;
             
-            Rpc(MethodName.ReceivePlayerDisconnected, peerId);
-            Rpc(MethodName.NotifyPlayerLeft, player.Username);
+            this.SendRpc(MethodName.ReceivePlayerDisconnected, peerId);
+            this.SendRpc(MethodName.NotifyPlayerLeft, player.Username);
             
             foreach (PlayerData other in Players.Values.Where(other => other.Slot > player.Slot)) {
                 other.Slot--;
                 Gpnt.Logger.Log($"scooting {other.Username} to slot {other.Slot}");
                 
-                Rpc(MethodName.ReceivePlayerSlotChanged, other.PeerId, other.Slot);
+                this.SendRpc(MethodName.ReceivePlayerSlotChanged, other.PeerId, other.Slot);
                 PlayerChanged?.Invoke(other, PlayerChange.Slot);
             }
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceivePlayerDisconnected(long peerId) {
+            this.LogRpcReceived(MethodName.ReceivePlayerDisconnected, peerId);
             if (!Players.Remove(peerId, out PlayerData player)) return;
             
             PlayerDisconnected?.Invoke(player);
@@ -127,6 +130,7 @@ namespace gpnt.scripts.net {
 
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
         private void NotifyPlayerLeft(string username) {
+            this.LogRpcReceived(MethodName.NotifyPlayerLeft, username);
             Gpnt.Notify($"{username} has left the lobby", 8000);
         }
 
@@ -143,12 +147,13 @@ namespace gpnt.scripts.net {
             
             Gpnt.Logger.Log($"making {peerId} walk thee plank");
             
-            RpcId(peerId, MethodName.ReceiveKick);
+            this.SendRpcId(peerId, MethodName.ReceiveKick);
             Multiplayer.MultiplayerPeer.DisconnectPeer((int) peerId);
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void ReceiveKick() {
+            this.LogRpcReceived(MethodName.ReceiveKick);
             Gpnt.MultiplayerManager.SetDisconnectReason(MultiplayerManager.DisconnectReason.Kicked);
         }
 
@@ -174,11 +179,12 @@ namespace gpnt.scripts.net {
         public void SendInitialPlayerList(long peerId) {
             if (!Multiplayer.IsServer() || !Players.ContainsKey(peerId)) return;
 
-            RpcId(peerId, MethodName.ReceiveInitialPlayerList, PlayerData.SerializeAll(Players.Values));
+            this.SendRpcId(peerId, MethodName.ReceiveInitialPlayerList, PlayerData.SerializeAll(Players.Values));
         }
 
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceiveInitialPlayerList(Array<Dictionary> list) {
+            this.LogRpcReceived(MethodName.ReceiveInitialPlayerList, list);
             Players = PlayerData.DeserializeAll(list).ToDictionary(player => player.PeerId);
             HasInitialPlayerList = true;
             PlayersInitialized?.Invoke();
@@ -186,6 +192,7 @@ namespace gpnt.scripts.net {
 
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceivePlayerSlotChanged(long peerId, int slot) {
+            this.LogRpcReceived(MethodName.ReceivePlayerSlotChanged, peerId, slot);
             if (!Players.TryGetValue(peerId, out PlayerData player)) return;
             if (player.Slot == slot) return;
 
@@ -202,12 +209,13 @@ namespace gpnt.scripts.net {
             if (Multiplayer.IsServer()) {
                 ApplyUsername(Multiplayer.GetUniqueId(), username);
             } else {
-                RpcId(1, MethodName.RequestUsername, username);
+                this.SendRpcId(1, MethodName.RequestUsername, username);
             }
         }
 
         [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
         private void RequestUsername(string username) {
+            this.LogRpcReceived(MethodName.RequestUsername, username);
             if (!Multiplayer.IsServer()) return;
             
             long senderId = Multiplayer.GetRemoteSenderId();
@@ -234,14 +242,15 @@ namespace gpnt.scripts.net {
             
             player.Username = username;
             
-            Rpc(MethodName.ReceiveUsername, peerId, username);
+            this.SendRpc(MethodName.ReceiveUsername, peerId, username);
             PlayerChanged?.Invoke(player, PlayerChange.Username);
 
-            if (_pendingSetup.Remove(peerId)) Rpc(MethodName.NotifyPlayerJoined, player.Username, player.PeerId);
+            if (_pendingSetup.Remove(peerId)) this.SendRpc(MethodName.NotifyPlayerJoined, player.Username, player.PeerId);
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceiveUsername(long peerId, string username) {
+            this.LogRpcReceived(MethodName.ReceiveUsername, peerId, username);
             if (!Players.TryGetValue(peerId, out PlayerData player)) return;
             
             player.Username = username;
@@ -250,6 +259,7 @@ namespace gpnt.scripts.net {
 
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
         private void NotifyPlayerJoined(string username, long peerId) {
+            this.LogRpcReceived(MethodName.NotifyPlayerJoined, username, peerId);
             if (LocalPlayer?.PeerId != peerId) Gpnt.Notify($"{username} has entered the lobby", 8000);
         }
 
@@ -278,12 +288,13 @@ namespace gpnt.scripts.net {
             if (Multiplayer.IsServer()) {
                 ApplyCustomization(Multiplayer.GetUniqueId(), ids, color);
             } else {
-                RpcId(1, MethodName.RequestCustomization, ids, color);
+                this.SendRpcId(1, MethodName.RequestCustomization, ids, color);
             }
         }
 
         [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
         private void RequestCustomization(Array<int> ids, Color color) {
+            this.LogRpcReceived(MethodName.RequestCustomization, ids, color);
             if (!Multiplayer.IsServer()) return;
             
             long senderId = Multiplayer.GetRemoteSenderId();
@@ -306,12 +317,13 @@ namespace gpnt.scripts.net {
             player.AccessoryIds = ids;
             player.Color = color;
 
-            Rpc(MethodName.ReceiveCustomization, peerId, ids, color);
+            this.SendRpc(MethodName.ReceiveCustomization, peerId, ids, color);
             PlayerChanged?.Invoke(player, PlayerChange.Customization);
         }
 
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceiveCustomization(long peerId, Array<int> ids, Color color) {
+            this.LogRpcReceived(MethodName.ReceiveCustomization, peerId, ids, color);
             if (!Players.TryGetValue(peerId, out PlayerData player)) return;
             if (ids is not { Count: 3 }) return;
 
@@ -325,12 +337,13 @@ namespace gpnt.scripts.net {
             if (!Players.TryGetValue(peerId, out PlayerData player) || player.IsReady == ready) return;
 
             player.IsReady = ready;
-            Rpc(MethodName.ReceiveReadyState, peerId, ready);
+            this.SendRpc(MethodName.ReceiveReadyState, peerId, ready);
             PlayerChanged?.Invoke(player, PlayerChange.Ready);
         }
 
         [Rpc(MultiplayerApi.RpcMode.Authority)]
         private void ReceiveReadyState(long peerId, bool ready) {
+            this.LogRpcReceived(MethodName.ReceiveReadyState, peerId, ready);
             if (!Players.TryGetValue(peerId, out PlayerData player) || player.IsReady == ready) return;
 
             player.IsReady = ready;
