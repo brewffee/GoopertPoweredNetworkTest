@@ -168,11 +168,11 @@ namespace gpnt.scripts.menu {
         }
 
         private void OnConnectedToServer() {
+            Gpnt.PlayerManager.SetUsername(_usernameField.Text);
             _statusLabel.SetText("Connection established");
         }
 
         private async void OnJoinedLobby() {
-            Gpnt.PlayerManager.SetUsername(_usernameField.Text);
             _statusLabel.SetText("Entering lobby...");
             Gpnt.Notify("Entering lobby...");
             await Gpnt.TransitionToScene(Gpnt.LOBBY_SCENE, () => Gpnt.Notify("Entered the lobby!"));

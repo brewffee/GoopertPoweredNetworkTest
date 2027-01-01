@@ -8,6 +8,7 @@ using gpnt.scripts.game;
 namespace gpnt.scripts.net {
     public partial class LobbyManager: Node {
         private const long REJEC_TIMEOUT_USEC = 1_000_000;
+        private const long SETUP_TIMEOUT_USEC = 10_000_000;
 
         public const int MIN_PLAYERS = 2;
         public const int MAX_PLAYERS = 4;
@@ -17,6 +18,7 @@ namespace gpnt.scripts.net {
         public bool InputDelayEnabled { get; private set; }
         public int InputDelayMs { get; private set; } // todo: min game + per player addition
         
+        private readonly Dictionary<long, long> _setupTimeouts = new();
         private readonly Dictionary<long, long> _rejectedPeers = new();
         
         public event Action JoinedLobby;
@@ -33,6 +35,17 @@ namespace gpnt.scripts.net {
             foreach (long peerId in _rejectedPeers.Where(entry => now >= entry.Value).Select(entry => entry.Key).ToArray()) {
                 _rejectedPeers.Remove(peerId);
                 if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) {
+                    peer.DisconnectPeer((int) peerId, true);
+                }
+            }
+            
+            foreach (long peerId in _setupTimeouts.Where(entry => now >= entry.Value).Select(entry => entry.Key).ToArray()) {
+                _setupTimeouts.Remove(peerId);
+                if (!Gpnt.PlayerManager.IsPendingSetup(peerId)) continue;
+                
+                Gpnt.Logger.Log($"hah! shit luck, cya {peerId}");
+                if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) {
+                    Gpnt.PlayerManager.RemovePlayer(peerId);
                     peer.DisconnectPeer((int) peerId, true);
                 }
             }
@@ -61,11 +74,11 @@ namespace gpnt.scripts.net {
             }
             
             Gpnt.PlayerManager.AddPlayer(id);
+            _setupTimeouts[id] = (long) Time.GetTicksUsec() + SETUP_TIMEOUT_USEC;
             
             Gpnt.MultiplayerManager.SendSessionState(id);
             Gpnt.PlayerManager.SendInitialPlayerList(id);
-
-            this.SendRpcId(id, MethodName.AcceptJoin);
+            
             this.SendRpcId(id, MethodName.ReceiveRoomSize, RoomSize);
             this.SendRpcId(id, MethodName.ReceiveGameSettings, SelectedGame.Id, InputDelayEnabled, InputDelayMs);
             
@@ -74,6 +87,7 @@ namespace gpnt.scripts.net {
         
         public void HandlePeerDisconnected(long id) {
             if (!Multiplayer.IsServer()) return;
+            _setupTimeouts.Remove(id);
             _rejectedPeers.Remove(id);
             Gpnt.GameManager.HandlePeerDisconnected(id);
         }
@@ -108,6 +122,8 @@ namespace gpnt.scripts.net {
             if (Multiplayer.IsServer()) {
                 ApplyReadyState(Multiplayer.GetUniqueId(), ready);
             } else {
+                Gpnt.Logger.Log($"Players: {string.Join(", ", Gpnt.PlayerManager.Players.Keys)}");
+                Gpnt.Logger.Log($"Connected peers: {string.Join(", ", Multiplayer.GetPeers())}");
                 this.SendRpcId(1, MethodName.RequestReadyState, ready);
             }
         }
@@ -168,6 +184,12 @@ namespace gpnt.scripts.net {
             }
         }
         
+        public void CompleteJoin(long peerId) {
+            if (!Multiplayer.IsServer()) return;
+            _setupTimeouts.Remove(peerId);
+            this.SendRpcId(peerId, MethodName.AcceptJoin);
+        }
+        
         [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
         private void AcceptJoin() {
             this.LogRpcReceived(MethodName.AcceptJoin);
@@ -183,7 +205,7 @@ namespace gpnt.scripts.net {
             long senderId = Multiplayer.GetRemoteSenderId();
             Gpnt.Logger.Log($"received ready from {senderId}: {ready}");
             
-            if (!Gpnt.PlayerManager.Players.ContainsKey(senderId)) return;
+            if (!Gpnt.PlayerManager.Players.ContainsKey(senderId) || Gpnt.PlayerManager.IsPendingSetup(senderId)) return;
             
             ApplyReadyState(senderId, ready);
         }

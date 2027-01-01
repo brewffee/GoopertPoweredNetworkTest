@@ -31,7 +31,7 @@ namespace gpnt.scripts.ui {
             float width = Mathf.Min(_panel.GetCombinedMinimumSize().X, 256f);
                 
             _panel.CustomMinimumSize = new Vector2(width, 0);
-            _content.AutowrapMode = TextServer.AutowrapMode.Word;
+            _content.SetAutowrapMode(TextServer.AutowrapMode.WordSmart);
             
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             

@@ -46,17 +46,21 @@ namespace gpnt.scripts.player {
         
         public Color Color {
             get => _color;
-            set => _color = NormalizeColor(value);
+            set => _color = NormalizeColor(SanitizeColor(value));
         }
         
         public string Username {
             get => _username;
             set {
-                string username = value?.Trim() ?? "";
-                if (string.IsNullOrEmpty(username)) username = $"Player{Slot}";
-
-                _username = username[..Math.Min(username.Length, 32)];
+                string normalized = NormalizeUsername(value);
+                if (string.IsNullOrEmpty(normalized)) normalized = $"Player{Slot}";
+                _username = normalized;
             }
+        }
+
+        public static string NormalizeUsername(string value) {
+            string username = value?.Trim() ?? "";
+            return username[..Math.Min(username.Length, 32)];
         }
 
         public static Color GetDefaultColor(int slot) {
@@ -75,6 +79,14 @@ namespace gpnt.scripts.player {
 
             float adjusted = 0.25f - 0.08f * (1f - Mathf.Exp((luminance - 0.25f) / 0.08f));
             return color.Lightened(adjusted - luminance);
+        }
+
+        private static Color SanitizeColor(Color color) {
+            return new Color(
+                float.IsFinite(color.R) ? Mathf.Clamp(color.R, 0, 1) : 0,
+                float.IsFinite(color.G) ? Mathf.Clamp(color.G, 0, 1) : 0,
+                float.IsFinite(color.B) ? Mathf.Clamp(color.B, 0, 1) : 0
+            );
         }
 
         public Dictionary Serialize() {

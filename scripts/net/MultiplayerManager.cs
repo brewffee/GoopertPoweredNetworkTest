@@ -240,10 +240,9 @@ namespace gpnt.scripts.net {
             ClearSession();
             
             _disconnectReason = DisconnectReason.None;
-            _disconnectMessage = null;
-
             NotifyDisconnect(reason, _disconnectMessage);
             Disconnected?.Invoke(reason, _disconnectMessage);
+            _disconnectMessage = null;
         }
     }
 }

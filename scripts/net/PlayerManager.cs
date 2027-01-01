@@ -20,6 +20,7 @@ namespace gpnt.scripts.net {
         public System.Collections.Generic.Dictionary<long, PlayerData> Players { get; private set; } = new();
         public PlayerData LocalPlayer => Multiplayer.MultiplayerPeer == null ? null : Players.GetValueOrDefault(Multiplayer.GetUniqueId());
         public PlayerData HostPlayer => Players.GetValueOrDefault(1);
+        public bool IsPendingSetup(long peerId) => _pendingSetup.Contains(peerId);
         
         private double _pingTimer;
         public bool HasInitialPlayerList { get; private set; }
@@ -58,15 +59,11 @@ namespace gpnt.scripts.net {
             int slot = 1;
             while (Players.Values.Any(player => player.Slot == slot)) slot++;
             
-            long[] others = [.. Players.Keys.Where(p => p != Multiplayer.GetUniqueId())];
             PlayerData player = CreatePlayer(peerId, slot);
             Players[peerId] = player;
             _pendingSetup.Add(peerId);
             
             Gpnt.Logger.Log($"added player: {peerId} slot {slot}");
-            
-            foreach (long otherId in others) RpcId(otherId, MethodName.ReceivePlayerConnected, player.Serialize());
-            PlayerConnected?.Invoke(player);
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority)]
@@ -108,8 +105,10 @@ namespace gpnt.scripts.net {
             
             if (!Multiplayer.IsServer()) return;
             
-            this.SendRpc(MethodName.ReceivePlayerDisconnected, peerId);
-            this.SendRpc(MethodName.NotifyPlayerLeft, player.Username);
+            foreach (int otherId in Multiplayer.GetPeers().Where(id => id != peerId)) {
+                this.SendRpcId(otherId, MethodName.ReceivePlayerDisconnected, peerId);
+                this.SendRpcId(otherId, MethodName.NotifyPlayerLeft, player.Username);
+            }
             
             foreach (PlayerData other in Players.Values.Where(other => other.Slot > player.Slot)) {
                 other.Slot--;
@@ -167,15 +166,14 @@ namespace gpnt.scripts.net {
                 peerId = 1;
             }
             
+            if (!Multiplayer.GetPeers().Contains((int) peerId)) return -1;
+
             ENetPacketPeer peer = enet.GetPeer((int) peerId);
-            
             if (peer == null || !peer.IsActive()) return -1;
             
-            return (int) peer.GetStatistic(
-                ENetPacketPeer.PeerStatistic.LastRoundTripTime
-            );
+            return (int) peer.GetStatistic(ENetPacketPeer.PeerStatistic.LastRoundTripTime);
         }
-
+        
         public void SendInitialPlayerList(long peerId) {
             if (!Multiplayer.IsServer() || !Players.ContainsKey(peerId)) return;
 
@@ -201,13 +199,15 @@ namespace gpnt.scripts.net {
         }
 
         public void SetUsername(string username) {
-            // todo: reject same name
-            if (LocalPlayer == null) return;
-            username = username.Trim();
-            if (username.Length > 32) username = username[..32];
+            username = PlayerData.NormalizeUsername(username);
+            
+            if (!Multiplayer.HasMultiplayerPeer()) return;
             
             if (Multiplayer.IsServer()) {
-                ApplyUsername(Multiplayer.GetUniqueId(), username);
+                long peerId = Multiplayer.GetUniqueId();
+                if (!Players.ContainsKey(peerId)) return;
+                
+                ApplyUsername(peerId, username);
             } else {
                 this.SendRpcId(1, MethodName.RequestUsername, username);
             }
@@ -226,8 +226,12 @@ namespace gpnt.scripts.net {
 
         private void ApplyUsername(long peerId, string username) {
             if (!Players.TryGetValue(peerId, out PlayerData player)) return;
+            if (username.Length > 32) {
+                Gpnt.Logger.Log($"{peerId} is looking big and round today, lets maybe not do that...");
+                return;
+            }
             
-            player.Username = username;
+            player.Username = username; // setter automatically validates username
             username = player.Username;
             
             string basename = username;
@@ -244,8 +248,18 @@ namespace gpnt.scripts.net {
             
             this.SendRpc(MethodName.ReceiveUsername, peerId, username);
             PlayerChanged?.Invoke(player, PlayerChange.Username);
+            
+            if (!_pendingSetup.Remove(peerId)) return;
+            
+            long[] others = [.. Players.Keys.Where(id => id != peerId)];
+            foreach (long otherId in others) {
+                RpcId(otherId, MethodName.ReceivePlayerConnected, player.Serialize());
+            }
 
-            if (_pendingSetup.Remove(peerId)) this.SendRpc(MethodName.NotifyPlayerJoined, player.Username, player.PeerId);
+            PlayerConnected?.Invoke(player);
+
+            Gpnt.LobbyManager.CompleteJoin(peerId);
+            this.SendRpc(MethodName.NotifyPlayerJoined, player.Username, player.PeerId);
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority)]
@@ -299,7 +313,7 @@ namespace gpnt.scripts.net {
             
             long senderId = Multiplayer.GetRemoteSenderId();
             
-            if (!Players.TryGetValue(senderId, out PlayerData player) || player.IsReady) {
+            if (!Players.TryGetValue(senderId, out PlayerData player) || _pendingSetup.Contains(senderId) || player.IsReady) {
                 return;
             }
             
@@ -334,7 +348,7 @@ namespace gpnt.scripts.net {
 
         public void ApplyReadyState(long peerId, bool ready) {
             if (!Multiplayer.IsServer()) return;
-            if (!Players.TryGetValue(peerId, out PlayerData player) || player.IsReady == ready) return;
+            if (!Players.TryGetValue(peerId, out PlayerData player) || _pendingSetup.Contains(peerId) || player.IsReady == ready) return;
 
             player.IsReady = ready;
             this.SendRpc(MethodName.ReceiveReadyState, peerId, ready);
