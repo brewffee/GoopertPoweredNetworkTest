@@ -6,7 +6,7 @@ using Godot;
 using gpnt.scripts.game;
 using gpnt.scripts.net;
 using gpnt.scripts.player;
-
+using gpnt.scripts.ui;
 using Accessory = gpnt.scripts.player.PlayerData.Accessory;
 
 namespace gpnt.scripts.menu {
@@ -48,7 +48,11 @@ namespace gpnt.scripts.menu {
         
         public override async void _Ready() {
             if (Multiplayer.MultiplayerPeer is not ENetMultiplayerPeer) {
-                await Gpnt.TransitionToScene(Gpnt.MENU_SCENE, () => Gpnt.Notify("An error occured while transporting you to the lobby", 8000));
+                await Gpnt.TransitionToScene(
+                    Gpnt.MENU_SCENE, 
+                    () => Gpnt.Notify("An error occured while transporting you to the lobby", 8000),
+                    TransitionScreen.Direction.Right
+                );
                 return;
             }
 
@@ -345,7 +349,7 @@ namespace gpnt.scripts.menu {
         }
 
         private void ReturnToMenu() {
-            Gpnt.TransitionToScene(Gpnt.MENU_SCENE);
+            Gpnt.TransitionToScene(Gpnt.MENU_SCENE, null, TransitionScreen.Direction.Right);
         }
     }
 }

@@ -8,6 +8,7 @@ using gpnt.scripts.net;
 using gpnt.scripts.ui;
 
 using Logger = gpnt.scripts.debug.Logger;
+using Direction = gpnt.scripts.ui.TransitionScreen.Direction;
 
 namespace gpnt {
     
@@ -63,7 +64,7 @@ namespace gpnt {
         }
 
         public static string GetReleaseString() => $"{BUILD} {PLATFORM}-{RELEASE}-{ARCH}";
-        public static async Task<Error> TransitionToScene(string scenePath, Action onFinish = null) {
+        public static async Task<Error> TransitionToScene(string scenePath, Action onFinish = null, Direction dir = Direction.Left) {
             if (Instance.CurrentScene?.SceneFilePath == scenePath || !_pendingTransitions.Add(scenePath)) {
                 Logger.Log("already there bucko");
                 return Error.AlreadyInUse;
@@ -73,7 +74,7 @@ namespace gpnt {
             Instance.Root.AddChild(screen);
             
             try {
-                return await screen.ChangeScene(scenePath, onFinish);
+                return await screen.ChangeScene(scenePath, onFinish, dir);
             } finally {
                 if (IsInstanceValid(screen)) screen.QueueFree();
                 _pendingTransitions.Remove(scenePath);

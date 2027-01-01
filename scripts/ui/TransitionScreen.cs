@@ -64,7 +64,7 @@ namespace gpnt.scripts.ui {
             _background.Visible = false;
         }
 
-        public async Task<Error> ChangeScene(string scenePath, Action onFinish = null, Direction dir = Direction.Left) {
+        public async Task<Error> ChangeScene(string scenePath, Action onFinish, Direction dir) {
             Gpnt.Logger.Log($"going from {GetTree().CurrentScene.SceneFilePath} to {scenePath}");
 
             if (scenePath == GetTree().CurrentScene.SceneFilePath) {
