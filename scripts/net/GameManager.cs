@@ -193,14 +193,22 @@ namespace gpnt.scripts.net {
             
             _loadedPlayers.Remove(peerId);
             Gpnt.PlayerManager.RemovePlayer(peerId);
-            Gpnt.PlayerManager.BroadcastPlayerList();
         }
         
         private void AbortGameStart() {
             if (!Multiplayer.HasMultiplayerPeer() || !Multiplayer.IsServer()) return;
             
             Gpnt.Logger.Log("game start aborted");
+            SendPlayerData();
             Rpc(MethodName.ReturnToLobby);
+        }
+
+        private void SendPlayerData() {
+            if (!Multiplayer.IsServer()) return;
+
+            foreach (long peerId in Gpnt.PlayerManager.Players.Keys.Where(peerId => peerId != 1)) {
+                Gpnt.PlayerManager.SendInitialPlayerList(peerId);
+            }
         }
         
         private void BeginClockSynchronization() {
@@ -386,6 +394,7 @@ namespace gpnt.scripts.net {
             
             // todo: set game end state before leaving, require player ready to leave W TIMEOUT!!!
             Gpnt.Logger.Log($"alright time to pack it up");
+            SendPlayerData();
             Rpc(MethodName.ReturnToLobby);
         }
         
@@ -403,3 +412,4 @@ namespace gpnt.scripts.net {
         }
     }
 }
+

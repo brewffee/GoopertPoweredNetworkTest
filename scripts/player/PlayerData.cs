@@ -1,4 +1,7 @@
-﻿using Godot;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
 using Godot.Collections;
 
 namespace gpnt.scripts.player {
@@ -9,11 +12,11 @@ namespace gpnt.scripts.player {
                 Face,
                 Body
             }
-            
+
             public static readonly string[] HATS = ["None", "Top Hat", "Little Man", "Alien"];
             public static readonly string[] FACES = ["None", "Shades", "Shutters", "Blindfold"];
             public static readonly string[] BODIES = ["None", "Tie", "Scarf", "Medal"];
-            
+
             public static string[] GetAccessories(Slot slot) {
                 return slot switch {
                     Slot.Hat => HATS,
@@ -22,7 +25,7 @@ namespace gpnt.scripts.player {
                     _ => []
                 };
             }
-            
+
             public static Array<int> Randomize() {
                 return [
                     GD.RandRange(0, HATS.Length - 1),
@@ -32,14 +35,30 @@ namespace gpnt.scripts.player {
             }
         }
         
+        private Color _color = Colors.White;
+        private string _username;
+
         public long PeerId { get; init; }
         public int Slot { get; set; }
-        public string Username { get; set; }
         public Array<int> AccessoryIds { get; set; } = [0, 0, 0];
-        public Color Color { get; set; } = Colors.White;
         public bool InLobby { get; set; }
         public bool IsReady { get; set; }
         
+        public Color Color {
+            get => _color;
+            set => _color = NormalizeColor(value);
+        }
+        
+        public string Username {
+            get => _username;
+            set {
+                string username = value?.Trim() ?? "";
+                if (string.IsNullOrEmpty(username)) username = $"Player{Slot}";
+
+                _username = username[..Math.Min(username.Length, 32)];
+            }
+        }
+
         public static Color GetDefaultColor(int slot) {
             return slot switch {
                 1 => Colors.IndianRed,
@@ -48,6 +67,14 @@ namespace gpnt.scripts.player {
                 4 => Colors.MediumSeaGreen,
                 _ => Colors.White
             };
+        }
+        
+        public static Color NormalizeColor(Color color) {
+            float luminance = color.Luminance;
+            if (luminance >= 0.25f) return color;
+
+            float adjusted = 0.25f - 0.08f * (1f - Mathf.Exp((luminance - 0.25f) / 0.08f));
+            return color.Lightened(adjusted - luminance);
         }
 
         public Dictionary Serialize() {
@@ -81,6 +108,14 @@ namespace gpnt.scripts.player {
             Color = (Color) data["color"];
             InLobby = (bool) data["in_lobby"];
             IsReady = (bool) data["ready"];
+        }
+        
+        public static Array<Dictionary> SerializeAll(IEnumerable<PlayerData> data) {
+            return [.. data.Select(player => player.Serialize())];
+        }
+        
+        public static PlayerData[] DeserializeAll(IEnumerable<Dictionary> data) {
+            return [.. data.Select(Deserialize)];
         }
         
         public int GetAccessory(Accessory.Slot slot) {

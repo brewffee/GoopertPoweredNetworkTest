@@ -72,7 +72,6 @@ namespace gpnt.scripts.player {
 
         public void Update(PlayerData player) {
             _player = player;
-            _playerPortrait.Player = _player;
             if (!_menuInitialized) PopulateMenu();
             
             bool occupied = player != null;
@@ -91,21 +90,30 @@ namespace gpnt.scripts.player {
                 _cardStyle.BgColor = new Color(0.1f, 0.1f, 0.1f, 0.6f);
                 _cardStyle.BorderColor = Gpnt.LOBBY_COLOR;
                 AddThemeStyleboxOverride("panel", _cardStyle);
-
                 UpdatePing(-1);
                 return;
             }
             
+            UpdateCustomization(player);
+            UpdateUsername(player);
+            UpdateReadyState(player);
+        }
+
+        public void UpdateUsername(PlayerData player) {
+            if (player == null) return;
+            _player = player;
+            _playerName.Text = player.Username;
+        }
+
+        public void UpdateCustomization(PlayerData player) {
+            if (player == null) return;
+            _player = player;
+            _playerPortrait.Player = player;
+
             // todo: restrict color globally
             Color textColor = player.Color.Luminance > 0.58f ? player.Color.Darkened(0.72f) : Colors.White;
-
-            float adjusted = 0.25f - 0.08f * (1f - Mathf.Exp((player.Color.Luminance - 0.25f) / 0.08f));
-            float l = adjusted - player.Color.Luminance;
-            
-            //Gpnt.Logger.Log($"lum {player.Color.Luminance} < 0.25f = {player.Color.Luminance < 0.25f}, adjusted = {adjusted}, l = {l}");
-            Color themeColor = player.Color.Luminance < 0.25f ? player.Color.Lightened(l) : player.Color;
             Color darkened = player.Color.Darkened(0.8f);
-            Color border = themeColor.Darkened(0.3f);
+            Color border = player.Color.Darkened(0.3f);
             darkened.A = 0.6f;
             
             _cardStyle.BgColor = darkened;
@@ -115,30 +123,32 @@ namespace gpnt.scripts.player {
             _readyStyle.BgColor = darkened;
             _playerReady.AddThemeStyleboxOverride("panel", _readyStyle);
             
-            _playerMenuStyle.BorderColor = themeColor;
-            _playerMenuHoverStyle.BgColor = themeColor;
+            _playerMenuStyle.BorderColor = player.Color;
+            _playerMenuHoverStyle.BgColor = player.Color;
             _playerMenu.GetPopup().AddThemeStyleboxOverride("panel", _playerMenuStyle);
             _playerMenu.GetPopup().AddThemeStyleboxOverride("hover", _playerMenuHoverStyle);
             
-            _nameplateStyle.BgColor = themeColor;
+            _nameplateStyle.BgColor = player.Color;
             _nameplateStyle.BorderColor = border;
             _playerNameplate.AddThemeStyleboxOverride("panel", _nameplateStyle);
 
-            _hostCrown.SetModulate(themeColor);
-            _pingContainer.SetModulate(themeColor);
+            _hostCrown.SetModulate(player.Color);
+            _pingContainer.SetModulate(player.Color);
             
-            _playerName.Text = player.Username;
             _playerName.AddThemeColorOverride("font_color", textColor);
             _playerMenu.AddThemeColorOverride("font_color", textColor);
             _playerMenu.AddThemeColorOverride("font_hover_color", textColor);
             _playerMenu.AddThemeColorOverride("font_pressed_color", textColor);
             _playerMenu.AddThemeColorOverride("font_hover_pressed_color", textColor);
-            
             _playerMenu.GetPopup().AddThemeColorOverride("font_hover_color", textColor);
-
-            _playerReady.Visible = player.IsReady;
             
             _playerPortrait.SetAccessories(player.AccessoryIds, player.Color);
+        }
+
+        public void UpdateReadyState(PlayerData player) {
+            if (player == null) return;
+            _player = player;
+            _playerReady.Visible = player.IsReady;
             _playerPortrait.SetHappy(player.IsReady);
         }
 

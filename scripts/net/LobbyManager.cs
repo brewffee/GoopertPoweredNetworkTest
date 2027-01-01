@@ -3,7 +3,6 @@ using System.Linq;
 using Godot;
 using Godot.Collections;
 using gpnt.scripts.game;
-using gpnt.scripts.player;
 
 namespace gpnt.scripts.net {
     public partial class LobbyManager: Node {
@@ -22,6 +21,7 @@ namespace gpnt.scripts.net {
         public event Action JoinedLobby;
         public event Action<string> JoinRejected;
         public event Action SettingsChanged;
+        public event Action RoomSizeChanged;
         
         public override void _Process(double delta) {
             if (Multiplayer.MultiplayerPeer == null || !Multiplayer.HasMultiplayerPeer()) return;
@@ -62,12 +62,11 @@ namespace gpnt.scripts.net {
             Gpnt.PlayerManager.AddPlayer(id);
             
             Gpnt.MultiplayerManager.SendSessionState(id);
+            Gpnt.PlayerManager.SendInitialPlayerList(id);
+
+            RpcId(id, MethodName.AcceptJoin);
             RpcId(id, MethodName.ReceiveRoomSize, RoomSize);
             RpcId(id, MethodName.ReceiveGameSettings, SelectedGame.Id, InputDelayEnabled, InputDelayMs);
-            
-            Gpnt.PlayerManager.BroadcastPlayerList();
-            
-            RpcId(id, MethodName.AcceptJoin);
             
             Gpnt.Logger.Log($"letting {id} into the looby ({Gpnt.PlayerManager.Players.Count}/{RoomSize})");
         }
@@ -85,6 +84,7 @@ namespace gpnt.scripts.net {
             if (size < RoomSize && Gpnt.PlayerManager.Players.Values.Any(player => player.Slot > size)) return;
             
             RoomSize = size;
+            RoomSizeChanged?.Invoke();
             Rpc(MethodName.ReceiveRoomSize, size);
         }
         
@@ -97,7 +97,7 @@ namespace gpnt.scripts.net {
             InputDelayEnabled = delayEnabled;
             InputDelayMs = Math.Max(0, delayMs);
             
-            Gpnt.PlayerManager.InvokePlayersChanged();
+            SettingsChanged?.Invoke();
             Rpc(MethodName.ReceiveGameSettings, SelectedGame.Id, InputDelayEnabled, InputDelayMs);
         }
         
@@ -125,7 +125,7 @@ namespace gpnt.scripts.net {
             Gpnt.Logger.Log($"received room size: {roomSize}");
             
             RoomSize = roomSize;
-            SettingsChanged?.Invoke();
+            RoomSizeChanged?.Invoke();
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority)]
@@ -144,7 +144,9 @@ namespace gpnt.scripts.net {
         private void RejectJoin(string reason) {
             Gpnt.Logger.Error($"cant join, {reason}");
             
+            Gpnt.MultiplayerManager.SetDisconnectReason(MultiplayerManager.DisconnectReason.JoinRejected, reason);
             JoinRejected?.Invoke(reason);
+            
             RpcId(1, MethodName.AcknowledgeRejection);
         }
 
@@ -180,23 +182,15 @@ namespace gpnt.scripts.net {
         }
         
         private void ApplyReadyState(long peerId, bool ready) {
-            if (!Gpnt.PlayerManager.Players.TryGetValue(peerId, out PlayerData player)) return;
-            
-            player.IsReady = ready;
-            
-            Gpnt.PlayerManager.InvokePlayersChanged();
-            Gpnt.PlayerManager.BroadcastPlayerList();
+            Gpnt.PlayerManager.ApplyReadyState(peerId, ready);
         }
 
         public void ResetReadyStates() {
             if (!Multiplayer.IsServer()) return;
 
-            foreach (PlayerData player in Gpnt.PlayerManager.Players.Values) {
-                player.IsReady = false;
+            foreach (long peerId in Gpnt.PlayerManager.Players.Keys.ToArray()) {
+                ApplyReadyState(peerId, false);
             }
-            
-            Gpnt.PlayerManager.InvokePlayersChanged();
-            Gpnt.PlayerManager.BroadcastPlayerList();
         }
     }
 }

@@ -181,7 +181,7 @@ namespace gpnt.scripts.menu {
         private void OnJoinRejected(string reason) {
             SetUiConnectionStatus(false);
             _statusLabel.SetText($"Failed: {reason}");
-            Gpnt.Notify("Unable to join lobby!");
+            Gpnt.Notify($"Unable to join lobby!: {reason}", 8000);
         }
 
         private void OnConnectionFailed() {
@@ -194,7 +194,7 @@ namespace gpnt.scripts.menu {
             Gpnt.MultiplayerManager.Disconnect();
             SetUiConnectionStatus(false);
             _statusLabel.SetText("Ready");
-            Gpnt.Notify("Connection canceled");
+            Gpnt.Notify("Connection canceled!");
         }
         
         private void OnReducedVolButtonPressed(bool reduced) {

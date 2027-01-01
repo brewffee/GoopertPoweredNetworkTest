@@ -3,6 +3,15 @@ using Godot;
 
 namespace gpnt.scripts.net {
     public partial class MultiplayerManager: Node {
+        public enum DisconnectReason {
+            None,
+            Local,
+            HostLeft,
+            Kicked,
+            ConnectionLost,
+            JoinRejected
+        }
+        
         public const ushort DEFAULT_PORT = 7778;
                 
         public string PublicIp { get; private set; } = "localhost";
@@ -11,10 +20,13 @@ namespace gpnt.scripts.net {
         
         private HttpRequest _httpRequest = new();
         
+        private DisconnectReason _disconnectReason;
+        private string _disconnectMessage;
+        
         public event Action<Session> SessionChanged;
         public event Action Connected;
-        public event Action Disconnected;
         public event Action ConnectionFailed;
+        public event Action<DisconnectReason, string> Disconnected;
         
         public override void _Ready() {
             AddChild(_httpRequest);
@@ -56,7 +68,7 @@ namespace gpnt.scripts.net {
                 Gpnt.Logger.Error($"couldnt request public ip: {reqError}");
             }
             
-            ClearSession(false);
+            ClearSession();
             
             Port = port;
             Multiplayer.MultiplayerPeer = peer;
@@ -88,12 +100,26 @@ namespace gpnt.scripts.net {
             return Error.Ok;
         }
         
+        public void SetDisconnectReason(DisconnectReason reason, string message = "") {
+            _disconnectReason = reason;
+            _disconnectMessage = message;
+        }
+        
         public void Disconnect() {
+            bool wasHost = Multiplayer.HasMultiplayerPeer() && Multiplayer.IsServer();
+            DisconnectReason reason = wasHost ? DisconnectReason.HostLeft : DisconnectReason.Local;
+            
             if (Multiplayer.MultiplayerPeer is ENetMultiplayerPeer peer) peer.Close();
-            ClearSession(false);
             
             Gpnt.Logger.Log("okay bye");
-            Disconnected?.Invoke();
+            
+            ClearSession();
+            
+            _disconnectReason = DisconnectReason.None;
+            _disconnectMessage = null;
+
+            NotifyDisconnect(reason, null, wasHost);
+            Disconnected?.Invoke(reason, "");
         }
         
         public void SetSessionState(Session state) {
@@ -111,15 +137,20 @@ namespace gpnt.scripts.net {
             RpcId(peerId, MethodName.ReceiveSessionState, (int) SessionState);
         }
 
-        private void ClearSession(bool notifyClearPlayers = true) {
+        private void ClearSession() {
             Multiplayer.MultiplayerPeer = null;
 
             Port = 0;
             PublicIp = null;
             ApplySessionState(Session.None);
             
-            Gpnt.PlayerManager.ClearPlayers(notifyClearPlayers);
+            Gpnt.PlayerManager.ClearPlayers();
             Gpnt.GameManager.ResetGameSession();
+        }
+        
+        [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+        private void ReceiveDisconnectReason(int reason) {
+            SetDisconnectReason((DisconnectReason) reason);
         }
         
         [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -135,6 +166,31 @@ namespace gpnt.scripts.net {
             
             SessionState = state;
             SessionChanged?.Invoke(state);
+        }
+        
+        private void NotifyDisconnect(DisconnectReason reason, string message = "", bool wasHost = false) {
+            switch (reason) {
+                case DisconnectReason.Local:
+                    Gpnt.Notify("You left the lobby!", 8000);
+                    break;
+                case DisconnectReason.HostLeft:
+                    Gpnt.Notify(wasHost ? "You disbanded the lobby!" : "The host has disbanded the lobby!", 8000);
+                    break;
+                case DisconnectReason.Kicked:
+                    Gpnt.Notify("You were kicked from the lobby!", 8000);
+                    break;
+                case DisconnectReason.ConnectionLost:
+                    Gpnt.Notify("Connection to the lobby was lost!", 8000);
+                    break;
+                case DisconnectReason.JoinRejected:
+                    Gpnt.Notify($"Unable to join lobby: {message}", 8000);
+                    break;
+                case DisconnectReason.None:
+                    Gpnt.Notify("DisconnectNone", 8000); 
+                    break;
+                default:
+                    break;
+            }
         }
         
         private void OnPublicIpReceived(long result, long code, string[] headers, byte[] body) {
@@ -157,7 +213,6 @@ namespace gpnt.scripts.net {
             if (!Multiplayer.IsServer()) return;
             
             Gpnt.PlayerManager.RemovePlayer(id);
-            Gpnt.PlayerManager.BroadcastPlayerList();
             Gpnt.LobbyManager.HandlePeerDisconnected(id);
         }
 
@@ -176,12 +231,16 @@ namespace gpnt.scripts.net {
 
         private void OnServerDisconnected() {
             Gpnt.Logger.Log("host fucked off");
-            // todo: real disconnect reson
-            Gpnt.Notify("Host disbanded the lobby!", 8000);
             
-            ClearSession(false);
+            DisconnectReason reason = _disconnectReason == DisconnectReason.None ? DisconnectReason.ConnectionLost : _disconnectReason;
             
-            Disconnected?.Invoke(); 
+            ClearSession();
+            
+            _disconnectReason = DisconnectReason.None;
+            _disconnectMessage = null;
+
+            NotifyDisconnect(reason, _disconnectMessage);
+            Disconnected?.Invoke(reason, _disconnectMessage);
         }
     }
 }
